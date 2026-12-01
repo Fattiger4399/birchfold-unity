@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LeafMat_c08fc213671efa540a144d7c1361228c_2966725122599453388
+  m_Shader: {fileID: 4800000, guid: 7ac3314bbb26a4045bcc6e2c681c1df1, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 1
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 0a7da767eac015d4398973743fdc9cef, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cutoff: 0.45
+    - _NeedleErosion: 0
+    - _ThreeTints: 1
+    - _TranslucencyPower: 2.6
+    - _WaxStrength: 0.2
+    m_Colors:
+    - _TintA: {r: 0.8980392, g: 0.7254902, b: 0.29803923, a: 1}
+    - _TintB: {r: 0.72156864, g: 0.68235296, b: 0.30588236, a: 1}
+    - _TintMiddle: {r: 0.81960785, g: 0.5411765, b: 0.23137255, a: 1}
+    - _TranslucencyColor: {r: 1, g: 0.8117647, b: 0.50980395, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

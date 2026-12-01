@@ -1,0 +1,10 @@
+fileFormatVersion: 2
+guid: b1418dfb14cc1454bbf161ccde641a31
+ScriptedImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 2
+  userData: Birchfold8:4975275dcb37cdb687671926ed6b56b3:c1fbc763796712c25fdd7170865e5c7afcaaafbac92d14b693228da59917830e
+  assetBundleName: 
+  assetBundleVariant: 
+  script: {fileID: 11500000, guid: cd577787f4891f1458fd2eb11a40242b, type: 3}

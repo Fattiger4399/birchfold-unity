@@ -1,0 +1,5 @@
+{
+  "name": "Sin.BattleVfx",
+  "rootNamespace": "Sin.BattleVfx",
+  "references": ["Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"]
+}

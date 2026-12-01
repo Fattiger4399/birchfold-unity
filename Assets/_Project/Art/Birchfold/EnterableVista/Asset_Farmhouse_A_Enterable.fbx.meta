@@ -1,0 +1,298 @@
+fileFormatVersion: 2
+guid: 15de51e88b065d25aab814af043bc0d3
+ModelImporter:
+  serializedVersion: 24000
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_00_trim
+    second: {fileID: 2100000, guid: 599efce386a0b2d4087ccfb44418c1be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_01_frame
+    second: {fileID: 2100000, guid: e09f78200e518d84f9d32b6fc61b68b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_02_ridge
+    second: {fileID: 2100000, guid: 8313187c4fb2da1439e8b3a5a1fd884e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_03_shingle3
+    second: {fileID: 2100000, guid: a68383298d78ff048bce2ddda63ca6d1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_04_shingle4
+    second: {fileID: 2100000, guid: f3b2774a221483d4486437878e833ad6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_05_shingle0
+    second: {fileID: 2100000, guid: bae940bde619ef24bbb6fa7eb90f9b63, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_06_shingle2
+    second: {fileID: 2100000, guid: d81a682605eac324793cb15c64d505a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_07_shingle1
+    second: {fileID: 2100000, guid: d9367083e4d676d41a1ab4a01874b5d8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_08_cut_edge
+    second: {fileID: 2100000, guid: 7f3040cf89708d34daf58ba7f1c62a08, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_09_wood
+    second: {fileID: 2100000, guid: a52f6abb51838fb469ab06c6e875c2fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_10_stone
+    second: {fileID: 2100000, guid: cf9b6750445888844b48924b0dddb779, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_11_capstone
+    second: {fileID: 2100000, guid: 048b84c6713e87c4a8c786752ba4855f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_3e808682_12_A \xB7 sooted flue"
+    second: {fileID: 2100000, guid: 9725ab72976e6824b8123bc73c2e4a03, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_13_door
+    second: {fileID: 2100000, guid: cc7252bac7a98d946af76e35f7988d5e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_14_iron
+    second: {fileID: 2100000, guid: bfa15f936ad2ec64a817d9442cb282ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_15_bronze
+    second: {fileID: 2100000, guid: 570bfd5eb886cea42b8898e752563498, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_16_endgrain
+    second: {fileID: 2100000, guid: f057a46bae28f394884d014007f4d99f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_17_joint
+    second: {fileID: 2100000, guid: 4926670f4b5319047a2a261a5216bcbd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_18_glass_honey
+    second: {fileID: 2100000, guid: 357fff82c234cf34a891c13de4cef561, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_3e808682_19_A \xB7 weathered verdigris shut"
+    second: {fileID: 2100000, guid: ade85cfbe1710b44ead2c9622206e276, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_3e808682_20_glass
+    second: {fileID: 2100000, guid: 93f51530717ae41438ced4b7e31db6a5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_bronze
+    second: {fileID: 2100000, guid: e34bbbc4c51864d4796dee3da9011db6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_char
+    second: {fileID: 2100000, guid: ede1605156512ef45a159ba1747807a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_clay
+    second: {fileID: 2100000, guid: 2c6bec8c448e3ec419afda9299dd9da4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_ember
+    second: {fileID: 2100000, guid: 5c0a3b94940355b4ea41c07c6a78d5c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_flame
+    second: {fileID: 2100000, guid: 67f79c8635b6a3e44ac7e964a4ebc13a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_flax
+    second: {fileID: 2100000, guid: 8395a3181a8ed1d4f93d338407410373, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_granite
+    second: {fileID: 2100000, guid: c396332b528017040a3d2ecbd00946f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_iron
+    second: {fileID: 2100000, guid: 2b4ae57ac46357f4ba88a079920cb5a1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_limewood
+    second: {fileID: 2100000, guid: 0b255164b3978db4fa6adecaf41f2a9f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_linen
+    second: {fileID: 2100000, guid: cf5cbcf7014f0fe4f9a7fc09e76bc1ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_oak
+    second: {fileID: 2100000, guid: ff293b267a1e44c47b137c2543eb710f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_ochre
+    second: {fileID: 2100000, guid: bd7b798116bf15c428a8898cf7726f92, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_slate
+    second: {fileID: 2100000, guid: 4d6700765f243f344a480c66284f36b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_walnut
+    second: {fileID: 2100000, guid: ab029cb7892429d459476e098f74eb9b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF8_INT_woad
+    second: {fileID: 2100000, guid: 94068782cd145264998c13421d0208dd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_CutSection_Cap
+    second: {fileID: 2100000, guid: 3e9762cb634aa1b43b89688071d06cbc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_StairRamp_NoDraw
+    second: {fileID: 2100000, guid: 1a77011b0c2de994392443e9e0ca9b95, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 3
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 0
+    importVisibility: 0
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 0
+    fileIdsGeneration: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 1
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 0
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 4
+    normalCalculationMode: 0
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 1
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 1
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 0
+  importBlendShapeDeformPercent: 0
+  remapMaterialsIfMaterialImportModeIsNone: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

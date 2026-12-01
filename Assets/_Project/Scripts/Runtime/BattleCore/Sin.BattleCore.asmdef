@@ -1,0 +1,8 @@
+{
+  "name": "Sin.BattleCore",
+  "rootNamespace": "Sin.BattleCore",
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": false,
+  "noEngineReferences": true
+}

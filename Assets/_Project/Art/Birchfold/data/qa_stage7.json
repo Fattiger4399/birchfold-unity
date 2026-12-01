@@ -1,0 +1,78 @@
+{
+  "raw_bytes": 526338,
+  "max_sample_error_m": 0.00048422609322074095,
+  "height_range_m": [
+    5.943626403808594,
+    69.10686492919922
+  ],
+  "mask_ranges": {
+    "farmland_mask": [
+      0,
+      255
+    ],
+    "road_mask": [
+      0,
+      255
+    ],
+    "stream_bank_mask": [
+      0,
+      255
+    ],
+    "blight_mask": [
+      0,
+      255
+    ],
+    "slope_rock_mask": [
+      0,
+      255
+    ]
+  },
+  "water_vertices": 7225,
+  "static_total": 439,
+  "architecture": 16,
+  "poi": 358,
+  "per_site": {
+    "04": 121,
+    "05": 85,
+    "02": 31,
+    "06": 54,
+    "01": 35,
+    "03": 32
+  },
+  "static_categories": {
+    "diorama": 358,
+    "backdrop": 1,
+    "architecture": 16,
+    "foliage": 32,
+    "props": 32
+  },
+  "instances": 344396,
+  "instances_per_asset": {
+    "Asset_Birch_Autumn_A": 66,
+    "Asset_Birch_Autumn_B": 62,
+    "Asset_Birch_Autumn_C": 63,
+    "Asset_Curled_Sedge": 147,
+    "Asset_Fern_Cluster": 168716,
+    "Asset_Forest_Grass": 169215,
+    "Asset_Spruce_Blighted_A": 36,
+    "Asset_Spruce_Blighted_B": 30,
+    "Asset_Spruce_Blighted_C": 37,
+    "Asset_Spruce_Healthy_A": 297,
+    "Asset_Spruce_Healthy_B": 286,
+    "Asset_Spruce_Healthy_C": 260,
+    "Asset_Stream_Pebbles": 4427,
+    "Asset_Wet_Boulder_A": 330,
+    "Asset_Wet_Boulder_B": 296,
+    "Eco_Dry_Stubble": 128
+  },
+  "max_static_error": 4.990234430124474e-07,
+  "max_scatter_error": 7.314694835391933e-07,
+  "independent_assets": 40,
+  "fbx_including_water": 41,
+  "referenced_textures": 173,
+  "alpha_clip_slots": 9,
+  "triangles_in_prototypes": 1777257,
+  "max_fbx_bounds_error_vs_source_m": 1.9073486328125e-06,
+  "preview": "renders/stage_7/baked_fbx_preview.png",
+  "status": "PASS"
+}

@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "blender": "5.2.5 LTS",
+  "buildings": {
+    "church": {
+      "fbx_triangles": {
+        "EXT_LowerWalls": 16500,
+        "INT_Door_Pivot": 4228,
+        "COL_StairRamp": 44,
+        "INT_Props": 31140,
+        "EXT_Foundation_Floor": 107316,
+        "EXT_UpperWalls_Roof": 279808
+      },
+      "original_shingle_triangles_verified": 59448,
+      "exterior_bounds_error_m": 9.5367431640625e-07,
+      "section_cap_area_m2": 20.451400756835938,
+      "section_cap_triangles": 3454,
+      "door_sweep_clear_samples": 101,
+      "door_open_clear_rays": 12,
+      "clear_aisle_width_m": 2.64,
+      "light_anchor_count": 4,
+      "actual_fbx_maps": 29,
+      "original_bakes_verified": 4,
+      "steepest_ramp_deg": 26.565051177077986
+    },
+    "farmhouse": {
+      "fbx_triangles": {
+        "EXT_LowerWalls": 15340,
+        "INT_Door_Pivot": 836,
+        "COL_StairRamp": 44,
+        "INT_Props": 21504,
+        "EXT_Foundation_Floor": 30028,
+        "EXT_UpperWalls_Roof": 120202
+      },
+      "original_shingle_triangles_verified": 23040,
+      "exterior_bounds_error_m": 9.5367431640625e-07,
+      "section_cap_area_m2": 13.54594612121582,
+      "section_cap_triangles": 1346,
+      "door_sweep_clear_samples": 101,
+      "door_open_clear_rays": 12,
+      "clear_aisle_width_m": 2.52,
+      "light_anchor_count": 1,
+      "actual_fbx_maps": 29,
+      "original_bakes_verified": 4,
+      "steepest_ramp_deg": 30.786972830458506
+    }
+  },
+  "vista": {
+    "triangles": 15614,
+    "outer_span_m": [
+      2800.0,
+      2800.0
+    ],
+    "boundary_vertices_compared": 3376,
+    "max_seam_error_m": 4.055078898090869e-05,
+    "inset_depth_m": [
+      0.4499778747558594,
+      0.4500312805175781
+    ]
+  },
+  "previews": {
+    "01_enterable_cutaway_preview.png": [
+      2000,
+      950
+    ],
+    "02_vista_skirt_seam_check.png": [
+      1600,
+      1210
+    ]
+  }
+}

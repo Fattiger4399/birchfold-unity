@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="InvestigationHUD.uss" />
+    <ui:VisualElement name="investigationHud" class="investigation-hud" picking-mode="Ignore">
+        <ui:VisualElement name="journalStage" class="journal-stage is-hidden">
+            <ui:VisualElement class="journal-cover">
+                <ui:VisualElement class="journal-page">
+                    <ui:Label text="桦坡村　/　调查手记" class="journal-imprint" />
+                    <ui:Label name="clueTitle" class="clue-title" />
+                    <ui:ScrollView name="journalScroll" class="journal-scroll" mode="Vertical">
+                        <ui:Label name="clueBody" class="clue-body" />
+                    </ui:ScrollView>
+                    <ui:Button name="closeCard" text="关闭　Esc" class="close-card" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="progressSeal" text="调查进度：0 / 5" class="progress-seal" picking-mode="Ignore" />
+        <ui:Label name="hoverName" class="hover-name is-hidden" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

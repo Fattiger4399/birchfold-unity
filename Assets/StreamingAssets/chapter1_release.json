@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "encounters": {
+    "encounter.harvest_creek": {
+      "id": "encounter.harvest_creek",
+      "coreUnitIds": ["protagonist", "warden"],
+      "hostilities": [["Player", "Corrupted"]],
+      "units": [
+        {"id":"protagonist","unitId":"hero.protagonist","factionId":"Player","controlMode":"Manual","position":[0,0,0]},
+        {"id":"warden","unitId":"ally.spirit_warden","factionId":"Player","controlMode":"Manual","position":[-0.5,0,-2.6]},
+        {"id":"farmer_a","unitId":"enemy.crazed_farmer","factionId":"Corrupted","controlMode":"AIPreset","position":[5.5,0,0]},
+        {"id":"farmer_b","unitId":"enemy.crazed_farmer","factionId":"Corrupted","controlMode":"AIPreset","position":[10,0,-7.5]},
+        {"id":"spitter","unitId":"enemy.ooze_spitter","factionId":"Corrupted","controlMode":"AIPreset","position":[12,0,7]}
+      ],
+      "surfaces": [
+        {"id":"creek.shallows","kind":"Water","a":[9,0,-2],"radius":2.75,"isStatic":true},
+        {"id":"creek.bend","kind":"Water","a":[12.5,0,1.3],"radius":3,"isStatic":true},
+        {"id":"creek.ford","kind":"Water","a":[14,0,6],"radius":2.75,"isStatic":true},
+        {"id":"wheat.edge","kind":"DryWheat","a":[6,0,2.2],"radius":1.05,"isStatic":true},
+        {"id":"wheat.row","kind":"DryWheat","a":[6,0,3.6],"b":[4,0,4.8],"radius":0.8,"isStatic":true}
+      ]
+    }
+  },
+  "units": {
+    "hero.protagonist": {
+      "id":"hero.protagonist","collisionRadius":0.35,
+      "stats":{"MAX_HP":100,"MAX_MP":28,"INITIATIVE":19,"AGI":10,"MAIN_ACTION_COUNT":1,"SUB_ACTION_COUNT":1,"REACTION_COUNT":1,"MOVE_METERS":8,"STR":10,"MAG":15,"HIT_CHANCE":0.95,"CRIT_CHANCE":0.15,"WATER_DEFENSE":2,"FIRE_DEFENSE":2,"LIGHTNING_DEFENSE":1,"SLASH_DEFENSE":2},
+      "skills":["skill.water_dragon","skill.fireball","skill.chain_lightning","skill.strike"],"presets":[]
+    },
+    "ally.spirit_warden": {
+      "id":"ally.spirit_warden","collisionRadius":0.35,
+      "stats":{"MAX_HP":78,"MAX_MP":24,"INITIATIVE":18,"AGI":11,"MAIN_ACTION_COUNT":1,"SUB_ACTION_COUNT":1,"REACTION_COUNT":1,"MOVE_METERS":8,"STR":8,"MAG":13,"HIT_CHANCE":0.95,"CRIT_CHANCE":0.12,"WATER_DEFENSE":3,"FIRE_DEFENSE":1,"LIGHTNING_DEFENSE":2,"SLASH_DEFENSE":1},
+      "skills":["skill.water_dragon","skill.chain_lightning","skill.strike"],"presets":[]
+    },
+    "enemy.crazed_farmer": {
+      "id":"enemy.crazed_farmer","collisionRadius":0.38,
+      "stats":{"MAX_HP":43,"MAX_MP":0,"INITIATIVE":24,"AGI":12,"MAIN_ACTION_COUNT":1,"SUB_ACTION_COUNT":0,"REACTION_COUNT":1,"MOVE_METERS":5,"STR":5,"MAG":0,"HIT_CHANCE":0.85,"CRIT_CHANCE":0.08,"WATER_DEFENSE":0,"FIRE_DEFENSE":1,"LIGHTNING_DEFENSE":0,"SLASH_DEFENSE":2},
+      "skills":["skill.strike"],"reactionSkillId":"skill.strike",
+      "presets":[{"skillId":"skill.strike","execution":"repeat","gates":[],"approach":true}]
+    },
+    "enemy.ooze_spitter": {
+      "id":"enemy.ooze_spitter","collisionRadius":0.52,
+      "stats":{"MAX_HP":50,"MAX_MP":14,"INITIATIVE":14,"AGI":5,"MAIN_ACTION_COUNT":1,"SUB_ACTION_COUNT":0,"REACTION_COUNT":0,"MOVE_METERS":5,"STR":6,"MAG":6,"HIT_CHANCE":0.86,"CRIT_CHANCE":0.05,"WATER_DEFENSE":1,"FIRE_DEFENSE":0,"LIGHTNING_DEFENSE":1,"SLASH_DEFENSE":2},
+      "skills":["skill.purple_toss","skill.corrosive_lash","skill.strike"],
+      "presets":[{"skillId":"skill.purple_toss","gates":[],"approach":true},{"skillId":"skill.corrosive_lash","gates":[],"approach":true},{"skillId":"skill.strike","gates":[{"kind":"mpRatio","op":"==","value":0}],"approach":true}]
+    }
+  },
+  "skills": {
+    "skill.water_dragon": {
+      "id":"skill.water_dragon","textKey":"skill.water_dragon","presentationId":"water_dragon","actionKind":"primary","actionCost":1,"mpCost":4,"range":12,"shape":"Capsule","length":12,"width":2.5,"trajectory":"Linear",
+      "steps":[{"op":"attack","target":"targets","damageType":"water","attackKind":"magic","damageFormula":"water_dragon"},{"op":"displace","target":"targets","distance":{"t":"num","v":2}},{"op":"applyStatus","target":"targets","statusId":"Wet"},{"op":"surface","kind":"Water"}]
+    },
+    "skill.fireball": {
+      "id":"skill.fireball","textKey":"skill.fireball","presentationId":"fireball","actionKind":"primary","actionCost":1,"mpCost":5,"range":14,"shape":"Circle","radius":3.5,"trajectory":"Parabolic",
+      "steps":[{"op":"attack","target":"targets","damageType":"fire","attackKind":"magic","damageFormula":"fireball"},{"op":"applyStatus","target":"targets","statusId":"Burning"},{"op":"surface","kind":"Fire"}]
+    },
+    "skill.chain_lightning": {
+      "id":"skill.chain_lightning","textKey":"skill.chain_lightning","presentationId":"chain_lightning","actionKind":"secondary","actionCost":1,"mpCost":5,"range":12,"shape":"Chain","bounceRange":5,"bounces":1,"trajectory":"Linear",
+      "steps":[{"op":"attack","target":"targets","damageType":"lightning","attackKind":"magic","damageFormula":"chain_lightning"},{"op":"surface","kind":"Lightning"}]
+    },
+    "skill.strike": {
+      "id":"skill.strike","textKey":"skill.strike","presentationId":"strike","actionKind":"primary","actionCost":1,"mpCost":0,"range":2,"shape":"Melee","trajectory":"Linear",
+      "steps":[{"op":"attack","target":"targets","damageType":"slash","attackKind":"melee","damageFormula":"strike"}]
+    },
+    "skill.purple_toss": {
+      "id":"skill.purple_toss","textKey":"skill.purple_toss","presentationId":"purple_toss","actionKind":"primary","actionCost":1,"mpCost":2,"range":11,"shape":"Circle","radius":2.5,"trajectory":"Parabolic",
+      "steps":[{"op":"surface","kind":"PurpleOoze"},{"op":"applyStatus","target":"targets","statusId":"OozeCoated"}]
+    },
+    "skill.corrosive_lash": {
+      "id":"skill.corrosive_lash","textKey":"skill.corrosive_lash","presentationId":"purple_toss","actionKind":"primary","actionCost":1,"mpCost":1,"range":11,"shape":"Chain","bounceRange":1,"bounces":0,"trajectory":"Linear",
+      "steps":[{"op":"attack","target":"target","damageType":"shadow","attackKind":"magic","damageFormula":"corrosive_lash"},
+        {"op":"damage","target":"target","damageType":"shadow","amount":{"t":"num","v":12},"if":{"t":"call","fn":"hasStatus","args":[{"t":"var","name":"target"},{"t":"str","v":"OozeCoated"}]}},
+        {"op":"removeStatus","target":"target","statusId":"OozeCoated"}]
+    }
+  },
+  "statuses": {
+    "OozeCoated":{"id":"OozeCoated","duration":2,"stacking":"refresh","textKey":"status.OozeCoated"},
+    "Wet":{"id":"Wet","duration":2,"stacking":"refresh","textKey":"status.Wet"},
+    "Burning":{"id":"Burning","duration":2,"stacking":"stack","textKey":"status.Burning"},
+    "Shocked":{"id":"Shocked","duration":2,"stacking":"refresh","textKey":"status.Shocked"}
+  },
+  "rules": {
+    "initiativeFloatMin":0,"initiativeFloatMax":1,"initiativeThreshold":10,"statusDecay":0.5,"critMultiplier":1.5,
+    "steamTurns":2,"electrifiedTurns":2,"steamRadius":1.5,
+    "waterTurns":3,"fireTurns":3,"oozeTurns":3,"electrifyDamage":6,"oozeExplosionDamage":20,"fireStepDamage":3,"burningDamage":3,"steamDodgeBonus":0.2,"shockMoveMultiplier":0.7
+  },
+  "formulas": {
+    "defense":{"t":"bin","op":"+","l":{"t":"bin","op":"*","l":{"t":"var","name":"base"},"r":{"t":"call","fn":"sum","args":[{"t":"num","v":1},{"t":"var","name":"panel"},{"t":"var","name":"item"},{"t":"var","name":"status"}]}},"r":{"t":"var","name":"flats"}},
+    "reduction":{"t":"call","fn":"sum","args":[
+      {"t":"call","fn":"div0","args":[
+        {"t":"bin","op":"^","l":{"t":"call","fn":"max","args":[{"t":"num","v":0},{"t":"var","name":"defense"}]},"r":{"t":"num","v":2}},
+        {"t":"bin","op":"^","l":{"t":"bin","op":"+","l":{"t":"call","fn":"max","args":[{"t":"num","v":0},{"t":"var","name":"damage"}]},"r":{"t":"call","fn":"max","args":[{"t":"num","v":0},{"t":"var","name":"defense"}]}},"r":{"t":"num","v":2}},
+        {"t":"num","v":0}]},
+      {"t":"var","name":"resist"},{"t":"var","name":"panel"},{"t":"var","name":"item"},{"t":"var","name":"status"}]},
+    "maxHp":{"t":"bin","op":"+","l":{"t":"bin","op":"*","l":{"t":"var","name":"base"},"r":{"t":"call","fn":"sum","args":[{"t":"num","v":1},{"t":"var","name":"panel"},{"t":"var","name":"item"},{"t":"var","name":"status"}]}},"r":{"t":"var","name":"flats"}},
+    "maxMp":{"t":"bin","op":"+","l":{"t":"bin","op":"*","l":{"t":"var","name":"base"},"r":{"t":"call","fn":"sum","args":[{"t":"num","v":1},{"t":"var","name":"panel"},{"t":"var","name":"item"},{"t":"var","name":"status"}]}},"r":{"t":"var","name":"flats"}},
+    "initiative":{"t":"bin","op":"+","l":{"t":"var","name":"base"},"r":{"t":"var","name":"floatRoll"}},
+    "turnOrder":{"t":"call","fn":"floor","args":[{"t":"bin","op":"/","l":{"t":"var","name":"initiative"},"r":{"t":"var","name":"threshold"}}]},
+    "water_dragon":{"t":"bin","op":"+","l":{"t":"num","v":6},"r":{"t":"var","name":"MAG"}},
+    "fireball":{"t":"bin","op":"+","l":{"t":"num","v":12},"r":{"t":"var","name":"MAG"}},
+    "chain_lightning":{"t":"bin","op":"+","l":{"t":"num","v":3},"r":{"t":"var","name":"MAG"}},
+    "corrosive_lash":{"t":"bin","op":"+","l":{"t":"num","v":3},"r":{"t":"var","name":"MAG"}},
+    "strike":{"t":"bin","op":"+","l":{"t":"num","v":4},"r":{"t":"var","name":"STR"}}
+  },
+  "texts": {
+    "encounter.harvest_creek":"东溪 · 收割后的试验田",
+    "hero.protagonist":"守门人","ally.spirit_warden":"守誓之灵","enemy.crazed_farmer":"失心农夫","enemy.ooze_spitter":"污液喷吐者",
+    "skill.water_dragon":"水龙","skill.water_dragon.description":"水流沿直线冲击，推开目标，使其湿透，并在沿途留下水道。",
+    "skill.fireball":"火球","skill.fireball.description":"火球越过矮障，在落点引燃麦茬；碰到污液会引爆整片紫水。",
+    "skill.chain_lightning":"连锁闪电","skill.chain_lightning.description":"消耗 5 MP 和 1 次副行动，击中后可向 5 米内另一目标弹射 1 次；相连水域仍会导电。",
+    "skill.strike":"挥击","skill.strike.description":"近身挥击，不耗魔力。失心农夫也会对脱离其近战范围的对手借机挥砍。",
+    "skill.purple_toss":"污液抛投","skill.purple_toss.description":"在落点溅出暗紫污液，给范围内单位挂上 2 回合污痕。水能冲淡地表，火能引爆它。",
+    "skill.corrosive_lash":"暗紫抽击","skill.corrosive_lash.description":"消耗 1 MP 抽击一名目标。命中带污痕的目标时，消耗污痕并追加 12 点暗影原始伤害。","status.OozeCoated":"污痕",
+    "status.Wet":"湿透","status.Burning":"灼烧","status.Shocked":"麻痹",
+    "surface.Water":"水洼","surface.Fire":"火海","surface.Lightning":"雷击","surface.ElectrifiedWater":"感电水泊","surface.PurpleOoze":"暗紫污液","surface.DryWheat":"干枯麦茬","surface.SteamCloud":"蒸汽云",
+    "reaction.electrify":"水面传电","reaction.steam":"火水相消","reaction.ignite":"麦茬燃起","reaction.extinguish":"浇灭","reaction.explode":"暗紫爆燃","reaction.dilute":"冲刷稀释",
+    "battle.hit":"命中","battle.crit":"暴击","battle.miss":"落空","battle.opportunity":"借机挥砍","battle.win":"战斗胜利","battle.lose":"战斗失败",
+    "hud.fast":"快速阶段","hud.slow":"慢速阶段","hud.order":"顺位","hud.hp":"生命","hud.mp":"魔力","hud.primary":"主要行动","hud.secondary":"次要行动","hud.reaction":"反应行动","hud.move":"剩余移动","hud.meters":"米","hud.endFast":"结束本次顺位","hud.endSlow":"结束回合"
+  }
+}

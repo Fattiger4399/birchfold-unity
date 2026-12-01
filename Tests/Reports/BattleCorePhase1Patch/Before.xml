@@ -1,0 +1,558 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="64" result="Failed(Child)" total="64" passed="58" failed="6" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:23Z" duration="17.360291">
+  <test-suite type="TestSuite" id="1000" name="BirchfoldUnity" fullname="BirchfoldUnity" runstate="Runnable" testcasecount="67" result="Failed" site="Child" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:23Z" duration="17.360291" total="64" passed="58" failed="6" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <failure>
+      <message><![CDATA[One or more child tests had errors]]></message>
+    </failure>
+    <test-suite type="Assembly" id="1085" name="Sin.BattleCore.Tests.dll" fullname="D:/Pipeline/BirchfoldUnity/Library/ScriptAssemblies/Sin.BattleCore.Tests.dll" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:23Z" duration="17.356476" total="64" passed="58" failed="6" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="63848" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <failure>
+        <message><![CDATA[One or more child tests had errors]]></message>
+      </failure>
+      <test-suite type="TestSuite" id="1086" name="Sin" fullname="Sin" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:23Z" duration="17.356361" total="64" passed="58" failed="6" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <failure>
+          <message><![CDATA[One or more child tests had errors]]></message>
+        </failure>
+        <test-suite type="TestSuite" id="1087" name="BattleCore" fullname="Sin.BattleCore" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:23Z" duration="17.356330" total="64" passed="58" failed="6" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <failure>
+            <message><![CDATA[One or more child tests had errors]]></message>
+          </failure>
+          <test-suite type="TestSuite" id="1088" name="Tests" fullname="Sin.BattleCore.Tests" runstate="Runnable" testcasecount="64" result="Failed" site="Child" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:23Z" duration="17.356232" total="64" passed="58" failed="6" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <failure>
+              <message><![CDATA[One or more child tests had errors]]></message>
+            </failure>
+            <test-suite type="TestFixture" id="1009" name="ChapterOneReplayTests" fullname="Sin.BattleCore.Tests.ChapterOneReplayTests" classname="Sin.BattleCore.Tests.ChapterOneReplayTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:06Z" duration="0.468676" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1011" name="FullChapterBattleYieldsIdenticalBatchesWithAndWithoutAimHover" fullname="Sin.BattleCore.Tests.ChapterOneReplayTests.FullChapterBattleYieldsIdenticalBatchesWithAndWithoutAimHover" methodname="FullChapterBattleYieldsIdenticalBatchesWithAndWithoutAimHover" classname="Sin.BattleCore.Tests.ChapterOneReplayTests" runstate="Runnable" seed="1232360907" result="Passed" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:05Z" duration="0.216545" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1012" name="GeometricPreviewDoesNotDiscloseWhichSeedWillMissOrCrit" fullname="Sin.BattleCore.Tests.ChapterOneReplayTests.GeometricPreviewDoesNotDiscloseWhichSeedWillMissOrCrit" methodname="GeometricPreviewDoesNotDiscloseWhichSeedWillMissOrCrit" classname="Sin.BattleCore.Tests.ChapterOneReplayTests" runstate="Runnable" seed="32275850" result="Passed" start-time="2026-12-01 14:25:05Z" end-time="2026-12-01 14:25:06Z" duration="0.242176" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1010" name="RealEncounterHasTwoManualCoresAndThreePresetEnemies" fullname="Sin.BattleCore.Tests.ChapterOneReplayTests.RealEncounterHasTwoManualCoresAndThreePresetEnemies" methodname="RealEncounterHasTwoManualCoresAndThreePresetEnemies" classname="Sin.BattleCore.Tests.ChapterOneReplayTests" runstate="Runnable" seed="2116247244" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.003720" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1013" name="DamageAndFactionTests" fullname="Sin.BattleCore.Tests.DamageAndFactionTests" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" testcasecount="8" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.063668" total="8" passed="8" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1014" name="DamageConsumesShortestShieldThenOldestBeforeHealthAndProvokesNeutral" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.DamageConsumesShortestShieldThenOldestBeforeHealthAndProvokesNeutral" methodname="DamageConsumesShortestShieldThenOldestBeforeHealthAndProvokesNeutral" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="1860021634" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.008920" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1021" name="ExplicitOnAndCancelPreserveProcessOrderDepth256Allowed257Rejected" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.ExplicitOnAndCancelPreserveProcessOrderDepth256Allowed257Rejected" methodname="ExplicitOnAndCancelPreserveProcessOrderDepth256Allowed257Rejected" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="778900548" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.001443" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1015" name="FriendlyFireCanHurtOwnPartyWithoutMakingFactionHostileToItself" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.FriendlyFireCanHurtOwnPartyWithoutMakingFactionHostileToItself" methodname="FriendlyFireCanHurtOwnPartyWithoutMakingFactionHostileToItself" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="1389760274" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.004472" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1018" name="OpportunityThatStunsStopsPaidMoveWithoutKillingMoverOrPreviewingRolls" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.OpportunityThatStunsStopsPaidMoveWithoutKillingMoverOrPreviewingRolls" methodname="OpportunityThatStunsStopsPaidMoveWithoutKillingMoverOrPreviewingRolls" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="884598536" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.008563" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1017" name="PathStepMarksAreNotAppliedUntilArrivalAndDoNotCountAnUnvisitedTail" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.PathStepMarksAreNotAppliedUntilArrivalAndDoNotCountAnUnvisitedTail" methodname="PathStepMarksAreNotAppliedUntilArrivalAndDoNotCountAnUnvisitedTail" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="1555217264" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.007212" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1019" name="PostAttackEchoCanRepeatAMissedAttackExactlyOnce" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.PostAttackEchoCanRepeatAMissedAttackExactlyOnce" methodname="PostAttackEchoCanRepeatAMissedAttackExactlyOnce" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="670591051" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.026735" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1020" name="SameHolderReentrySkipsButAnotherHolderFiresAndDoesNotLeakOnThrow" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.SameHolderReentrySkipsButAnotherHolderFiresAndDoesNotLeakOnThrow" methodname="SameHolderReentrySkipsButAnotherHolderFiresAndDoesNotLeakOnThrow" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="445817312" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.000366" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1016" name="TriggerReentrySkipsOnlyTheActiveHolderAndOuterDamageStillCommits" fullname="Sin.BattleCore.Tests.DamageAndFactionTests.TriggerReentrySkipsOnlyTheActiveHolderAndOuterDamageStillCommits" methodname="TriggerReentrySkipsOnlyTheActiveHolderAndOuterDamageStillCommits" classname="Sin.BattleCore.Tests.DamageAndFactionTests" runstate="Runnable" seed="1125822163" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.004813" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1022" name="ExprAndPackTests" fullname="Sin.BattleCore.Tests.ExprAndPackTests" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" testcasecount="7" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.055845" total="7" passed="7" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1023" name="ArithmeticIsTypedAndUsesJsTieRounding" fullname="Sin.BattleCore.Tests.ExprAndPackTests.ArithmeticIsTypedAndUsesJsTieRounding" methodname="ArithmeticIsTypedAndUsesJsTieRounding" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="310263486" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.002523" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1028" name="CastBudgetCountsEdgesNotNodesAndRejectsCycles" fullname="Sin.BattleCore.Tests.ExprAndPackTests.CastBudgetCountsEdgesNotNodesAndRejectsCycles" methodname="CastBudgetCountsEdgesNotNodesAndRejectsCycles" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="565068923" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.004857" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1029" name="ExpandedBudgetCountsBothSaveBranchesAndEachCallSite" fullname="Sin.BattleCore.Tests.ExprAndPackTests.ExpandedBudgetCountsBothSaveBranchesAndEachCallSite" methodname="ExpandedBudgetCountsBothSaveBranchesAndEachCallSite" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="1509426306" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.007381" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1025" name="LoaderRejectsDuplicateFieldsTrailingDataAndDetachedChanges" fullname="Sin.BattleCore.Tests.ExprAndPackTests.LoaderRejectsDuplicateFieldsTrailingDataAndDetachedChanges" methodname="LoaderRejectsDuplicateFieldsTrailingDataAndDetachedChanges" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="2107489278" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.004679" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1024" name="SnapshotFunctionsAndDistanceUseExplicitCoordinates" fullname="Sin.BattleCore.Tests.ExprAndPackTests.SnapshotFunctionsAndDistanceUseExplicitCoordinates" methodname="SnapshotFunctionsAndDistanceUseExplicitCoordinates" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="1212037322" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.002483" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1026" name="StaticTypesReferencesAndClosedObjectsAreCheckedBeforeBattle" fullname="Sin.BattleCore.Tests.ExprAndPackTests.StaticTypesReferencesAndClosedObjectsAreCheckedBeforeBattle" methodname="StaticTypesReferencesAndClosedObjectsAreCheckedBeforeBattle" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="787270163" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.028736" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1027" name="TriggerVariablesAndWritableFieldsAreWindowSpecific" fullname="Sin.BattleCore.Tests.ExprAndPackTests.TriggerVariablesAndWritableFieldsAreWindowSpecific" methodname="TriggerVariablesAndWritableFieldsAreWindowSpecific" classname="Sin.BattleCore.Tests.ExprAndPackTests" runstate="Runnable" seed="1611630327" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:06Z" duration="0.004234" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1030" name="FuzzAndAuditTests" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" testcasecount="13" result="Failed" site="Child" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:22Z" duration="16.553988" total="13" passed="7" failed="6" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <failure>
+                <message><![CDATA[One or more child tests had errors]]></message>
+              </failure>
+              <test-case id="1045" name="ChapterOne240MatchesAnd30LiteralCommandReplays" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.ChapterOne240MatchesAnd30LiteralCommandReplays" methodname="ChapterOne240MatchesAnd30LiteralCommandReplays" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="184572912" result="Passed" start-time="2026-12-01 14:25:06Z" end-time="2026-12-01 14:25:20Z" duration="14.488800" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[AUDIT defeat seed=114 round=3
+AUDIT seeds=0..239 wins=239 defeats=1 roundCaps=0 failures=0 rounds=500 maxRound=7 steps=13798 maxSteps=244 events=32516
+replays=30 replayEvents=4279 hovers=10096 moves=915 acceptedCasts=1055 rejectedCasts=1902 earlyEnds=655
+protagonist spent=2292 firstZeroCount=1 firstZeroRoundSum=7 firstBelow3Count=1 firstBelow3RoundSum=7
+warden spent=1399 firstZeroCount=0 firstZeroRoundSum=0 firstBelow3Count=0 firstBelow3RoundSum=0
+skill.chain_lightning/enemy.crazed_farmer attempts=463 meanDirectNetHpPct=39.405
+skill.chain_lightning/enemy.ooze_spitter attempts=236 meanDirectNetHpPct=34.413
+skill.fireball/enemy.crazed_farmer attempts=120 meanDirectNetHpPct=58.380
+skill.fireball/enemy.ooze_spitter attempts=119 meanDirectNetHpPct=45.058
+skill.strike/enemy.crazed_farmer attempts=59 meanDirectNetHpPct=35.169
+skill.water_dragon/enemy.crazed_farmer attempts=441 meanDirectNetHpPct=45.144
+skill.water_dragon/enemy.ooze_spitter attempts=196 meanDirectNetHpPct=39.966
+skill.chain_lightning castsAllActors=475
+skill.fireball castsAllActors=182
+skill.purple_toss castsAllActors=331
+skill.strike castsAllActors=754
+skill.water_dragon castsAllActors=339
+skill.chain_lightning playerCasts=475 sameBatchFoeHpLost=11040 sameBatchAllyHpLost=995
+skill.fireball playerCasts=182 sameBatchFoeHpLost=4811 sameBatchAllyHpLost=2148
+skill.strike playerCasts=59 sameBatchFoeHpLost=747 sameBatchAllyHpLost=0
+skill.water_dragon playerCasts=339 sameBatchFoeHpLost=10534 sameBatchAllyHpLost=1480
+
+]]></output>
+              </test-case>
+              <test-case id="1031" name="ConsecutiveFireballsCannotLeaveActiveFireOnTheReturningCreek" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.ConsecutiveFireballsCannotLeaveActiveFireOnTheReturningCreek" methodname="ConsecutiveFireballsCannotLeaveActiveFireOnTheReturningCreek" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1397589300" result="Failed" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:20Z" duration="0.009178" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Active water and fire coexist at the same point on creek restoration, round 2
+  Expected: False
+  But was:  True
+]]></message>
+                  <stack-trace><![CDATA[at Sin.BattleCore.Tests.FuzzAndAuditTests.ConsecutiveFireballsCannotLeaveActiveFireOnTheReturningCreek () [0x0019b] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Tests\EditMode\BattleCore\FuzzAndAuditTests.cs:126
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1042" name="NegativeStatusDeltaTruncatesTowardZero" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.NegativeStatusDeltaTruncatesTowardZero" methodname="NegativeStatusDeltaTruncatesTowardZero" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1769891701" result="Passed" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:20Z" duration="0.004925" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1041" name="OwnedTagMatchingAnUnownedTemplateDoesNotFaultAnOrdinaryCast" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.OwnedTagMatchingAnUnownedTemplateDoesNotFaultAnOrdinaryCast" methodname="OwnedTagMatchingAnUnownedTemplateDoesNotFaultAnOrdinaryCast" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1721515372" result="Failed" label="Error" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:20Z" duration="0.005805" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[System.ArgumentOutOfRangeException : Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index]]></message>
+                  <stack-trace><![CDATA[  at System.Collections.Generic.List`1[T].get_Item (System.Int32 index) [0x00009] in <0bf5fd6723884ebdacdfd1f46b78d44f>:0 
+  at Sin.BattleCore.BattleState.Snapshot (Sin.BattleCore.UnitState u) [0x00146] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Model\BattleState.cs:169 
+  at Sin.BattleCore.BattleEngine.EnvironmentFor (Sin.BattleCore.UnitState actor, Sin.BattleCore.UnitState target, Sin.BattleCore.ProcessFrame frame, Sin.BattleCore.BattleEngine+CastPlan plan) [0x00000] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:126 
+  at Sin.BattleCore.BattleEngine.Steps (Newtonsoft.Json.Linq.JArray steps, Sin.BattleCore.UnitState actor, Sin.BattleCore.UnitState target, Sin.BattleCore.BattleEngine+CastPlan plan, Sin.BattleCore.ProcessFrame frame, System.Collections.Generic.List`1[T] events) [0x0013a] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:160 
+  at Sin.BattleCore.BattleEngine+<>c__DisplayClass75_0.<ExecuteStepsSkill>b__0 (Sin.BattleCore.ProcessFrame f) [0x00012] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:116 
+  at Sin.BattleCore.ProcessStack.Enter (System.String type, Newtonsoft.Json.Linq.JObject ctx, System.Action`1[T] body, System.Action`2[T1,T2] fire) [0x00071] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\ProcessStack.cs:34 
+  at Sin.BattleCore.BattleEngine.Process (System.String type, Newtonsoft.Json.Linq.JObject ctx, System.Action`1[T] body, System.Collections.Generic.List`1[T] events) [0x00015] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:119 
+  at Sin.BattleCore.BattleEngine.ExecuteStepsSkill (System.String skillId, Sin.BattleCore.UnitState actor, Sin.BattleCore.UnitState target, Sin.BattleCore.BattleEngine+CastPlan plan, System.Collections.Generic.List`1[T] events) [0x0008a] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:116 
+  at Sin.BattleCore.BattleEngine+<>c__DisplayClass74_0.<CastAction>b__0 (Sin.BattleCore.ProcessFrame f) [0x001d8] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:109 
+  at Sin.BattleCore.ProcessStack.Enter (System.String type, Newtonsoft.Json.Linq.JObject ctx, System.Action`1[T] body, System.Action`2[T1,T2] fire) [0x00071] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\ProcessStack.cs:34 
+  at Sin.BattleCore.BattleEngine.Process (System.String type, Newtonsoft.Json.Linq.JObject ctx, System.Action`1[T] body, System.Collections.Generic.List`1[T] events) [0x00015] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:119 
+  at Sin.BattleCore.BattleEngine.CastAction (Sin.BattleCore.UnitState actor, Sin.BattleCore.BattleEngine+CastPlan plan, System.String pool, System.Collections.Generic.List`1[T] events) [0x0003d] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:104 
+  at Sin.BattleCore.BattleEngine.Execute (Sin.BattleCore.IBattleCommand command, Sin.BattleCore.UnitState actor, Sin.BattleCore.PreviewResult plan, System.Collections.Generic.List`1[T] events) [0x00022] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Rules\BattleOps.cs:98 
+  at Sin.BattleCore.BattleEngine.Commit (Sin.BattleCore.IBattleCommand cmd, Sin.BattleCore.UnitState actor, Sin.BattleCore.PreviewResult plan, System.Collections.Generic.List`1[T] events) [0x00008] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Engine\BattleEngine.cs:206 
+  at Sin.BattleCore.BattleEngine+<>c__DisplayClass48_0.<Submit>b__0 (System.Collections.Generic.List`1[T] events) [0x0000c] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Engine\BattleEngine.cs:200 
+  at Sin.BattleCore.BattleEngine.Atomic (System.Action`1[T] action) [0x00040] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Engine\BattleEngine.cs:254 
+  at Sin.BattleCore.BattleEngine.Submit (Sin.BattleCore.IBattleCommand command) [0x00045] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Scripts\Runtime\BattleCore\Engine\BattleEngine.cs:198 
+  at Sin.BattleCore.Tests.FuzzAndAuditTests.OwnedTagMatchingAnUnownedTemplateDoesNotFaultAnOrdinaryCast () [0x000bc] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Tests\EditMode\BattleCore\FuzzAndAuditTests.cs:269 
+  at (wrapper managed-to-native) System.Reflection.RuntimeMethodInfo.InternalInvoke(System.Reflection.RuntimeMethodInfo,object,object[],System.Exception&)
+  at System.Reflection.RuntimeMethodInfo.Invoke (System.Object obj, System.Reflection.BindingFlags invokeAttr, System.Reflection.Binder binder, System.Object[] parameters, System.Globalization.CultureInfo culture) [0x0006a] in <0bf5fd6723884ebdacdfd1f46b78d44f>:0 ]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1039" name="PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:20Z" duration="0.012477" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1037" name="PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield(1.0d)" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield(1.0d)" methodname="PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1694004374" result="Passed" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:20Z" duration="0.006338" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1038" name="PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield(1.5d)" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield(1.5d)" methodname="PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="2138886897" result="Failed" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:20Z" duration="0.005716" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Expected is <System.Double[1]>, actual is <System.Linq.Enumerable+WhereSelectEnumerableIterator`2[Sin.BattleCore.BattleEvent,System.Double]>
+  Values differ at index [1]
+]]></message>
+                    <stack-trace><![CDATA[at NUnit.Framework.CollectionAssert.AreEqual (System.Collections.IEnumerable expected, System.Collections.IEnumerable actual, System.String message, System.Object[] args) [0x00007] in <f577cd9686154d6ab10efd7e65e64366>:0
+at NUnit.Framework.CollectionAssert.AreEqual (System.Collections.IEnumerable expected, System.Collections.IEnumerable actual) [0x00000] in <f577cd9686154d6ab10efd7e65e64366>:0
+at Sin.BattleCore.Tests.FuzzAndAuditTests.PositiveFractionalDamagePassesThroughMinimumOneThenSpendsIntegerShield (System.Double initial) [0x0015b] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Tests\EditMode\BattleCore\FuzzAndAuditTests.cs:248
+]]></stack-trace>
+                  </failure>
+                </test-case>
+              </test-suite>
+              <test-suite type="ParameterizedMethod" id="1036" name="RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" testcasecount="2" result="Failed" site="Child" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:22Z" duration="2.005812" total="2" passed="1" failed="1" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <failure>
+                  <message><![CDATA[One or more child tests had errors]]></message>
+                </failure>
+                <test-case id="1034" name="RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch(255)" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch(255)" methodname="RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1326784095" result="Passed" start-time="2026-12-01 14:25:20Z" end-time="2026-12-01 14:25:21Z" duration="0.924874" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1035" name="RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch(256)" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch(256)" methodname="RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1395649377" result="Failed" start-time="2026-12-01 14:25:21Z" end-time="2026-12-01 14:25:22Z" duration="1.080583" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                  <failure>
+                    <message><![CDATA[  Cached public UnitState exposes the failed cast's cost
+  Expected: 0
+  But was:  5
+]]></message>
+                    <stack-trace><![CDATA[at Sin.BattleCore.Tests.FuzzAndAuditTests.RealProcessLimitCommitsOrRollsBackWithoutPublishingPartialBatch (System.Int32 items) [0x00331] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Tests\EditMode\BattleCore\FuzzAndAuditTests.cs:232
+]]></stack-trace>
+                  </failure>
+                </test-case>
+              </test-suite>
+              <test-case id="1043" name="RoundHonoursAdjacentDoublesAndKeepsJsNegativeZero" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.RoundHonoursAdjacentDoublesAndKeepsJsNegativeZero" methodname="RoundHonoursAdjacentDoublesAndKeepsJsNegativeZero" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="453816694" result="Failed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000885" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Expected: -9223372036854775808
+  But was:  0
+]]></message>
+                  <stack-trace><![CDATA[at Sin.BattleCore.Tests.FuzzAndAuditTests.RoundHonoursAdjacentDoublesAndKeepsJsNegativeZero () [0x00071] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Tests\EditMode\BattleCore\FuzzAndAuditTests.cs:287
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1044" name="ShortCircuitSkipsOnlyTheUnevaluatedOperandAndNeverCoercesANumber" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.ShortCircuitSkipsOnlyTheUnevaluatedOperandAndNeverCoercesANumber" methodname="ShortCircuitSkipsOnlyTheUnevaluatedOperandAndNeverCoercesANumber" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="1595767308" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000329" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1040" name="StatusBeforePermanentTriggerWhenBothRewriteRawDamage" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.StatusBeforePermanentTriggerWhenBothRewriteRawDamage" methodname="StatusBeforePermanentTriggerWhenBothRewriteRawDamage" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="2123222706" result="Failed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.004907" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <failure>
+                  <message><![CDATA[  Mortis: owner's status first, permanent trigger last
+  Expected: 9
+  But was:  4.0d
+]]></message>
+                  <stack-trace><![CDATA[at Sin.BattleCore.Tests.FuzzAndAuditTests.StatusBeforePermanentTriggerWhenBothRewriteRawDamage () [0x00102] in D:\Pipeline\BirchfoldUnity\Assets\_Project\Tests\EditMode\BattleCore\FuzzAndAuditTests.cs:260
+]]></stack-trace>
+                </failure>
+              </test-case>
+              <test-case id="1033" name="ThreeRealOozeCastsChainOncePerBodyAndSelfWipeIsDefeat" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.ThreeRealOozeCastsChainOncePerBodyAndSelfWipeIsDefeat" methodname="ThreeRealOozeCastsChainOncePerBodyAndSelfWipeIsDefeat" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="830613584" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.011346" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1032" name="WaterDragonStopsAtTwoWallsAndNextActorConductsBeyondTheCorner" fullname="Sin.BattleCore.Tests.FuzzAndAuditTests.WaterDragonStopsAtTwoWallsAndNextActorConductsBeyondTheCorner" methodname="WaterDragonStopsAtTwoWallsAndNextActorConductsBeyondTheCorner" classname="Sin.BattleCore.Tests.FuzzAndAuditTests" runstate="Runnable" seed="484942984" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.007959" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1046" name="InstructionIntegrationTests" fullname="Sin.BattleCore.Tests.InstructionIntegrationTests" classname="Sin.BattleCore.Tests.InstructionIntegrationTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.034404" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1049" name="EchoTriggersExactlyOneExtraAttackWithoutPayingTwice" fullname="Sin.BattleCore.Tests.InstructionIntegrationTests.EchoTriggersExactlyOneExtraAttackWithoutPayingTwice" methodname="EchoTriggersExactlyOneExtraAttackWithoutPayingTwice" classname="Sin.BattleCore.Tests.InstructionIntegrationTests" runstate="Runnable" seed="1851527971" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.011274" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1047" name="ItemConsumptionExecutesSaveBranchAndChargesOnlyEquippedStack" fullname="Sin.BattleCore.Tests.InstructionIntegrationTests.ItemConsumptionExecutesSaveBranchAndChargesOnlyEquippedStack" methodname="ItemConsumptionExecutesSaveBranchAndChargesOnlyEquippedStack" classname="Sin.BattleCore.Tests.InstructionIntegrationTests" runstate="Runnable" seed="1248544278" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.006007" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1048" name="MissingRequiredNestedItemRejectsBeforeAnyActionCost" fullname="Sin.BattleCore.Tests.InstructionIntegrationTests.MissingRequiredNestedItemRejectsBeforeAnyActionCost" methodname="MissingRequiredNestedItemRejectsBeforeAnyActionCost" classname="Sin.BattleCore.Tests.InstructionIntegrationTests" runstate="Runnable" seed="32310499" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.004770" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1050" name="RemovingAUnitChangesMembershipBeforeVictoryCheck" fullname="Sin.BattleCore.Tests.InstructionIntegrationTests.RemovingAUnitChangesMembershipBeforeVictoryCheck" methodname="RemovingAUnitChangesMembershipBeforeVictoryCheck" classname="Sin.BattleCore.Tests.InstructionIntegrationTests" runstate="Runnable" seed="617997376" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.005391" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1051" name="SummonedInstancesKeepTemplateAndOwnerButNeverBecomeEncounterCores" fullname="Sin.BattleCore.Tests.InstructionIntegrationTests.SummonedInstancesKeepTemplateAndOwnerButNeverBecomeEncounterCores" methodname="SummonedInstancesKeepTemplateAndOwnerButNeverBecomeEncounterCores" classname="Sin.BattleCore.Tests.InstructionIntegrationTests" runstate="Runnable" seed="1639610129" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.006171" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1052" name="SpatialAndSurfaceTests" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" testcasecount="14" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.013214" total="14" passed="14" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1053" name="CircleCapsuleTangencyCrossingContainmentAndVerticalSeparation" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.CircleCapsuleTangencyCrossingContainmentAndVerticalSeparation" methodname="CircleCapsuleTangencyCrossingContainmentAndVerticalSeparation" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="92864099" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000546" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1054" name="ConeCatchesDiskGrazingItsSideButNotTheRearOrFarArc" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.ConeCatchesDiskGrazingItsSideButNotTheRearOrFarArc" methodname="ConeCatchesDiskGrazingItsSideButNotTheRearOrFarArc" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="241314084" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000313" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1062" name="ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.001188" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1060" name="ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints(Water,Fire,&quot;steam&quot;)" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints(Water,Fire,&quot;steam&quot;)" methodname="ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="1678123095" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000802" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1061" name="ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints(Fire,Water,&quot;extinguish&quot;)" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints(Fire,Water,&quot;extinguish&quot;)" methodname="ContactVictimsNeedNoWetStatusAndMustTouchBothFootprints" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="511804960" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000088" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1063" name="ElectricFloodUsesStableNodeOrderAndHitsEachOccupiedBodyOnce" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.ElectricFloodUsesStableNodeOrderAndHitsEachOccupiedBodyOnce" methodname="ElectricFloodUsesStableNodeOrderAndHitsEachOccupiedBodyOnce" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="657850487" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.001280" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1059" name="FireHitsOnlyImmediateWaterTileAndStaticOverrideRestoresAfterExactlyTwoEnds" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.FireHitsOnlyImmediateWaterTileAndStaticOverrideRestoresAfterExactlyTwoEnds" methodname="FireHitsOnlyImmediateWaterTileAndStaticOverrideRestoresAfterExactlyTwoEnds" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="760523361" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000794" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1058" name="KnockbackCannotUseCompleteButBentPathAroundWall" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.KnockbackCannotUseCompleteButBentPathAroundWall" methodname="KnockbackCannotUseCompleteButBentPathAroundWall" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="2000118675" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000505" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1067" name="LoadedShapesAndGeneratedIdsSurvivePreviewAndRejectInvalidData" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.LoadedShapesAndGeneratedIdsSurvivePreviewAndRejectInvalidData" methodname="LoadedShapesAndGeneratedIdsSurvivePreviewAndRejectInvalidData" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="295046448" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000679" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1057" name="PathBudgetRejectsOverflowAndOversizeBeforeEnumeratingSamples" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.PathBudgetRejectsOverflowAndOversizeBeforeEnumeratingSamples" methodname="PathBudgetRejectsOverflowAndOversizeBeforeEnumeratingSamples" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="117766972" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.002377" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1056" name="SamplesUse3dArcLengthAcrossCornersExcludeOriginAndIncludeRemainder" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.SamplesUse3dArcLengthAcrossCornersExcludeOriginAndIncludeRemainder" methodname="SamplesUse3dArcLengthAcrossCornersExcludeOriginAndIncludeRemainder" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="1926106371" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.001234" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1055" name="ShapeAndChainAreDeterministicWithPerHopLosAndNoRevisits" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.ShapeAndChainAreDeterministicWithPerHopLosAndNoRevisits" methodname="ShapeAndChainAreDeterministicWithPerHopLosAndNoRevisits" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="21850536" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000968" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1066" name="WaterExtinguishesBurningDilutesOozeAndLetsLightningTravel" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.WaterExtinguishesBurningDilutesOozeAndLetsLightningTravel" methodname="WaterExtinguishesBurningDilutesOozeAndLetsLightningTravel" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="1891906455" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000570" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1065" name="WheatFireReachesOozeAndStaticWaterWithoutRecursingThroughTheCreek" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.WheatFireReachesOozeAndStaticWaterWithoutRecursingThroughTheCreek" methodname="WheatFireReachesOozeAndStaticWaterWithoutRecursingThroughTheCreek" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="1203411087" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000420" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1064" name="WheatSpreadsButPurpleBlastConsumesOnlyConnectedOozeRegardlessOfFaction" fullname="Sin.BattleCore.Tests.SpatialAndSurfaceTests.WheatSpreadsButPurpleBlastConsumesOnlyConnectedOozeRegardlessOfFaction" methodname="WheatSpreadsButPurpleBlastConsumesOnlyConnectedOozeRegardlessOfFaction" classname="Sin.BattleCore.Tests.SpatialAndSurfaceTests" runstate="Runnable" seed="400599370" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000409" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1068" name="TurnAndCommandTests" fullname="Sin.BattleCore.Tests.TurnAndCommandTests" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" testcasecount="10" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:23Z" duration="0.147645" total="10" passed="10" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1078" name="AllCoresDyingLosesEvenInSimultaneousWipeAndOwnedUnitsDespawn" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.AllCoresDyingLosesEvenInSimultaneousWipeAndOwnedUnitsDespawn" methodname="AllCoresDyingLosesEvenInSimultaneousWipeAndOwnedUnitsDespawn" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="1449436684" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.003457" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1076" name="FastReevaluatesHighestOrderSlowUsesInitiativeAndRetainsResources" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.FastReevaluatesHighestOrderSlowUsesInitiativeAndRetainsResources" methodname="FastReevaluatesHighestOrderSlowUsesInitiativeAndRetainsResources" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="2061052695" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.006561" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1070" name="ManualMoveAndCastAreSeparateBatchesAndSpendOneFastOrder" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.ManualMoveAndCastAreSeparateBatchesAndSpendOneFastOrder" methodname="ManualMoveAndCastAreSeparateBatchesAndSpendOneFastOrder" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="104031838" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.007100" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1069" name="MortisSeedZeroMatchesPublishedUintSequence" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.MortisSeedZeroMatchesPublishedUintSequence" methodname="MortisSeedZeroMatchesPublishedUintSequence" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="243272647" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.000510" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1075" name="OpportunityKnockoutAutomaticallyClosesPaidFastMoveWindow" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.OpportunityKnockoutAutomaticallyClosesPaidFastMoveWindow" methodname="OpportunityKnockoutAutomaticallyClosesPaidFastMoveWindow" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="690896667" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.005422" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1072" name="PresetApproachAndCastUseSameFastWindowRulesAsManual" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.PresetApproachAndCastUseSameFastWindowRulesAsManual" methodname="PresetApproachAndCastUseSameFastWindowRulesAsManual" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="1069641122" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.006446" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1073" name="PresetApproachRechecksCommittedSkillBeforeEarlierRows" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.PresetApproachRechecksCommittedSkillBeforeEarlierRows" methodname="PresetApproachRechecksCommittedSkillBeforeEarlierRows" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="1407384536" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:22Z" duration="0.005765" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1071" name="SchedulerFiresEachWindowOnceAcrossMoveAndCastAndAllowsCancellation" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.SchedulerFiresEachWindowOnceAcrossMoveAndCastAndAllowsCancellation" methodname="SchedulerFiresEachWindowOnceAcrossMoveAndCastAndAllowsCancellation" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="1883520033" result="Passed" start-time="2026-12-01 14:25:22Z" end-time="2026-12-01 14:25:23Z" duration="0.012343" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1074" name="SlowRepeatThatRefundsItsEntirePoolFaultsWithoutDeclaringVictory" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.SlowRepeatThatRefundsItsEntirePoolFaultsWithoutDeclaringVictory" methodname="SlowRepeatThatRefundsItsEntirePoolFaultsWithoutDeclaringVictory" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="1743918307" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.094734" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1077" name="VictoryIgnoresNeutralAndNoncombatantsButThirdFactionEnemiesCount" fullname="Sin.BattleCore.Tests.TurnAndCommandTests.VictoryIgnoresNeutralAndNoncombatantsButThirdFactionEnemiesCount" methodname="VictoryIgnoresNeutralAndNoncombatantsButThirdFactionEnemiesCount" classname="Sin.BattleCore.Tests.TurnAndCommandTests" runstate="Runnable" seed="314303478" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.004076" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1079" name="UnitStateTests" fullname="Sin.BattleCore.Tests.UnitStateTests" classname="Sin.BattleCore.Tests.UnitStateTests" runstate="Runnable" testcasecount="3" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.008722" total="3" passed="3" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1080" name="CoreAssemblyHasNoUnityOrEditorReferences" fullname="Sin.BattleCore.Tests.UnitStateTests.CoreAssemblyHasNoUnityOrEditorReferences" methodname="CoreAssemblyHasNoUnityOrEditorReferences" classname="Sin.BattleCore.Tests.UnitStateTests" runstate="Runnable" seed="1521369583" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.000728" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1081" name="DamageAndMpSpentSurviveChangingLimitsAndDoNotAliasOnClone" fullname="Sin.BattleCore.Tests.UnitStateTests.DamageAndMpSpentSurviveChangingLimitsAndDoNotAliasOnClone" methodname="DamageAndMpSpentSurviveChangingLimitsAndDoNotAliasOnClone" classname="Sin.BattleCore.Tests.UnitStateTests" runstate="Runnable" seed="1567295764" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.004196" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1082" name="HostilityIsSymmetricAndCanChangeWithoutChangingControlOrOtherPairs" fullname="Sin.BattleCore.Tests.UnitStateTests.HostilityIsSymmetricAndCanChangeWithoutChangingControlOrOtherPairs" methodname="HostilityIsSymmetricAndCanChangeWithoutChangingControlOrOtherPairs" classname="Sin.BattleCore.Tests.UnitStateTests" runstate="Runnable" seed="1460491438" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.003271" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1083" name="WaterLightningSequenceTests" fullname="Sin.BattleCore.Tests.WaterLightningSequenceTests" classname="Sin.BattleCore.Tests.WaterLightningSequenceTests" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.008975" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1084" name="WaterDragonStopsAtWallThenLightningConductsPastRangeOnlyThroughJoinedWater" fullname="Sin.BattleCore.Tests.WaterLightningSequenceTests.WaterDragonStopsAtWallThenLightningConductsPastRangeOnlyThroughJoinedWater" methodname="WaterDragonStopsAtWallThenLightningConductsPastRangeOnlyThroughJoinedWater" classname="Sin.BattleCore.Tests.WaterLightningSequenceTests" runstate="Runnable" seed="1044373829" result="Passed" start-time="2026-12-01 14:25:23Z" end-time="2026-12-01 14:25:23Z" duration="0.008682" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Administrator/AppData/LocalLow/DefaultCompany/BirchfoldUnity\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

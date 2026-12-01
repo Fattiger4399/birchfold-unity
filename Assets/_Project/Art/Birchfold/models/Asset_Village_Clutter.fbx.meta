@@ -1,0 +1,238 @@
+fileFormatVersion: 2
+guid: 9921f4b834e07f648b5881248509a2bb
+ModelImporter:
+  serializedVersion: 24000
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_00_Sacks \xB7 flax"
+    second: {fileID: 2100000, guid: 85dee1125a2a76e4080032676b7a4da5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_01_Sacks \xB7 seam"
+    second: {fileID: 2100000, guid: 3316b123baa36084bb18407e211bf7f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_02_Sacks \xB7 pale twist"
+    second: {fileID: 2100000, guid: 7f71eddab5e4eb8478f5f248999cdfe9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_03_Sacks \xB7 hemp cord"
+    second: {fileID: 2100000, guid: 39207f4799d26a04392d6f525fe61cac, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_04_Sacks \xB7 weathered hessian"
+    second: {fileID: 2100000, guid: 6f8c13fe7144baa4787025400b4d732f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_05_Sacks \xB7 oat linen"
+    second: {fileID: 2100000, guid: d9fc5d11ed2c7a4488bb18973ed6fc52, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_308ae728_06_iron
+    second: {fileID: 2100000, guid: 28d835fe15df2f447b92c2ebcb6f7b0b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_07_Cart \xB7 sun-worn oak"
+    second: {fileID: 2100000, guid: a614e8b5538471f41935ba986c9a634f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_08_Cart \xB7 burnished tyre"
+    second: {fileID: 2100000, guid: ee8efdbccccbba04b8c09393416ac694, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_09_Cart \xB7 honey elm"
+    second: {fileID: 2100000, guid: 86020f206f46c0e47b8888ef49ca4080, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_308ae728_10_bronze
+    second: {fileID: 2100000, guid: 18429d862b8e2c943a2e83e3fadf3328, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_308ae728_11_frame
+    second: {fileID: 2100000, guid: a02cb5b9694981542ac8d1d7aa81f2ee, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_308ae728_12_trim
+    second: {fileID: 2100000, guid: c9285c4b7d40a7745b2b4d8f3c20effc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_13_Crate \xB7 heart-pine batten"
+    second: {fileID: 2100000, guid: 4b42c453be783a34eac8581b2361e66c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_14_Crate \xB7 pale pine"
+    second: {fileID: 2100000, guid: 215aba180bc8e594d8ac119fefbba56b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_15_Crate \xB7 folded straps"
+    second: {fileID: 2100000, guid: 28ded03a2647d994ca3b6d16220bec61, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_16_Firewood \xB7 cut heartwood"
+    second: {fileID: 2100000, guid: 9262e7b3bee884b4185cacc577db6fc6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_17_Firewood \xB7 russet bark"
+    second: {fileID: 2100000, guid: a3a2b87938e12e843936b589f968e491, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_18_Firewood \xB7 bark fissure"
+    second: {fileID: 2100000, guid: b04ba705a5558e64b8e759484c24ebeb, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_19_Firewood \xB7 fresh split"
+    second: {fileID: 2100000, guid: d184702f6a0b6f04582560c2e96d556b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_20_Firewood \xB7 latewood"
+    second: {fileID: 2100000, guid: a0a4b0d9c210e004bbad9cdcf9cc943f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_21_Lantern \xB7 blackened tin"
+    second: {fileID: 2100000, guid: 3ce134b877b2c9c489e4d3cfa5daba64, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_22_Lantern \xB7 rubbed seam"
+    second: {fileID: 2100000, guid: 4b5b36c1c5d428e4ead229120ec49a53, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_23_Lantern \xB7 wick char"
+    second: {fileID: 2100000, guid: 5118569e77502b34db5e2295e66e0243, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_24_Lantern \xB7 warm wick"
+    second: {fileID: 2100000, guid: 716188a906e7a7f439ad2410250ead8d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: "BF7_308ae728_25_Lantern \xB7 handblown panes"
+    second: {fileID: 2100000, guid: 77f3359709535ca4490d1fc89192f3c0, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

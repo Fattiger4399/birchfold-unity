@@ -1,0 +1,57 @@
+.bh-preview {
+    flex-grow: 1;
+    background-color: #222522;
+    color: #e5decc;
+}
+
+.bh-preview-bar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 5px 8px;
+    background-color: #343833;
+    border-bottom-width: 1px;
+    border-bottom-color: #6d6959;
+}
+
+.bh-preview-case {
+    margin: 2px 3px;
+    padding: 4px 9px;
+    color: #dfdbcd;
+    background-color: #363a37;
+}
+
+.bh-preview-case:hover, .bh-preview-case:focus {
+    border-color: #d8c8a5;
+}
+
+.bh-preview-case.bh-preview-current {
+    color: #272721;
+    background-color: #cbb994;
+}
+
+.bh-preview-stage {
+    flex-grow: 1;
+    min-height: 0;
+    align-items: center;
+    background-color: #252825;
+}
+
+.bh-preview-host {
+    flex-grow: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+    background-color: #555b50;
+}
+
+.bh-preview-host.bh-preview-narrow {
+    max-width: 640px;
+}
+
+.bh-preview-note {
+    white-space: normal;
+    color: #d8d3c2;
+    padding: 4px 11px;
+    font-size: 12px;
+}

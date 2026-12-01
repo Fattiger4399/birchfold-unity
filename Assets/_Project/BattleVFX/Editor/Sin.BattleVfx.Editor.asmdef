@@ -1,0 +1,6 @@
+{
+  "name": "Sin.BattleVfx.Editor",
+  "rootNamespace": "Sin.BattleVfx.Editor",
+  "references": ["Sin.BattleVfx", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"]
+}

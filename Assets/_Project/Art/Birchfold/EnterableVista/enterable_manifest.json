@@ -1,0 +1,1895 @@
+{
+  "version": 1,
+  "units": "metres",
+  "source_sha256": {
+    "04_master/birchfold_master.blend": "903a41b854d899c1d8617346e7ba4582c3fbe9d0616f0cb049b5f79514d206bc",
+    "02_assets/arch_wooden_church.blend": "ea8ff0c15aac052a375094e6f52e6bbc6d6ae963a83a13f137afeb2e17864fca",
+    "02_assets/arch_farmhouses.blend": "7a047c17f2c69cadf4aba755721e1ff14fb3cfb2a4c9b00c0ebb5e1d12dec195"
+  },
+  "coordinates": "Building-root-local Unity: east +X, up +Y, north +Z. Blender (x,y,z) -> Unity (x,z,y).",
+  "import_settings": {
+    "global_scale": 1,
+    "convert_units": true,
+    "bake_axis_conversion": true,
+    "preserve_hierarchy": true,
+    "normal_map": "Tangent/OpenGL; non-color; no green inversion",
+    "roughness": "Linear; URP smoothness = 1 - roughness"
+  },
+  "components": {
+    "enter_trigger": "Root BoxCollider: isTrigger=true, use interior_bounds.center/size",
+    "roof": "EXT_UpperWalls_Roof: Renderer.shadowCastingMode=ShadowsOnly when inside; On on exit",
+    "door": "INT_Door_Pivot: closedLocalRotation * Quaternion.AngleAxis(angle, Vector3.up); do not replace its closed local rotation",
+    "stair_ramp": "COL_StairRamp: static MeshCollider, MeshRenderer disabled. Do not add a second collider over individual stair treads.",
+    "replace": "Preserve placement TRS; disable the original solid whole-building collider. Use actual hollow walls/floor and do not cap doorways with a box."
+  },
+  "buildings": {
+    "church": {
+      "fbx": "Asset_Timber_Church_Enterable.fbx",
+      "source_fbx": "models/Asset_Wooden_Church.fbx",
+      "source_bounds_blender": [
+        [
+          -12.639079093933105,
+          -5.296868801116943,
+          -3.00007700920105
+        ],
+        [
+          8.798234939575195,
+          5.296525001525879,
+          16.299001693725586
+        ]
+      ],
+      "interior_bounds": {
+        "min": [
+          -7.668,
+          0.0,
+          -4.3180000000000005
+        ],
+        "max": [
+          7.668,
+          3.95,
+          4.3180000000000005
+        ],
+        "center": [
+          0.0,
+          1.975,
+          0.0
+        ],
+        "size": [
+          15.336,
+          3.95,
+          8.636000000000001
+        ]
+      },
+      "light_anchors": {
+        "LightAnchor_Sconce_NE": [
+          3.759999990463257,
+          1.6050000190734863,
+          4.002999782562256
+        ],
+        "LightAnchor_Sconce_NW": [
+          -3.759999990463257,
+          1.6050000190734863,
+          4.002999782562256
+        ],
+        "LightAnchor_Sconce_SE": [
+          3.759999990463257,
+          1.6050000190734863,
+          -4.002999782562256
+        ],
+        "LightAnchor_Sconce_SW": [
+          -3.759999990463257,
+          1.6050000190734863,
+          -4.002999782562256
+        ]
+      },
+      "hinge_local_position": [
+        -7.474999904632568,
+        0.18199999630451202,
+        0.8870000243186951
+      ],
+      "door_open_local_y_degrees": [
+        0,
+        100
+      ],
+      "section_height_m": 1.25,
+      "shell": {
+        "source_asset": "Asset_Wooden_Church",
+        "source_blend": "02_assets/arch_wooden_church.blend",
+        "source_fbx": "05_unity_export/models/Asset_Wooden_Church.fbx",
+        "floor_z": 0.0,
+        "cap_z": 1.25,
+        "interior_bounds_blender": [
+          [
+            -7.668,
+            -4.3180000000000005,
+            0.0
+          ],
+          [
+            7.668,
+            4.3180000000000005,
+            3.95
+          ]
+        ],
+        "door_open_blender_deg": -100.0,
+        "door_open_axis_blender_local": [
+          0,
+          0,
+          1
+        ],
+        "door_open_axis_blender_world": [
+          0,
+          0,
+          1
+        ],
+        "door_open_world_blender_deg": 100.0,
+        "door_width_m": 1.776,
+        "door_hinge_blender": [
+          -7.475,
+          0.887,
+          0.182
+        ],
+        "door_hinge_rest_euler_blender_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "door_open_unity_local_y_deg": 100.0,
+        "inward_blender": [
+          1,
+          0,
+          0
+        ],
+        "opening_center_blender": [
+          -8.0,
+          0.0,
+          0.0
+        ],
+        "wall_thickness_m": 0.32,
+        "wall_thickness_range_m": [
+          0.3199995756149292,
+          0.3200005292892456
+        ],
+        "section_closed_loops": 265,
+        "ramp_stations_blender_axis_z": [
+          [
+            -12.64,
+            -1.215
+          ],
+          [
+            -10.09,
+            0.06
+          ],
+          [
+            -8.37,
+            0.068
+          ],
+          [
+            -8.14,
+            0.164
+          ],
+          [
+            -7.55,
+            0.164
+          ],
+          [
+            -7.13,
+            0.0
+          ]
+        ],
+        "original_faces": 389828,
+        "source_hinged_faces": 4192,
+        "measured_north_wall_blender": [
+          {
+            "inner": [
+              0.44999998807907104,
+              4.332792282104492,
+              0.47999998927116394
+            ],
+            "outer": [
+              0.44999998807907104,
+              4.652792453765869,
+              0.47999998927116394
+            ],
+            "width_m": 0.32000017166137695
+          },
+          {
+            "inner": [
+              0.550000011920929,
+              4.332792282104492,
+              0.5699999928474426
+            ],
+            "outer": [
+              0.550000011920929,
+              4.652792453765869,
+              0.5699999928474426
+            ],
+            "width_m": 0.32000017166137695
+          },
+          {
+            "inner": [
+              0.6499999761581421,
+              4.335105895996094,
+              0.9399999976158142
+            ],
+            "outer": [
+              0.6499999761581421,
+              4.655106067657471,
+              0.9399999976158142
+            ],
+            "width_m": 0.32000017166137695
+          }
+        ]
+      },
+      "furnishing": {
+        "north_altar_axis": "+Y",
+        "clear_rectangles": {
+          "nave": [
+            -1.35,
+            -3.99,
+            1.35,
+            3.24
+          ],
+          "west_cross_aisle": [
+            -7.66,
+            -1.32,
+            1.35,
+            1.32
+          ]
+        },
+        "door_swing_clear": [
+          -7.67,
+          -1.3,
+          -5.6,
+          1.3
+        ],
+        "seat_pairs": 4,
+        "floor_z": 0.0,
+        "component_bounds": {
+          "Pew_W_1": [
+            [
+              -5.638,
+              -3.93,
+              0.0075
+            ],
+            [
+              -1.362,
+              -3.28,
+              1.14
+            ]
+          ],
+          "Pew_E_1": [
+            [
+              1.362,
+              -3.93,
+              0.0075
+            ],
+            [
+              5.638,
+              -3.28,
+              1.14
+            ]
+          ],
+          "Pew_W_2": [
+            [
+              -5.638,
+              -2.63,
+              0.0075
+            ],
+            [
+              -1.362,
+              -1.98,
+              1.14
+            ]
+          ],
+          "Pew_E_2": [
+            [
+              1.362,
+              -2.63,
+              0.0075
+            ],
+            [
+              5.638,
+              -1.98,
+              1.14
+            ]
+          ],
+          "Pew_W_3": [
+            [
+              -5.638,
+              1.46,
+              0.0075
+            ],
+            [
+              -1.362,
+              2.11,
+              1.14
+            ]
+          ],
+          "Pew_E_3": [
+            [
+              1.362,
+              1.46,
+              0.0075
+            ],
+            [
+              5.638,
+              2.11,
+              1.14
+            ]
+          ],
+          "Pew_W_4": [
+            [
+              -5.638,
+              2.57,
+              0.0075
+            ],
+            [
+              -1.362,
+              3.22,
+              1.14
+            ]
+          ],
+          "Pew_E_4": [
+            [
+              1.362,
+              2.57,
+              0.0075
+            ],
+            [
+              5.638,
+              3.22,
+              1.14
+            ]
+          ],
+          "Madder_Runner": [
+            [
+              -0.844,
+              -4.07,
+              0.0055
+            ],
+            [
+              0.844,
+              3.16,
+              0.0153
+            ]
+          ],
+          "North_Altar": [
+            [
+              -1.42,
+              3.293,
+              0.0
+            ],
+            [
+              1.42,
+              4.203,
+              1.1795
+            ]
+          ],
+          "Altar_Linen": [
+            [
+              -0.662,
+              3.26,
+              0.6622
+            ],
+            [
+              0.662,
+              4.2322,
+              1.189
+            ]
+          ],
+          "Altar_Candlesticks": [
+            [
+              -1.24,
+              3.628,
+              1.182
+            ],
+            [
+              1.24,
+              3.868,
+              1.982
+            ]
+          ],
+          "Altar_Sunwheel": [
+            [
+              -0.265,
+              3.708,
+              1.191
+            ],
+            [
+              0.265,
+              4.028,
+              2.085
+            ]
+          ],
+          "Lectern": [
+            [
+              2.26,
+              3.456,
+              0.0
+            ],
+            [
+              3.18,
+              4.05,
+              1.2242
+            ]
+          ],
+          "WallBracket_SW": [
+            [
+              -3.88,
+              -4.352,
+              0.88
+            ],
+            [
+              -3.64,
+              -3.893,
+              1.63
+            ]
+          ],
+          "WallBracket_SE": [
+            [
+              3.64,
+              -4.352,
+              0.88
+            ],
+            [
+              3.88,
+              -3.893,
+              1.63
+            ]
+          ],
+          "WallBracket_NW": [
+            [
+              -3.88,
+              3.893,
+              0.88
+            ],
+            [
+              -3.64,
+              4.352,
+              1.63
+            ]
+          ],
+          "WallBracket_NE": [
+            [
+              3.64,
+              3.893,
+              0.88
+            ],
+            [
+              3.88,
+              4.352,
+              1.63
+            ]
+          ]
+        },
+        "triangles": 31140,
+        "stock_uv": "StockUV",
+        "root_origin": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "anchors": {
+          "LightAnchor_Sconce_SW": [
+            -3.759999990463257,
+            -4.002999782562256,
+            1.6050000190734863
+          ],
+          "LightAnchor_Sconce_SE": [
+            3.759999990463257,
+            -4.002999782562256,
+            1.6050000190734863
+          ],
+          "LightAnchor_Sconce_NW": [
+            -3.759999990463257,
+            4.002999782562256,
+            1.6050000190734863
+          ],
+          "LightAnchor_Sconce_NE": [
+            3.759999990463257,
+            4.002999782562256,
+            1.6050000190734863
+          ]
+        }
+      },
+      "materials": [
+        {
+          "name": "BF7_73bde227_00_frame",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "frame",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_01_trim",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "trim",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_02_endgrain",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "endgrain",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_03_wood",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "wood",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_04_door",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "door",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_05_iron",
+          "opacity": 1.0,
+          "metallic": 0.699999988079071,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "iron",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_06_bronze",
+          "opacity": 1.0,
+          "metallic": 0.7400000095367432,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "bronze",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_07_capstone",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "capstone",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_08_stone",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "stone",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_09_joint",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "joint",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_10_lamp",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 3.5,
+          "transmission": 0.11999999731779099,
+          "source_name": "lamp",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png",
+          "emission": "textures/Asset_Wooden_Church/Atlas_emission.png"
+        },
+        {
+          "name": "BF7_73bde227_11_glass",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.6000000238418579,
+          "transmission": 0.11999999731779099,
+          "source_name": "glass",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png",
+          "emission": "textures/Asset_Wooden_Church/Atlas_emission.png"
+        },
+        {
+          "name": "BF7_73bde227_12_glass_honey",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.7699999809265137,
+          "transmission": 0.11999999731779099,
+          "source_name": "glass_honey",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png",
+          "emission": "textures/Asset_Wooden_Church/Atlas_emission.png"
+        },
+        {
+          "name": "BF7_73bde227_13_glass_smoke",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.3199999928474426,
+          "transmission": 0.11999999731779099,
+          "source_name": "glass_smoke",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png",
+          "emission": "textures/Asset_Wooden_Church/Atlas_emission.png"
+        },
+        {
+          "name": "BF7_73bde227_14_shingle2",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle2",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_15_shingle3",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle3",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_16_shingle1",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle1",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_17_shingle4",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle4",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_18_shingle0",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle0",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_19_cut_edge",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "cut_edge",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_73bde227_20_ridge",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "ridge",
+          "base_color": "textures/Asset_Wooden_Church/Atlas_base_color.png",
+          "normal": "textures/Asset_Wooden_Church/Atlas_normal.png",
+          "roughness": "textures/Asset_Wooden_Church/Atlas_roughness.png"
+        },
+        {
+          "name": "BF8_INT_bronze",
+          "metallic": 0.6899999976158142,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_bronze_base_color.png",
+          "normal": "textures/Interior/BF8_forge_normal.png",
+          "roughness": "textures/Interior/BF8_forge_roughness.png"
+        },
+        {
+          "name": "BF8_INT_char",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_char_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_flame",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_flame_base_color.png",
+          "normal": "textures/Interior/BF8_wax_normal.png",
+          "roughness": "textures/Interior/BF8_wax_roughness.png"
+        },
+        {
+          "name": "BF8_INT_flax",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_flax_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_granite",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_granite_base_color.png",
+          "normal": "textures/Interior/BF8_stone_normal.png",
+          "roughness": "textures/Interior/BF8_stone_roughness.png"
+        },
+        {
+          "name": "BF8_INT_iron",
+          "metallic": 0.7599999904632568,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_iron_base_color.png",
+          "normal": "textures/Interior/BF8_forge_normal.png",
+          "roughness": "textures/Interior/BF8_forge_roughness.png"
+        },
+        {
+          "name": "BF8_INT_limewood",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_limewood_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_linen",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_linen_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_madder",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_madder_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_oak",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_oak_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_ochre",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_ochre_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_page",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_page_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_slate",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_slate_base_color.png",
+          "normal": "textures/Interior/BF8_stone_normal.png",
+          "roughness": "textures/Interior/BF8_stone_roughness.png"
+        },
+        {
+          "name": "BF8_INT_walnut",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_walnut_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_wax",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_wax_base_color.png",
+          "normal": "textures/Interior/BF8_wax_normal.png",
+          "roughness": "textures/Interior/BF8_wax_roughness.png"
+        },
+        {
+          "name": "Mat_CutSection_Cap",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.9399999976158142,
+          "base_color_linear": [
+            0.014999999664723873,
+            0.017000000923871994,
+            0.017999999225139618
+          ]
+        },
+        {
+          "name": "Mat_StairRamp_NoDraw",
+          "metallic": 0.0,
+          "opacity": 0.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ]
+        }
+      ]
+    },
+    "farmhouse": {
+      "fbx": "Asset_Farmhouse_A_Enterable.fbx",
+      "source_fbx": "models/Asset_Farmhouse_A.fbx",
+      "source_bounds_blender": [
+        [
+          -4.561446189880371,
+          -7.712945938110352,
+          -1.5
+        ],
+        [
+          4.559667587280273,
+          5.474999904632568,
+          7.007357597351074
+        ]
+      ],
+      "interior_bounds": {
+        "min": [
+          -3.66,
+          0.0,
+          -4.66
+        ],
+        "max": [
+          3.66,
+          3.35,
+          4.66
+        ],
+        "center": [
+          0.0,
+          1.675,
+          0.0
+        ],
+        "size": [
+          7.32,
+          3.35,
+          9.32
+        ]
+      },
+      "light_anchors": {
+        "LightAnchor_Hearth": [
+          2.4100000858306885,
+          0.38999998569488525,
+          -3.9800000190734863
+        ]
+      },
+      "hinge_local_position": [
+        -2.196000099182129,
+        0.2370000034570694,
+        -4.614999771118164
+      ],
+      "door_open_local_y_degrees": [
+        0,
+        100
+      ],
+      "section_height_m": 1.25,
+      "shell": {
+        "source_asset": "Asset_Farmhouse_A",
+        "source_blend": "02_assets/arch_farmhouses.blend",
+        "source_fbx": "05_unity_export/models/Asset_Farmhouse_A.fbx",
+        "floor_z": 0.0,
+        "cap_z": 1.25,
+        "interior_bounds_blender": [
+          [
+            -3.66,
+            -4.66,
+            0.0
+          ],
+          [
+            3.66,
+            4.66,
+            3.35
+          ]
+        ],
+        "door_open_blender_deg": -100.0,
+        "door_open_axis_blender_local": [
+          0,
+          0,
+          1
+        ],
+        "door_open_axis_blender_world": [
+          0,
+          0,
+          1
+        ],
+        "door_open_world_blender_deg": 100.0,
+        "door_width_m": 1.031,
+        "door_hinge_blender": [
+          -2.196,
+          -4.615,
+          0.237
+        ],
+        "door_hinge_rest_euler_blender_deg": [
+          180.0,
+          0.0,
+          0.0
+        ],
+        "door_open_unity_local_y_deg": 100.0,
+        "inward_blender": [
+          0,
+          1,
+          0
+        ],
+        "opening_center_blender": [
+          -1.68,
+          -5.0,
+          0.0
+        ],
+        "wall_thickness_m": 0.34,
+        "wall_thickness_range_m": [
+          0.32128429412841797,
+          0.342319130897522
+        ],
+        "section_closed_loops": 90,
+        "ramp_stations_blender_axis_z": [
+          [
+            -7.71,
+            -0.445
+          ],
+          [
+            -6.755,
+            0.124
+          ],
+          [
+            -5.48,
+            0.124
+          ],
+          [
+            -5.22,
+            0.225
+          ],
+          [
+            -4.78,
+            0.225
+          ],
+          [
+            -4.26,
+            0.0
+          ]
+        ],
+        "original_faces": 158052,
+        "source_hinged_faces": 836,
+        "measured_north_wall_blender": [
+          {
+            "inner": [
+              0.44999998807907104,
+              4.689569473266602,
+              0.47999998927116394
+            ],
+            "outer": [
+              0.44999998807907104,
+              5.021297454833984,
+              0.47999998927116394
+            ],
+            "width_m": 0.3317279815673828
+          },
+          {
+            "inner": [
+              0.550000011920929,
+              4.684000015258789,
+              0.5699999928474426
+            ],
+            "outer": [
+              0.550000011920929,
+              5.018062591552734,
+              0.5699999928474426
+            ],
+            "width_m": 0.3340625762939453
+          },
+          {
+            "inner": [
+              0.6499999761581421,
+              4.684000015258789,
+              0.9399999976158142
+            ],
+            "outer": [
+              0.6499999761581421,
+              5.005284309387207,
+              0.9399999976158142
+            ],
+            "width_m": 0.32128429412841797
+          }
+        ]
+      },
+      "furnishing": {
+        "clear_rectangles": {
+          "central_aisle": [
+            -1.26,
+            -4.62,
+            1.26,
+            4.6
+          ],
+          "entrance_landing": [
+            -2.9,
+            -4.62,
+            1.26,
+            -3.0
+          ]
+        },
+        "door_swing_clear": [
+          -2.9,
+          -4.66,
+          -0.45,
+          -3.0
+        ],
+        "stools": 2,
+        "sacks": 3,
+        "floor_z": 0.0,
+        "component_bounds": {
+          "Masoned_Hearth": [
+            [
+              1.715,
+              -4.68,
+              0.0
+            ],
+            [
+              3.585,
+              -3.3555,
+              3.137
+            ]
+          ],
+          "Hearth_Irons": [
+            [
+              2.155,
+              -4.485,
+              0.135
+            ],
+            [
+              3.145,
+              -3.765,
+              0.402
+            ]
+          ],
+          "Banked_Fire": [
+            [
+              2.188,
+              -4.4342,
+              0.1678
+            ],
+            [
+              3.1135,
+              -3.8042,
+              0.398
+            ]
+          ],
+          "Hanging_Cauldron": [
+            [
+              2.434,
+              -4.52,
+              0.34
+            ],
+            [
+              2.866,
+              -3.9262,
+              1.07
+            ]
+          ],
+          "Trestle_Table": [
+            [
+              2.166,
+              0.305,
+              0.0
+            ],
+            [
+              3.194,
+              2.115,
+              0.8085
+            ]
+          ],
+          "Tableware": [
+            [
+              2.335,
+              0.625,
+              0.81
+            ],
+            [
+              3.0658,
+              1.795,
+              0.935
+            ]
+          ],
+          "Stool_S": [
+            [
+              2.44,
+              -0.309,
+              0.0
+            ],
+            [
+              2.92,
+              0.1706,
+              0.467
+            ]
+          ],
+          "Stool_N": [
+            [
+              2.44,
+              2.245,
+              0.0
+            ],
+            [
+              2.92,
+              2.7246,
+              0.467
+            ]
+          ],
+          "Pegged_Bed": [
+            [
+              -3.436,
+              1.524,
+              0.0
+            ],
+            [
+              -1.864,
+              3.916,
+              1.209
+            ]
+          ],
+          "Linen_Ticking": [
+            [
+              -3.4,
+              1.624,
+              0.3378
+            ],
+            [
+              -1.9005,
+              3.7975,
+              0.6408
+            ]
+          ],
+          "Bolster_Pillow": [
+            [
+              -3.18,
+              3.3439,
+              0.588
+            ],
+            [
+              -2.12,
+              3.7641,
+              0.771
+            ]
+          ],
+          "Coopered_Chest": [
+            [
+              -3.404,
+              -1.6206,
+              0.0
+            ],
+            [
+              -1.856,
+              -0.847,
+              0.7109
+            ]
+          ],
+          "Tied_Grain_Sacks": [
+            [
+              -3.3272,
+              -0.4773,
+              0.0
+            ],
+            [
+              -2.2649,
+              0.3479,
+              0.776
+            ]
+          ]
+        },
+        "triangles": 21504,
+        "stock_uv": "StockUV",
+        "root_origin": [
+          0.07450000196695328,
+          -0.38199999928474426,
+          0.0
+        ],
+        "anchors": {
+          "LightAnchor_Hearth": [
+            2.4100000858306885,
+            -3.9800000190734863,
+            0.38999998569488525
+          ]
+        }
+      },
+      "materials": [
+        {
+          "name": "BF7_3e808682_00_trim",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "trim",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_01_frame",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "frame",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_02_ridge",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "ridge",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_03_shingle3",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle3",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_04_shingle4",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle4",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_05_shingle0",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle0",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_06_shingle2",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle2",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_07_shingle1",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "shingle1",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_08_cut_edge",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "cut_edge",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_09_wood",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "wood",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_10_stone",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "stone",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_11_capstone",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "capstone",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_12_A · sooted flue",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "A · sooted flue",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_13_door",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "door",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_14_iron",
+          "opacity": 1.0,
+          "metallic": 0.699999988079071,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "iron",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_15_bronze",
+          "opacity": 1.0,
+          "metallic": 0.7400000095367432,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "bronze",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_16_endgrain",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "endgrain",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_17_joint",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "joint",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_18_glass_honey",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.7699999809265137,
+          "transmission": 0.11999999731779099,
+          "source_name": "glass_honey",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png",
+          "emission": "textures/Asset_Farmhouse_A/Atlas_emission.png"
+        },
+        {
+          "name": "BF7_3e808682_19_A · weathered verdigris shut",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.0,
+          "transmission": 0.0,
+          "source_name": "A · weathered verdigris shutters",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png"
+        },
+        {
+          "name": "BF7_3e808682_20_glass",
+          "opacity": 1.0,
+          "metallic": 0.0,
+          "emission_strength": 0.6000000238418579,
+          "transmission": 0.11999999731779099,
+          "source_name": "glass",
+          "base_color": "textures/Asset_Farmhouse_A/Atlas_base_color.png",
+          "normal": "textures/Asset_Farmhouse_A/Atlas_normal.png",
+          "roughness": "textures/Asset_Farmhouse_A/Atlas_roughness.png",
+          "emission": "textures/Asset_Farmhouse_A/Atlas_emission.png"
+        },
+        {
+          "name": "BF8_INT_bronze",
+          "metallic": 0.6899999976158142,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_bronze_base_color.png",
+          "normal": "textures/Interior/BF8_forge_normal.png",
+          "roughness": "textures/Interior/BF8_forge_roughness.png"
+        },
+        {
+          "name": "BF8_INT_char",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_char_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_clay",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_clay_base_color.png",
+          "normal": "textures/Interior/BF8_stone_normal.png",
+          "roughness": "textures/Interior/BF8_stone_roughness.png"
+        },
+        {
+          "name": "BF8_INT_ember",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_ember_base_color.png",
+          "normal": "textures/Interior/BF8_wax_normal.png",
+          "roughness": "textures/Interior/BF8_wax_roughness.png"
+        },
+        {
+          "name": "BF8_INT_flame",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_flame_base_color.png",
+          "normal": "textures/Interior/BF8_wax_normal.png",
+          "roughness": "textures/Interior/BF8_wax_roughness.png"
+        },
+        {
+          "name": "BF8_INT_flax",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_flax_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_granite",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_granite_base_color.png",
+          "normal": "textures/Interior/BF8_stone_normal.png",
+          "roughness": "textures/Interior/BF8_stone_roughness.png"
+        },
+        {
+          "name": "BF8_INT_iron",
+          "metallic": 0.7599999904632568,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_iron_base_color.png",
+          "normal": "textures/Interior/BF8_forge_normal.png",
+          "roughness": "textures/Interior/BF8_forge_roughness.png"
+        },
+        {
+          "name": "BF8_INT_limewood",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_limewood_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_linen",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_linen_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_oak",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_oak_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_ochre",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_ochre_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "BF8_INT_slate",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_slate_base_color.png",
+          "normal": "textures/Interior/BF8_stone_normal.png",
+          "roughness": "textures/Interior/BF8_stone_roughness.png"
+        },
+        {
+          "name": "BF8_INT_walnut",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_walnut_base_color.png",
+          "normal": "textures/Interior/BF8_wood_normal.png",
+          "roughness": "textures/Interior/BF8_wood_roughness.png"
+        },
+        {
+          "name": "BF8_INT_woad",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ],
+          "base_color": "textures/Interior/BF8_woad_base_color.png",
+          "normal": "textures/Interior/BF8_weave_normal.png",
+          "roughness": "textures/Interior/BF8_weave_roughness.png"
+        },
+        {
+          "name": "Mat_CutSection_Cap",
+          "metallic": 0.0,
+          "opacity": 1.0,
+          "roughness_scalar": 0.9399999976158142,
+          "base_color_linear": [
+            0.014999999664723873,
+            0.017000000923871994,
+            0.017999999225139618
+          ]
+        },
+        {
+          "name": "Mat_StairRamp_NoDraw",
+          "metallic": 0.0,
+          "opacity": 0.0,
+          "roughness_scalar": 0.5,
+          "base_color_linear": [
+            0.800000011920929,
+            0.800000011920929,
+            0.800000011920929
+          ]
+        }
+      ]
+    }
+  },
+  "vista": {
+    "vertices": 7966,
+    "triangles": 15614,
+    "bounds_blender": [
+      [
+        -1150.0,
+        -1237.5,
+        4.32617712020874
+      ],
+      [
+        1650.0,
+        1562.5,
+        292.874755859375
+      ]
+    ],
+    "terrain_bounds_blender": [
+      [
+        0.0,
+        0.0,
+        5.939532279968262
+      ],
+      [
+        500.0,
+        325.0,
+        69.11415100097656
+      ]
+    ],
+    "terrain_shape_yx": [
+      666,
+      1024
+    ],
+    "outer_span_m": [
+      2800.0,
+      2800.0
+    ],
+    "center_blender_xy": [
+      250.0,
+      162.5
+    ],
+    "terrain_edge_samples": 3376,
+    "edge_height_range_m": [
+      5.939532279968262,
+      68.54655456542969
+    ],
+    "inset_m": 10.0,
+    "inner_bury_range_m": [
+      0.4499969482421875,
+      0.4500007629394531
+    ],
+    "overlap_rays": 77508,
+    "overlap_clearance_range_m": [
+      0.003421783447265625,
+      1.2170867919921875
+    ],
+    "ridge_peaks_m": {
+      "W": 247.87074279785156,
+      "E": 282.5745544433594,
+      "N": 292.874755859375,
+      "S": 106.01626586914062
+    },
+    "max_face_slope_deg": 63.924072265625,
+    "edge_corner_heights_SW_SE_NE_NW_m": [
+      10.507527351379395,
+      9.1077880859375,
+      67.22639465332031,
+      59.67695236206055
+    ],
+    "name": "Vista_Surround_Mountains",
+    "fbx": "Vista_Surround_Mountains.fbx",
+    "albedo": "vista_surround_albedo.png",
+    "albedo_resolution": [
+      2048,
+      2048
+    ],
+    "material": "MAT_Vista_Surround_Mountains",
+    "preview": "02_vista_skirt_seam_check.png",
+    "preview_stdev": 0.17036747932434082,
+    "render_device": "NVIDIA GeForce RTX 5080",
+    "source": "04_master/birchfold_master.blend:Terrain_Surface",
+    "uv": "Planar U=east, V=north; [0,1] covers 2800 m on each axis.",
+    "surface_contact": "Every original outer-edge vertex including four corners is shared in position; 10 m inset follows true scene ray height minus 0.45 m."
+  }
+}

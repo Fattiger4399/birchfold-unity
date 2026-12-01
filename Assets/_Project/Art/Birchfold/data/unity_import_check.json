@@ -1,0 +1,388 @@
+{
+    "unity": "6000.0.84f1",
+    "sourceMasterSha256": "903a41b854d899c1d8617346e7ba4582c3fbe9d0616f0cb049b5f79514d206bc",
+    "utc": "2026-12-01T03:06:46.4725934Z",
+    "status": "PASS",
+    "error": "",
+    "scope": "Unity ModelImporter and TerrainData in a temporary project; editor default vertex colors; no URP rendering or full scene instantiation. Water R tolerance = 1/255 + 1e-6 (one 8-bit code). Vertex/bounds tolerance 0.002 m; survey-grid height tolerance 0.004 m.",
+    "models": [
+        {
+            "name": "Asset_Farmhouse_A",
+            "fbxSha256": "16047a6877f00db17c37546d53d1738d248b7f31ae11db0fcf0ea363292f4b6b",
+            "pointColorFormat": "",
+            "bakeAxisConversion": true,
+            "convertUnits": true,
+            "globalScale": 1.0,
+            "fileScale": 0.009999999776482582,
+            "maxBoundErrorM": 0.0000010662403155947687,
+            "maxProbeErrorM": 5.331201577973843e-7,
+            "maxWaterFlowUVError": 0.0,
+            "triangles": 158036,
+            "sourceTriangles": 158052,
+            "materialCount": 21,
+            "sourceMaterialCount": 21,
+            "uvCount": 339198,
+            "vertices": 339198,
+            "materials": [
+                "BF7_3e808682_00_trim",
+                "BF7_3e808682_01_frame",
+                "BF7_3e808682_02_ridge",
+                "BF7_3e808682_08_cut_edge",
+                "BF7_3e808682_03_shingle3",
+                "BF7_3e808682_04_shingle4",
+                "BF7_3e808682_05_shingle0",
+                "BF7_3e808682_06_shingle2",
+                "BF7_3e808682_07_shingle1",
+                "BF7_3e808682_09_wood",
+                "BF7_3e808682_10_stone",
+                "BF7_3e808682_11_capstone",
+                "BF7_3e808682_12_A · sooted flue",
+                "BF7_3e808682_13_door",
+                "BF7_3e808682_14_iron",
+                "BF7_3e808682_15_bronze",
+                "BF7_3e808682_16_endgrain",
+                "BF7_3e808682_17_joint",
+                "BF7_3e808682_18_glass_honey",
+                "BF7_3e808682_19_A · weathered verdigris shut",
+                "BF7_3e808682_20_glass"
+            ],
+            "unityLo": {
+                "x": -4.561446189880371,
+                "y": -1.5,
+                "z": -7.712945938110352
+            },
+            "unityHi": {
+                "x": 4.559667587280273,
+                "y": 7.007356643676758,
+                "z": 5.475000381469727
+            },
+            "waterR": [],
+            "alpha": {
+                "materialName": "",
+                "textureSha256": "",
+                "leafTriangles": 0,
+                "sourceUvCornerChecks": 0,
+                "width": 0,
+                "height": 0,
+                "alphaMin": 0,
+                "alphaMax": 0,
+                "maxSourceLeafUVError": 0.0,
+                "coverageAboveCutoff": 0.0
+            }
+        },
+        {
+            "name": "Asset_Birch_Autumn_A",
+            "fbxSha256": "94f39d3a3249be9055cec5a79c86a1b75f45813629abab8774802d05d01c00a7",
+            "pointColorFormat": "",
+            "bakeAxisConversion": true,
+            "convertUnits": true,
+            "globalScale": 1.0,
+            "fileScale": 0.009999999776482582,
+            "maxBoundErrorM": 4.76837158203125e-7,
+            "maxProbeErrorM": 4.924151539853483e-7,
+            "maxWaterFlowUVError": 0.0,
+            "triangles": 6070,
+            "sourceTriangles": 6070,
+            "materialCount": 3,
+            "sourceMaterialCount": 3,
+            "uvCount": 12937,
+            "vertices": 12937,
+            "materials": [
+                "BF7_939da418_00_BFtree • birch • bark",
+                "BF7_939da418_02_BFtree • twig • bark",
+                "BF7_939da418_01_BFtree • birch • foliage"
+            ],
+            "unityLo": {
+                "x": -2.246020793914795,
+                "y": 0.0,
+                "z": -2.5395665168762209
+            },
+            "unityHi": {
+                "x": 2.246021270751953,
+                "y": 7.0,
+                "z": 2.5395665168762209
+            },
+            "waterR": [],
+            "alpha": {
+                "materialName": "BF7_939da418_01_BFtree • birch • foliage",
+                "textureSha256": "9885b92f64efaad398dcec3667ea14d2a2c6fb66658ea3cf97e112e32c72bc96",
+                "leafTriangles": 3480,
+                "sourceUvCornerChecks": 18,
+                "width": 1024,
+                "height": 1024,
+                "alphaMin": 0,
+                "alphaMax": 255,
+                "maxSourceLeafUVError": 0.0,
+                "coverageAboveCutoff": 0.4222555160522461
+            }
+        },
+        {
+            "name": "Stream_Water",
+            "fbxSha256": "14356006cfaad79bcaada425459feadd1c549b00b104424fe0e2cac1dc7bdd75",
+            "pointColorFormat": "UNorm8",
+            "bakeAxisConversion": true,
+            "convertUnits": true,
+            "globalScale": 1.0,
+            "fileScale": 0.009999999776482582,
+            "maxBoundErrorM": 0.00003075507265748456,
+            "maxProbeErrorM": 0.000034119690099032596,
+            "maxWaterFlowUVError": 0.0,
+            "triangles": 11552,
+            "sourceTriangles": 11552,
+            "materialCount": 1,
+            "sourceMaterialCount": 1,
+            "uvCount": 7225,
+            "vertices": 7225,
+            "materials": [
+                "MAT_StreamWater"
+            ],
+            "unityLo": {
+                "x": 326.898193359375,
+                "y": 6.750770568847656,
+                "z": 0.0
+            },
+            "unityHi": {
+                "x": 415.75128173828127,
+                "y": 44.609886169433597,
+                "z": 264.35723876953127
+            },
+            "waterR": [
+                {
+                    "name": "spring",
+                    "surveyedUnity": {
+                        "x": 409.0729064941406,
+                        "y": 44.60988235473633,
+                        "z": 263.5045471191406
+                    },
+                    "importUnity": {
+                        "x": 409.0728759765625,
+                        "y": 44.60988235473633,
+                        "z": 263.5045471191406
+                    },
+                    "blenderBakeR": 0.0,
+                    "unityR": 0.0,
+                    "absoluteError": 0.0,
+                    "blenderBakeG": 0.0,
+                    "unityG": 0.0,
+                    "greenError": 0.0
+                },
+                {
+                    "name": "site_05",
+                    "surveyedUnity": {
+                        "x": 403.42535400390627,
+                        "y": 43.937740325927737,
+                        "z": 258.5600891113281
+                    },
+                    "importUnity": {
+                        "x": 403.42535400390627,
+                        "y": 43.93773651123047,
+                        "z": 258.5600891113281
+                    },
+                    "blenderBakeR": 0.0,
+                    "unityR": 0.0,
+                    "absoluteError": 0.0,
+                    "blenderBakeG": 0.0,
+                    "unityG": 0.0,
+                    "greenError": 0.0
+                },
+                {
+                    "name": "transition_05",
+                    "surveyedUnity": {
+                        "x": 403.1741027832031,
+                        "y": 43.52912902832031,
+                        "z": 256.7116394042969
+                    },
+                    "importUnity": {
+                        "x": 403.1741027832031,
+                        "y": 43.52912902832031,
+                        "z": 256.7116394042969
+                    },
+                    "blenderBakeR": 0.26391443610191347,
+                    "unityR": 0.26274511218070986,
+                    "absoluteError": 0.0011693239212036133,
+                    "blenderBakeG": 0.26391443610191347,
+                    "unityG": 0.26274511218070986,
+                    "greenError": 0.0011693239212036133
+                },
+                {
+                    "name": "deepest",
+                    "surveyedUnity": {
+                        "x": 407.28753662109377,
+                        "y": 42.9371337890625,
+                        "z": 250.82594299316407
+                    },
+                    "importUnity": {
+                        "x": 407.28753662109377,
+                        "y": 42.9371337890625,
+                        "z": 250.825927734375
+                    },
+                    "blenderBakeR": 1.0,
+                    "unityR": 1.0,
+                    "absoluteError": 0.0,
+                    "blenderBakeG": 1.0,
+                    "unityG": 1.0,
+                    "greenError": 0.0
+                },
+                {
+                    "name": "site_02",
+                    "surveyedUnity": {
+                        "x": 329.3871154785156,
+                        "y": 15.38193416595459,
+                        "z": 60.133426666259769
+                    },
+                    "importUnity": {
+                        "x": 329.3871154785156,
+                        "y": 15.381933212280274,
+                        "z": 60.133426666259769
+                    },
+                    "blenderBakeR": 1.0,
+                    "unityR": 1.0,
+                    "absoluteError": 0.0,
+                    "blenderBakeG": 0.22239087522029878,
+                    "unityG": 0.2235294133424759,
+                    "greenError": 0.001138538122177124
+                },
+                {
+                    "name": "outlet",
+                    "surveyedUnity": {
+                        "x": 354.8347473144531,
+                        "y": 6.7627716064453129,
+                        "z": 0.0
+                    },
+                    "importUnity": {
+                        "x": 354.8347473144531,
+                        "y": 6.7627716064453129,
+                        "z": 0.0
+                    },
+                    "blenderBakeR": 1.0,
+                    "unityR": 1.0,
+                    "absoluteError": 0.0,
+                    "blenderBakeG": 0.011737284250557423,
+                    "unityG": 0.0117647061124444,
+                    "greenError": 0.00002742186188697815
+                }
+            ],
+            "alpha": {
+                "materialName": "",
+                "textureSha256": "",
+                "leafTriangles": 0,
+                "sourceUvCornerChecks": 0,
+                "width": 0,
+                "height": 0,
+                "alphaMin": 0,
+                "alphaMax": 0,
+                "maxSourceLeafUVError": 0.0,
+                "coverageAboveCutoff": 0.0
+            }
+        }
+    ],
+    "terrain": {
+        "rawSha256": "1000fcb31a45a64081b50f4ef57caab7c86d555b49dd7120e69c8af707e1cfc9",
+        "order": "uint16 little-endian, row0=south, column0=west; SetHeights(z,x), no vertical flip",
+        "heightmapResolution": 513,
+        "size": {
+            "x": 500.0,
+            "y": 63.163238525390628,
+            "z": 325.0
+        },
+        "origin": {
+            "x": 0.0,
+            "y": 5.943626403808594,
+            "z": 0.0
+        },
+        "maxGridErrorM": 0.00067901611328125,
+        "maxLandmarkErrorM": 0.026065826416015626,
+        "samples": [
+            {
+                "landmark": "SW village/house_01",
+                "blenderWorldInUnity": {
+                    "x": 155.0,
+                    "y": 16.107421875,
+                    "z": 49.0
+                },
+                "gridX": 159,
+                "gridZ": 77,
+                "blenderGridM": 16.104293823242189,
+                "unityGridM": 16.104568481445314,
+                "unityInterpolatedM": 16.111087799072267,
+                "gridErrorM": 0.000274658203125,
+                "landmarkErrorM": 0.003665924072265625
+            },
+            {
+                "landmark": "church nave",
+                "blenderWorldInUnity": {
+                    "x": 118.0,
+                    "y": 40.292449951171878,
+                    "z": 139.5
+                },
+                "gridX": 121,
+                "gridZ": 220,
+                "blenderGridM": 40.33177185058594,
+                "unityGridM": 40.33198547363281,
+                "unityInterpolatedM": 40.28970718383789,
+                "gridErrorM": 0.000213623046875,
+                "landmarkErrorM": 0.002742767333984375
+            },
+            {
+                "landmark": "NE rift/POI_05",
+                "blenderWorldInUnity": {
+                    "x": 402.0,
+                    "y": 43.40592956542969,
+                    "z": 259.0
+                },
+                "gridX": 412,
+                "gridZ": 408,
+                "blenderGridM": 43.13673400878906,
+                "unityGridM": 43.13679885864258,
+                "unityInterpolatedM": 43.4319953918457,
+                "gridErrorM": 0.000064849853515625,
+                "landmarkErrorM": 0.026065826416015626
+            },
+            {
+                "landmark": "east inland",
+                "blenderWorldInUnity": {
+                    "x": 481.0,
+                    "y": 50.50663757324219,
+                    "z": 221.0
+                },
+                "gridX": 493,
+                "gridZ": 348,
+                "blenderGridM": 50.4029541015625,
+                "unityGridM": 50.40232849121094,
+                "unityInterpolatedM": 50.50794982910156,
+                "gridErrorM": 0.0006256103515625,
+                "landmarkErrorM": 0.001312255859375
+            },
+            {
+                "landmark": "north ridge",
+                "blenderWorldInUnity": {
+                    "x": 141.0,
+                    "y": 63.916709899902347,
+                    "z": 301.0
+                },
+                "gridX": 144,
+                "gridZ": 474,
+                "blenderGridM": 63.876319885253909,
+                "unityGridM": 63.87699890136719,
+                "unityInterpolatedM": 63.916561126708987,
+                "gridErrorM": 0.00067901611328125,
+                "landmarkErrorM": 0.000148773193359375
+            },
+            {
+                "landmark": "outlet plain",
+                "blenderWorldInUnity": {
+                    "x": 293.0,
+                    "y": 18.473602294921876,
+                    "z": 20.0
+                },
+                "gridX": 300,
+                "gridZ": 32,
+                "blenderGridM": 18.520645141601564,
+                "unityGridM": 18.51998519897461,
+                "unityInterpolatedM": 18.472835540771486,
+                "gridErrorM": 0.000659942626953125,
+                "landmarkErrorM": 0.000766754150390625
+            }
+        ]
+    }
+}

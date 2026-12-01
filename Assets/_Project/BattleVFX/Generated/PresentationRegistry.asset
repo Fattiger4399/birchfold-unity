@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b18a914efaa3beb42966b0261d6baf34, type: 3}
+  m_Name: PresentationRegistry
+  m_EditorClassIdentifier: 
+  skills:
+  - {fileID: 11400000, guid: 8808ffbc40b63f643960ae8e22ce7bc6, type: 2}
+  - {fileID: 11400000, guid: 7ad5697e57d08d1489a84396c09c419f, type: 2}
+  - {fileID: 11400000, guid: b51791c750058c24f818570ef4416337, type: 2}
+  - {fileID: 11400000, guid: 7a533435c98f49e4cb1e2a6c8e49900e, type: 2}
+  surfaces:
+  - {fileID: 11400000, guid: fd6c725da0eea0c4b955cf61e5be1cd2, type: 2}
+  - {fileID: 11400000, guid: d11287af313fd3a4ca825c9495301677, type: 2}
+  - {fileID: 11400000, guid: f36c2ed273ab9884fb60b893b23fe4c1, type: 2}
+  - {fileID: 11400000, guid: ce5861a43a414b3419eb986ec09fd625, type: 2}
+  - {fileID: 11400000, guid: 2e342ca55988c49448cce665be53c39c, type: 2}
+  - {fileID: 11400000, guid: ed363bcf19c7f534b94c3b3b5964f163, type: 2}

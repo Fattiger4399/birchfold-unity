@@ -1,0 +1,103 @@
+.investigation-hud {
+    flex-grow: 1;
+    color: #f3e6c9;
+}
+
+.progress-seal, .hover-name {
+    position: absolute;
+    background-color: rgba(36, 29, 23, 0.94);
+    border-color: #937748;
+    border-width: 1px;
+    padding: 6px 14px;
+    font-size: 17px;
+    color: #f3e6c9;
+}
+
+.progress-seal {
+    top: 16px;
+    left: 20px;
+    border-left-width: 4px;
+    border-left-color: #d4ad6c;
+}
+
+.hover-name {
+    max-width: 44%;
+    white-space: normal;
+}
+
+.journal-stage {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 16px 16px;
+    background-color: rgba(18, 17, 21, 0.62);
+}
+
+.journal-cover {
+    width: 86%;
+    max-width: 620px;
+    max-height: 100%;
+    background-color: #31261e;
+    border-width: 1px;
+    border-color: #9d8053;
+    padding: 6px;
+}
+
+.journal-page {
+    flex-shrink: 1;
+    padding: 20px 26px;
+    background-color: #51402e;
+    border-width: 1px;
+    border-color: #776045;
+}
+
+.journal-imprint {
+    color: #ebc98d;
+    font-size: 15px;
+}
+
+.clue-title {
+    color: #fff4df;
+    font-size: 31px;
+    white-space: normal;
+    margin-top: 5px;
+    margin-bottom: 14px;
+}
+
+.journal-scroll {
+    border-top-width: 1px;
+    border-top-color: #9d8053;
+    padding-top: 14px;
+    flex-shrink: 1;
+}
+
+.clue-body {
+    white-space: normal;
+    color: #faebd0;
+    font-size: 19px;
+}
+
+.close-card {
+    align-self: flex-end;
+    margin: 18px 0 0;
+    padding: 6px 18px;
+    background-color: #372b20;
+    border-color: #b29565;
+    border-width: 1px;
+    font-size: 16px;
+    color: #f3e6c9;
+}
+
+.close-card:hover, .close-card:focus {
+    background-color: #655039;
+    border-color: #ffdc95;
+    color: #ffffff;
+}
+
+.is-hidden {
+    display: none;
+}

@@ -1,0 +1,218 @@
+fileFormatVersion: 2
+guid: b7d352677e9b3de458e466b7c2c8f7bf
+ModelImporter:
+  serializedVersion: 24000
+  internalIDToNameTable: []
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_00_trim
+    second: {fileID: 2100000, guid: acd34685ec016c24da37b073da8e57bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_01_frame
+    second: {fileID: 2100000, guid: 3635a305978c79442b53604f044c7222, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_02_ridge
+    second: {fileID: 2100000, guid: 1e8907c37fe31c943a8fefe0b85a78fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_03_shingle_sorrel_3
+    second: {fileID: 2100000, guid: c13a792d359048b44a936f3511850e1a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_04_shingle_sorrel_4
+    second: {fileID: 2100000, guid: 209518fcf4b9b6945bd8e4e38a117506, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_05_shingle_sorrel_0
+    second: {fileID: 2100000, guid: b2907d22ff4b3004cac943d8e5de8527, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_06_shingle_sorrel_2
+    second: {fileID: 2100000, guid: 7bf94071cebb7a24aafc99326a8df549, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_07_shingle_sorrel_1
+    second: {fileID: 2100000, guid: a82aa082c4fbb38458adb87323ab05c0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_08_cut_edge
+    second: {fileID: 2100000, guid: 39b22e7ad57d8f044988a0b481f13dff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_09_wood
+    second: {fileID: 2100000, guid: dad05f92b85b5274fab7803ef14b297b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_10_shingle_sage_3
+    second: {fileID: 2100000, guid: 4f98fd5c13ca82c4cacfd7fdfa88237b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_11_shingle_sage_4
+    second: {fileID: 2100000, guid: 7d619ea1509345e4fa36c999bbe24e30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_12_shingle_sage_0
+    second: {fileID: 2100000, guid: 1f14ea60b757fb14aa35e7d008ddefa3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_13_shingle_sage_2
+    second: {fileID: 2100000, guid: d47f7f268528d3244998aadfd53186df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_14_shingle_sage_1
+    second: {fileID: 2100000, guid: 4f3efac6b0e4b104f8479032bafc8ab2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_15_door
+    second: {fileID: 2100000, guid: 5ed3042796a80db4e85f6292f7cbdffe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_16_iron
+    second: {fileID: 2100000, guid: e94bd2b4cbce4ea4eb968f9a3f866e38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_17_bronze
+    second: {fileID: 2100000, guid: b465eb0e68fff2f4cbe27e63780b1985, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_18_endgrain
+    second: {fileID: 2100000, guid: ab7746c93bc0ad24eada8475c86f135b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_19_stone
+    second: {fileID: 2100000, guid: fd16c827f5a76df40ab4f43f01cee73c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_20_capstone
+    second: {fileID: 2100000, guid: 2909f9bca128a5f47be77955f3633dd0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: BF7_52a79f88_21_joint
+    second: {fileID: 2100000, guid: fb5855dc6a096a742a07ae5225ea37f6, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+    searchTexturesGlobally: 0
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 0
+    importLights: 0
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 2
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 1
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

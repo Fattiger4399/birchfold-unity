@@ -1,0 +1,6 @@
+{
+    "name": "Sin.BattleHud.Editor",
+    "rootNamespace": "Sin.BattleHud.Editor",
+    "references": ["Sin.BattleHud"],
+    "includePlatforms": ["Editor"]
+}

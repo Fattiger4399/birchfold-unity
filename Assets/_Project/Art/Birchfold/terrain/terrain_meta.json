@@ -1,0 +1,176 @@
+{
+  "source": "04_master/birchfold_master.blend:Terrain_Surface (evaluated mesh only)",
+  "raw_file": "terrain/terrain_carved_513.raw",
+  "resolution": 513,
+  "raw_dtype": "<u2",
+  "raw_rows": "south_to_north",
+  "raw_layout": "No header, little-endian uint16, [z,x] rows; column 0 west; row 0 south at Unity z=0; do not flip for SetHeights.",
+  "min_height": 5.943626403808594,
+  "max_height": 69.10686492919922,
+  "height_range": 63.163238525390625,
+  "height_min": 5.943626403808594,
+  "height_max": 69.10686492919922,
+  "source_min_z": 5.939532279968262,
+  "source_max_z": 69.11415100097656,
+  "width_x": 500.0,
+  "length_z": 325.0,
+  "offset": [
+    0.0,
+    5.943626403808594,
+    0.0
+  ],
+  "unity_origin": [
+    0.0,
+    5.943626403808594,
+    0.0
+  ],
+  "unity_size": [
+    500.0,
+    63.163238525390625,
+    325.0
+  ],
+  "sample_spacing_xz": [
+    0.9765625,
+    0.634765625
+  ],
+  "quantization": "Y = min_height + uint16 * height_range / 65535; nearest code using sample extrema, not source mesh extrema.",
+  "raw_max_quantization_error_m": 0.00048189868259385094,
+  "masks": {
+    "road_mask": "terrain/road_mask.png",
+    "farmland_mask": "terrain/farmland_mask.png",
+    "blight_mask": "terrain/blight_mask.png",
+    "stream_bank_mask": "terrain/stream_bank_mask.png",
+    "slope_rock_mask": "terrain/slope_rock_mask.png"
+  },
+  "mask_layout": "1024x1024 8-bit grayscale linear; PNG row 0 north, Texture2D v=0 south; sRGB off, Clamp. Endpoint texel centres: uv=(world_xz/[500,325]*1023+0.5)/1024.",
+  "slope_rock": "Actual upward world triangle normals: smoothstep from Nz=.946 (0) to Nz=.775 (1), as in terrain_surface slope outcrop.",
+  "coordinate_system": "Geographic Blender (east,north,up) xyz → Unity (east,up,north) (x,z,y); inverse is the same swap. Terrain origin is SW/min_height; FBX water origin is world zero.",
+  "unity_fbx_import": "Unity 6000.0.84f1: Bake Axis Conversion ON, Scale Factor 1, Convert Units ON yields (x,z,y). With Bake Axis Conversion OFF the imported geometry can face (-x,z,-y). Use probes to verify; no extra manual flip with the stated importer settings.",
+  "water": {
+    "file": "models/Stream_Water.fbx",
+    "material": "MAT_StreamWater",
+    "mesh": "Stream_Water_Mesh",
+    "vertices": 7225,
+    "source_material": "Birchfold • Stream | runoff v2",
+    "source_05_flow_m": 7.70487619794265,
+    "site_02_flow_m": 265.20343031563044,
+    "bake": "Cycles EMIT of final dissolved-blight Mix Factor at each vertex: Flow UV, BlightFlow, advected dye and shallows; not the land mask.",
+    "color": "Color POINT FLOAT_COLOR linear: R=running maximum of baked G by downstream Flow.V separately on each Flow.U lane (0 clear, 1 deepest from 05 to outlet); G=unaltered baked master dye factor including downstream dilution; B=0, A=1.",
+    "fbx": "-Z Forward / +Y Up; Apply Transform; global scale 1; apply unit scale; FBX_SCALE_NONE; LINEAR colors",
+    "readback": {
+      "import_colors": "LINEAR",
+      "domain": "CORNER",
+      "type": "FLOAT_COLOR",
+      "loops": 23104,
+      "min_r": 0.0,
+      "max_r": 1.0,
+      "min_g": 0.0,
+      "max_g": 1.0,
+      "distinct_red_values": 63,
+      "distinct_green_values": 6359,
+      "max_rgba_error": 0.0,
+      "upstream_max_r": 0.0,
+      "downstream_min_r": 1.0,
+      "outlet_min_r": 1.0,
+      "max_world_position_error_m": 4.7185199946397915e-05
+    },
+    "probes": {
+      "spring": {
+        "index": 2,
+        "flow_m": 0.0,
+        "blender_xyz": [
+          409.0729064941406,
+          263.5045471191406,
+          44.60988235473633
+        ],
+        "unity_xyz": [
+          409.0729064941406,
+          44.60988235473633,
+          263.5045471191406
+        ],
+        "red": 0.0,
+        "green": 0.0
+      },
+      "site_05": {
+        "index": 162,
+        "flow_m": 7.625467300415039,
+        "blender_xyz": [
+          403.42535400390625,
+          258.5600891113281,
+          43.937740325927734
+        ],
+        "unity_xyz": [
+          403.42535400390625,
+          43.937740325927734,
+          258.5600891113281
+        ],
+        "red": 0.0,
+        "green": 0.0
+      },
+      "transition_05": {
+        "index": 202,
+        "flow_m": 9.511666297912598,
+        "blender_xyz": [
+          403.1741027832031,
+          256.7116394042969,
+          43.52912902832031
+        ],
+        "unity_xyz": [
+          403.1741027832031,
+          43.52912902832031,
+          256.7116394042969
+        ],
+        "red": 0.26391443610191345,
+        "green": 0.26391443610191345
+      },
+      "deepest": {
+        "index": 357,
+        "flow_m": 16.818456649780273,
+        "blender_xyz": [
+          407.28753662109375,
+          250.82594299316406,
+          42.9371337890625
+        ],
+        "unity_xyz": [
+          407.28753662109375,
+          42.9371337890625,
+          250.82594299316406
+        ],
+        "red": 1.0,
+        "green": 1.0
+      },
+      "site_02": {
+        "index": 5437,
+        "flow_m": 265.3232421875,
+        "blender_xyz": [
+          329.3871154785156,
+          60.133426666259766,
+          15.38193416595459
+        ],
+        "unity_xyz": [
+          329.3871154785156,
+          15.38193416595459,
+          60.133426666259766
+        ],
+        "red": 1.0,
+        "green": 0.22239087522029877
+      },
+      "outlet": {
+        "index": 7222,
+        "flow_m": 349.9219665527344,
+        "blender_xyz": [
+          354.8347473144531,
+          0.0,
+          6.7627716064453125
+        ],
+        "unity_xyz": [
+          354.8347473144531,
+          6.7627716064453125,
+          0.0
+        ],
+        "red": 1.0,
+        "green": 0.011737284250557423
+      }
+    }
+  }
+}
