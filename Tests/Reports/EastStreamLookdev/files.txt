@@ -1,0 +1,133 @@
+Paths relative to BirchfoldUnity/
+
+MODIFIED (2)
+Assets/_Project/Scenes/Birchfold_Main.unity
+Assets/_Project/Settings/Birchfold_URP.asset
+
+NEW (126)
+Assets/_Project/Lookdev.meta
+Assets/_Project/Lookdev/Autumn Creek.asset
+Assets/_Project/Lookdev/Autumn Creek.asset.meta
+Assets/_Project/Lookdev/EastStream Reflection.exr
+Assets/_Project/Lookdev/EastStream Reflection.exr.meta
+Assets/_Project/Lookdev/EastStream Renderer.asset
+Assets/_Project/Lookdev/EastStream Renderer.asset.meta
+Assets/_Project/Lookdev/Editor.meta
+Assets/_Project/Lookdev/Editor/EastStreamAcceptance.cs
+Assets/_Project/Lookdev/Editor/EastStreamAcceptance.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamClusterScatterTool.cs
+Assets/_Project/Lookdev/Editor/EastStreamClusterScatterTool.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamPreview.cs
+Assets/_Project/Lookdev/Editor/EastStreamPreview.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamRebuildCheck.cs
+Assets/_Project/Lookdev/Editor/EastStreamRebuildCheck.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamScatterAssets.cs
+Assets/_Project/Lookdev/Editor/EastStreamScatterAssets.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamScatterReed.cs
+Assets/_Project/Lookdev/Editor/EastStreamScatterReed.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamScatterSurvey.cs
+Assets/_Project/Lookdev/Editor/EastStreamScatterSurvey.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamSlice.cs
+Assets/_Project/Lookdev/Editor/EastStreamSlice.cs.meta
+Assets/_Project/Lookdev/Editor/EastStreamWater.cs
+Assets/_Project/Lookdev/Editor/EastStreamWater.cs.meta
+Assets/_Project/Lookdev/Generated.meta
+Assets/_Project/Lookdev/Generated/Scatter.meta
+Assets/_Project/Lookdev/Generated/Scatter/BankReeds_0_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/BankReeds_0_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/BankReeds_1_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/BankReeds_1_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/ClusterGrass_0_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/ClusterGrass_0_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/EastStream Ecology.prefab
+Assets/_Project/Lookdev/Generated/Scatter/EastStream Ecology.prefab.meta
+Assets/_Project/Lookdev/Generated/Scatter/FallenBranch.asset
+Assets/_Project/Lookdev/Generated/Scatter/FallenBranch.asset.meta
+Assets/_Project/Lookdev/Generated/Scatter/FallenBranch.mat
+Assets/_Project/Lookdev/Generated/Scatter/FallenBranch.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/FallenBranch.prefab
+Assets/_Project/Lookdev/Generated/Scatter/FallenBranch.prefab.meta
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReedPigment.asset
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReedPigment.asset.meta
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReeds.asset
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReeds.asset.meta
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReeds.mat
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReeds.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReeds.prefab
+Assets/_Project/Lookdev/Generated/Scatter/FineBankReeds.prefab.meta
+Assets/_Project/Lookdev/Generated/Scatter/LeafLitterDecal.mat
+Assets/_Project/Lookdev/Generated/Scatter/LeafLitterDecal.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/LeafLitterStamp.asset
+Assets/_Project/Lookdev/Generated/Scatter/LeafLitterStamp.asset.meta
+Assets/_Project/Lookdev/Generated/Scatter/Palette.asset
+Assets/_Project/Lookdev/Generated/Scatter/Palette.asset.meta
+Assets/_Project/Lookdev/Generated/Scatter/RiverbedPebbles_0_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/RiverbedPebbles_0_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/RiverbedPebbles_0_0_1.mat
+Assets/_Project/Lookdev/Generated/Scatter/RiverbedPebbles_0_0_1.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/RiverbedPebbles_0_0_2.mat
+Assets/_Project/Lookdev/Generated/Scatter/RiverbedPebbles_0_0_2.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/UnderstoryFerns_0_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/UnderstoryFerns_0_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/WetBankRocks_0_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/WetBankRocks_0_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/WetBankRocks_1_0_0.mat
+Assets/_Project/Lookdev/Generated/Scatter/WetBankRocks_1_0_0.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/WetMudDecal.mat
+Assets/_Project/Lookdev/Generated/Scatter/WetMudDecal.mat.meta
+Assets/_Project/Lookdev/Generated/Scatter/WetMudStamp.asset
+Assets/_Project/Lookdev/Generated/Scatter/WetMudStamp.asset.meta
+Assets/_Project/Lookdev/Generated/Water.meta
+Assets/_Project/Lookdev/Generated/Water/Local stream.asset
+Assets/_Project/Lookdev/Generated/Water/Local stream.asset.meta
+Assets/_Project/Lookdev/Generated/Water/Local stream.mat
+Assets/_Project/Lookdev/Generated/Water/Local stream.mat.meta
+Assets/_Project/Lookdev/Generated/Water/Original stream remainder.asset
+Assets/_Project/Lookdev/Generated/Water/Original stream remainder.asset.meta
+Assets/_Project/Lookdev/Generated/Water/Stream ripple slopes.asset
+Assets/_Project/Lookdev/Generated/Water/Stream ripple slopes.asset.meta
+Assets/_Project/Lookdev/Generated/Water/Wet banks.asset
+Assets/_Project/Lookdev/Generated/Water/Wet banks.asset.meta
+Assets/_Project/Lookdev/Generated/Water/Wet banks.mat
+Assets/_Project/Lookdev/Generated/Water/Wet banks.mat.meta
+Assets/_Project/Lookdev/README.md
+Assets/_Project/Lookdev/README.md.meta
+Assets/_Project/Lookdev/Runtime.meta
+Assets/_Project/Lookdev/Runtime/EastStreamDaylight.cs
+Assets/_Project/Lookdev/Runtime/EastStreamDaylight.cs.meta
+Assets/_Project/Lookdev/Runtime/EastStreamLook.cs
+Assets/_Project/Lookdev/Runtime/EastStreamLook.cs.meta
+Assets/_Project/Lookdev/Runtime/EastStreamScatterBatch.cs
+Assets/_Project/Lookdev/Runtime/EastStreamScatterBatch.cs.meta
+Assets/_Project/Lookdev/Runtime/EastStreamWaterVisibility.cs
+Assets/_Project/Lookdev/Runtime/EastStreamWaterVisibility.cs.meta
+Assets/_Project/Lookdev/Runtime/LookdevBiomePaletteSO.cs
+Assets/_Project/Lookdev/Runtime/LookdevBiomePaletteSO.cs.meta
+Assets/_Project/Lookdev/Runtime/Sin.Lookdev.asmdef
+Assets/_Project/Lookdev/Runtime/Sin.Lookdev.asmdef.meta
+Assets/_Project/Lookdev/ScatterSurvey.meta
+Assets/_Project/Lookdev/ScatterSurvey/scatter_exclusion_mask.png
+Assets/_Project/Lookdev/ScatterSurvey/scatter_exclusion_mask.png.meta
+Assets/_Project/Lookdev/ScatterSurvey/stream_bed_mask.png
+Assets/_Project/Lookdev/ScatterSurvey/stream_bed_mask.png.meta
+Assets/_Project/Lookdev/Shaders.meta
+Assets/_Project/Lookdev/Shaders/EastStreamVegetation.shader
+Assets/_Project/Lookdev/Shaders/EastStreamVegetation.shader.meta
+Assets/_Project/Lookdev/Shaders/Sin_RealisticStreamWater.shader
+Assets/_Project/Lookdev/Shaders/Sin_RealisticStreamWater.shader.meta
+Assets/_Project/Lookdev/Shaders/Sin_ValleyMist.shader
+Assets/_Project/Lookdev/Shaders/Sin_ValleyMist.shader.meta
+Assets/_Project/Lookdev/Shaders/Sin_WaterWetBank.shader
+Assets/_Project/Lookdev/Shaders/Sin_WaterWetBank.shader.meta
+Tests/Reports/EastStreamLookdev/A-After.png
+Tests/Reports/EastStreamLookdev/A-Before.png
+Tests/Reports/EastStreamLookdev/A-comparison.jpg
+Tests/Reports/EastStreamLookdev/B-After.png
+Tests/Reports/EastStreamLookdev/B-Before.png
+Tests/Reports/EastStreamLookdev/B-comparison.jpg
+Tests/Reports/EastStreamLookdev/baseline.xml
+Tests/Reports/EastStreamLookdev/files.txt
+Tests/Reports/EastStreamLookdev/offline-checks.txt
+Tests/Reports/EastStreamLookdev/playmode.csv
+Tests/Reports/EastStreamLookdev/report.md
+Tests/Reports/EastStreamLookdev/unity-results.xml

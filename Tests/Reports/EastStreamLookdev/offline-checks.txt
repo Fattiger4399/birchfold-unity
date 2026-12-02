@@ -1,0 +1,24 @@
+interior_input:
+PASS: 30 interior input/motion checks; all runtime scripts compiled offline.
+interior_material_stamps:
+PASS: 161 material stamp cases, no Editor or asset writes.
+canopy_mesh:
+PASS: 9 unreadable Unity imports; actual material mapping, channels, root, canopy range and angular response.
+groundcover_lighting:
+PASS: 342,633 unchanged source instances; 5 near meshes, 2 actual distant LODs and 7 original material slots.
+groundcover_shader:
+PASS: 26 BirchfoldGroundcover shader stages/variants, using installed URP and C:/Program Files (x86)/Windows Kits/10/bin/10.0.19041.0/x64/dxc.exe
+interior_assets:
+PASS: 43 SHA-256 records; staged meshes, material names, metric anchors and ramp separation.
+tree_alpha:
+PASS: all nine shipped leaf slots plus two solid-interior controls; no Unity/importer invocation.
+tree_foliage_shader:
+PASS: 14 numerical production-HLSL lighting probes; all four instanced pixel paths consume URP fade only when active
+PASS: 2876 BirchfoldFoliage shader stages/variants, using installed URP and C:/Program Files (x86)/Windows Kits/10/bin/10.0.19041.0/x64/dxc.exe
+vista_camera:
+PASS: real production camera XZ clamp; opposite corners of translated terrain, close focus, 0 m, oversized and negative insets
+vista_shaders:
+PASS: 32 BirchfoldGradientSky shader stages/variants, using installed URP and C:/Program Files (x86)/Windows Kits/10/bin/10.0.19041.0/x64/dxc.exe
+PASS: 44 BirchfoldVistaHaze shader stages/variants, using installed URP and C:/Program Files (x86)/Windows Kits/10/bin/10.0.19041.0/x64/dxc.exe
+PASS: 11 production HLSL boundary probes (Gamma uniforms)
+PASS: 11 production HLSL boundary probes (Linear uniforms)
