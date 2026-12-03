@@ -23,7 +23,7 @@ namespace Sin.BattleHud
         public event Action<int> SkillRequested;
         public event Action EndRequested;
 
-        public BattleHudView(VisualElement host, VisualTreeAsset layout)
+        public BattleHudView(VisualElement host, VisualTreeAsset layout, bool useGlobalHotkeys = false)
         {
             this.host = host ?? throw new ArgumentNullException(nameof(host));
             if (!layout) throw new ArgumentNullException(nameof(layout));
@@ -42,7 +42,13 @@ namespace Sin.BattleHud
             var slots = Get<VisualElement>("skillSlots");
             for (int i = 0; i < buttons.Length; i++) AddSlot(slots, i + 1);
             root.focusable = true;
-            root.RegisterCallback<KeyDownEvent>(OnKey, TrickleDown.TrickleDown);
+            if (!useGlobalHotkeys) root.RegisterCallback<KeyDownEvent>(OnKey, TrickleDown.TrickleDown);
+            else
+            {
+                root.RegisterCallback<KeyDownEvent>(evt => { if (evt.keyCode == KeyCode.Space) evt.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
+                // The legacy Submit axis includes Space; do not also activate the focused button.
+                root.RegisterCallback<NavigationSubmitEvent>(evt => { if (Input.GetKey(KeyCode.Space)) evt.StopImmediatePropagation(); }, TrickleDown.TrickleDown);
+            }
             root.RegisterCallback<KeyUpEvent>(e => heldKeys.Remove(e.keyCode), TrickleDown.TrickleDown);
             root.RegisterCallback<FocusOutEvent>(e =>
             {
@@ -59,6 +65,17 @@ namespace Sin.BattleHud
         }
 
         public void Focus() => root.Focus();
+
+        public void AimReadout(string message, Vector2 panelPoint)
+        {
+            var label = Get<Label>("aimReadout");
+            label.EnableInClassList(Hidden, string.IsNullOrEmpty(message));
+            if (string.IsNullOrEmpty(message)) return;
+            label.text = message;
+            var p = root.WorldToLocal(panelPoint);
+            label.style.left = Mathf.Clamp(p.x + 12, 0, Mathf.Max(0, root.contentRect.width - 165));
+            label.style.top = Mathf.Clamp(p.y + 15, 0, Mathf.Max(0, root.contentRect.height - 28));
+        }
 
         // Takes panel coordinates (top-left origin), not Input.mousePosition or root-local coordinates.
         public bool IsPointerOverHud(Vector2 panelPos)
@@ -83,14 +100,19 @@ namespace Sin.BattleHud
             RenderUnit();
             RenderActions();
             RenderTooltip();
+            RenderPreview(state.Preview);
+        }
+
+        public void RenderPreview(PreviewTooltipData preview)
+        {
             var tags = Get<VisualElement>("reactionTags");
             tags.Clear();
-            bool showPreview = state.AimingSlot != 0 && CanRequest(state.AimingSlot) && state.Preview != null;
+            bool showPreview = state != null && state.AimingSlot != 0 && CanRequest(state.AimingSlot) && preview != null;
             banner.EnableInClassList(Hidden, !showPreview);
             if (showPreview)
             {
-                Text("hitChance", $"预计命中 {state.Preview.HitPercent}%");
-                foreach (var tag in state.Preview.ReactionTags) tags.Add(Caption($"[{tag}]", "reaction-tag"));
+                Text("hitChance", $"预计命中 {preview.HitPercent}%");
+                foreach (var tag in preview.ReactionTags) tags.Add(Caption($"[{tag}]", "reaction-tag"));
             }
         }
 

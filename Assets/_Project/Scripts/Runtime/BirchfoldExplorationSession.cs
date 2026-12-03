@@ -14,6 +14,8 @@ namespace Birchfold
             if (!Application.isPlaying || !actors || !tactical || !survey) return;
             survey.enabled=false;survey.tag="Untagged";tactical.tag="MainCamera";
             actors.SetActive(true);started=true;
+            if (gameObject.scene.name == "Birchfold_Main" && !actors.TryGetComponent<ChapterOneBattleBridge>(out _))
+                actors.AddComponent<ChapterOneBattleBridge>();
         }
         void OnDisable()
         {

@@ -86,6 +86,12 @@ namespace Birchfold
         string notice;
         float noticeUntil;
 
+        internal void SetCombatHidden(bool hidden)
+        {
+            noticeUntil = 0;
+            if (root != null) root.style.display = hidden ? DisplayStyle.None : DisplayStyle.Flex;
+        }
+
         public void FlashLock(string text, Vector2 screenPosition)
         {
             notice = text;
@@ -114,8 +120,8 @@ namespace Birchfold
         Vector2 PanelPoint(Vector2 screenPosition) => RuntimePanelUtils.ScreenToPanel(root.panel,
             new Vector2(screenPosition.x, Screen.height - screenPosition.y));
 
-        public bool BlocksWorldInput(Vector2 screenPosition) => IsOpen || Time.frameCount == closedFrame ||
-            (root?.panel != null && progress.worldBound.Contains(PanelPoint(screenPosition)));
+        public bool BlocksWorldInput(Vector2 screenPosition) => root?.panel != null && root.style.display.value != DisplayStyle.None &&
+            (IsOpen || Time.frameCount == closedFrame || progress.worldBound.Contains(PanelPoint(screenPosition)));
 
         void Update()
         {

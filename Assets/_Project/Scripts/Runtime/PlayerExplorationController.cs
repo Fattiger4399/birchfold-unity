@@ -31,6 +31,17 @@ namespace Birchfold
         [SerializeField] LayerMask groundMask;
         public void ConfigureGroundLayers(LayerMask mask) => groundMask = mask;
 
+        public bool IsCombatInputLocked { get; private set; }
+        internal void SetCombatInputLocked(bool locked)
+        {
+            IsCombatInputLocked = locked;
+            trackingRight = false;
+            SetFloorHover(null);
+            if (hud) hud.SetCombatHidden(locked);
+            if (hud) SetHover(null, Vector2.zero);
+            if (ring) ring.enabled = false;
+        }
+
         internal static PlayerExplorationController Active { get; private set; }
         internal float Radius => agent.radius;
         internal float Height => agent.height;
@@ -94,7 +105,7 @@ namespace Birchfold
         {
             if (path == null) InitializePicking();
             Occupancy();
-            if (!cam || !terrain || !hud) return;
+            if (IsCombatInputLocked || !cam || !terrain || !hud) return;
             if (ring && ring.enabled && Time.time >= ringUntil) ring.enabled = false;
             Pointer(out Vector2 mouse, out bool left, out bool right, out bool rightDown);
             if (hud.IsOpen || hud.BlocksWorldInput(mouse) || !cam.pixelRect.Contains(mouse))

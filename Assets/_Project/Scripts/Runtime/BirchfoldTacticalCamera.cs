@@ -16,6 +16,40 @@ namespace Birchfold
         float height = OpeningHeight, targetHeight = OpeningHeight, zoomVelocity, yaw = 35f;
         bool following = true, initialized;
 
+        bool combat, autoFocus;
+        bool previousFollowing;
+        float previousHeight;
+        Vector3 previousTarget;
+        public void SetCombatMode(bool active)
+        {
+            if (combat == active) return;
+            bool ready = Initialize();
+            combat = active;
+            if (active)
+            {
+                previousFollowing = following; previousTarget = target; previousHeight = targetHeight;
+                following = false; targetHeight = height;
+                if (ready)
+                {
+                    // F9 warps the player before combat: render deployment here, not at the old exploration focus.
+                    focus = target = ClampFocus(player.position + AimHeight * Vector3.up);
+                    focus.y = Mathf.Max(focus.y, Ground(focus) + AimHeight);
+                    PlaceEye();
+                }
+            }
+            else { following = previousFollowing; target = previousTarget; targetHeight = previousHeight; }
+            autoFocus = false; focusVelocity = Vector3.zero; zoomVelocity = 0;
+        }
+
+        public void RequestAutoFocus(Vector3 worldPos, bool punchZoom)
+        {
+            if (!combat) return;
+            var p = GetComponent<Camera>().WorldToViewportPoint(worldPos + Vector3.up);
+            if (p.z > 0 && p.x > .18f && p.x < .82f && p.y > .27f && p.y < .78f) return;
+            target = worldPos + Vector3.up; following = false; autoFocus = true;
+            if (punchZoom) targetHeight = Mathf.Min(targetHeight, Mathf.Max(MinHeight, previousHeight - 3f));
+        }
+
         public void Configure(Transform player, Terrain terrain, InvestigationHUD hud)
         {
             this.player = player;
@@ -24,43 +58,65 @@ namespace Birchfold
             initialized = false;
         }
 
-        void LateUpdate()
+        bool Initialize()
         {
-            if (!player || !terrain || !terrain.terrainData) return;
+            if (!player || !terrain || !terrain.terrainData) return false;
             if (!initialized)
             {
                 world = GetComponentInParent<BirchfoldGeneratedWorld>();
-                focus = target = WithinTerrain(player.position + AimHeight * Vector3.up);
-                initialized = following = true;
-                focusVelocity = Vector3.zero;
+                focus = target = ClampFocus(player.position + AimHeight * Vector3.up);
+                following = !combat; focusVelocity = Vector3.zero;
+                initialized = true;
             }
+            return true;
+        }
 
-            float dt = Time.deltaTime;
-            if (!hud || !hud.IsOpen)
+        static readonly System.Func<KeyCode,bool> KeyHeld = Input.GetKey;
+        void LateUpdate()
+        {
+            bool middle = Input.GetMouseButton(2);
+            StepCamera(Time.deltaTime, Time.unscaledDeltaTime, KeyHeld, middle, middle ? Input.GetAxisRaw("Mouse X") : 0,
+                Input.mouseScrollDelta.y, Input.GetKeyDown(KeyCode.Home) || Input.GetKeyDown(KeyCode.Space));
+        }
+
+        void StepCamera(float scaledDt, float unscaledDt, System.Func<KeyCode,bool> held, bool middle, float drag, float scroll, bool recenter)
+        {
+            if (!Initialize()) return;
+            float dt = combat ? unscaledDt : scaledDt;
+            bool keys = !hud || !hud.IsOpen, pointer = keys && (!hud || !hud.BlocksWorldInput(Input.mousePosition));
+            bool manual = middle || scroll != 0;
+            var pan = new Vector3(Axis(KeyCode.D, KeyCode.A, held, ref manual), 0, Axis(KeyCode.W, KeyCode.S, held, ref manual));
+            float turn = Axis(KeyCode.E, KeyCode.Q, held, ref manual);
+            if (combat && manual && (autoFocus || following))
             {
-                if (!hud || !hud.BlocksWorldInput(Input.mousePosition))
-                {
-                    targetHeight = Mathf.Clamp(targetHeight - Input.mouseScrollDelta.y * 2.5f, MinHeight, MaxHeight);
-                    if (Input.GetMouseButton(2)) yaw += 3f * Input.GetAxisRaw("Mouse X");
-                }
-                yaw += Axis(KeyCode.E, KeyCode.Q) * 85f * dt;
-                Vector3 pan = Vector3.ClampMagnitude(new Vector3(Axis(KeyCode.D, KeyCode.A), 0, Axis(KeyCode.W, KeyCode.S)), 1f);
-                if (pan.sqrMagnitude > 0)
-                {
-                    following = false;
-                    target += Quaternion.Euler(0, yaw, 0) * pan * ((10f + 1.1f * height) * dt);
-                }
-                if (Input.GetKeyDown(KeyCode.Home) || Input.GetKeyDown(KeyCode.Space)) following = true;
+                autoFocus = following = false; target = focus; targetHeight = height; focusVelocity = Vector3.zero; zoomVelocity = 0;
             }
-
+            if (pointer)
+            {
+                targetHeight = Mathf.Clamp(targetHeight - scroll * 2.5f, MinHeight, MaxHeight);
+                if (middle) yaw += 3f * drag;
+            }
+            if (keys) yaw += turn * 85f * dt;
+            if (keys && pan.sqrMagnitude > 0)
+            {
+                following = false;
+                target += Quaternion.Euler(0, yaw, 0) * Vector3.ClampMagnitude(pan, 1f) * ((10f + 1.1f * height) * dt);
+            }
+            if (!combat && keys && recenter) following = true;
             if (following) target = player.position + AimHeight * Vector3.up;
-            target = WithinTerrain(target);
+            target = ClampFocus(target);
             float ground = Ground(target) + AimHeight;
             target.y = following ? Mathf.Max(ground, target.y) : ground;
-            focus = WithinTerrain(Vector3.SmoothDamp(focus, target, ref focusVelocity, .09f, Mathf.Infinity, dt));
+            focus = ClampFocus(Vector3.SmoothDamp(focus, target, ref focusVelocity, .09f, Mathf.Infinity, dt));
             focus.y = Mathf.Max(focus.y, Ground(focus) + .8f);
             height = Mathf.SmoothDamp(height, targetHeight, ref zoomVelocity, .16f, Mathf.Infinity, dt);
-            Vector3 eye = WithinTerrain(focus + EyeOffset(height, yaw));
+            PlaceEye();
+        }
+
+        void PlaceEye()
+        {
+            Vector3 eye = focus + EyeOffset(height, yaw);
+            if (!combat) eye = WithinTerrain(eye);
             // Lift the sightline as well as the eye: a ridge can stand between two clear endpoints.
             for (int i = 1; i <= 8; i++)
             {
@@ -81,6 +137,14 @@ namespace Birchfold
 
         float Ground(Vector3 p) => terrain.GetPosition().y + terrain.SampleHeight(p);
 
+        Vector3 ClampFocus(Vector3 p)
+        {
+            if (!combat) return WithinTerrain(p);
+            // The entire playable terrain plus 15 m on every edge covers both teams, including subsequent moves.
+            var margin = new Vector3(15f, 0, 15f);
+            return ClampXZ(p, terrain.GetPosition() - margin, terrain.terrainData.size + 2f * margin, 0);
+        }
+
         Vector3 WithinTerrain(Vector3 p)
         {
             return ClampXZ(p, terrain.GetPosition(), terrain.terrainData.size, world && world.seamlessInteriorsInstalled ? vistaInsetMetres : 0f);
@@ -94,6 +158,11 @@ namespace Birchfold
             return p;
         }
 
-        static int Axis(KeyCode positive, KeyCode negative) => (Input.GetKey(positive) ? 1 : 0) - (Input.GetKey(negative) ? 1 : 0);
+        static int Axis(KeyCode positive, KeyCode negative, System.Func<KeyCode,bool> held, ref bool manual)
+        {
+            bool pos = held(positive), neg = held(negative);
+            manual |= pos || neg;
+            return (pos ? 1 : 0) - (neg ? 1 : 0);
+        }
     }
 }

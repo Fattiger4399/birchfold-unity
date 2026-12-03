@@ -1,0 +1,9 @@
+{
+  "name": "Sin.BattleUnity.Tests",
+  "references": ["Sin.BattleUnity", "Sin.BattleCore", "Sin.BattleHud", "Sin.BattleVfx"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["Newtonsoft.Json.dll"],
+  "autoReferenced": false
+}

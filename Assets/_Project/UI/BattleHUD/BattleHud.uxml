@@ -73,5 +73,6 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:Label name="aimReadout" class="is-hidden" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

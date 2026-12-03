@@ -204,6 +204,7 @@ MonoBehaviour:
   insideApproach: {fileID: 3641741540259296739}
   blocker: {fileID: 5243036467944957424}
   clickCollider: {fileID: 5969282430157995660}
+  thresholdLink: {fileID: 0}
 --- !u!1 &9136828453217735953
 GameObject:
   m_ObjectHideFlags: 0

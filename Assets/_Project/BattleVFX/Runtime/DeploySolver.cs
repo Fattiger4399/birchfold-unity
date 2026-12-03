@@ -14,10 +14,20 @@ namespace Sin.BattleVfx
         void Awake() { target = GetComponent<Renderer>(); block = new MaterialPropertyBlock(); }
         public void SetDeployed(bool deployed) => goal = deployed ? 0 : 1;
 
+        public void SetImmediate(bool deployed)
+        {
+            SetDeployed(deployed);
+            Apply(goal);
+        }
+
         void Update()
         {
-            if (current == goal) return;
-            current = Mathf.MoveTowards(current, goal, Time.unscaledDeltaTime / .4f);
+            if (current != goal) Apply(Mathf.MoveTowards(current, goal, Time.unscaledDeltaTime / .4f));
+        }
+
+        void Apply(float amount)
+        {
+            current = amount;
             target.GetPropertyBlock(block);
             block.SetFloat(Amount, current);
             target.SetPropertyBlock(block);

@@ -33,7 +33,8 @@ namespace Sin.BattleCore
             if (command is MoveCommand move) {
                 if(actor.HasFlag("noMoving")) return Invalid("move.disabled");
                 var path=spatial.CalculateMovePath(actor.Position,move.Destination);
-                if(path==null || !path.Complete || !path.Points[0].Equals(actor.Position) || path.Meters<=0 || path.Meters>actor.MoveMeters+1e-8 || Vec3.Distance(path.Points.Last(),move.Destination)>.01) return Invalid("move.unreachable");
+                if(path==null || !path.Complete || !path.Points[0].Equals(actor.Position) || path.Meters<=0 || Vec3.Distance(path.Points.Last(),move.Destination)>.01) return Invalid("move.unreachable");
+                if(path.Meters>actor.MoveMeters+1e-8) return new PreviewResult { Error="move.unreachable", Path=path.Points, MoveCost=path.Meters };
                 var terrain=new List<SurfaceNode>();var opponents=new HashSet<string>();var here=actor.Position;
                 foreach(var p in path.Samples()) {terrain.AddRange(State.Surfaces.At(p.Position));foreach(var enemy in Opportunities(actor,here,p.Position))opponents.Add(enemy.Id);here=p.Position;}
                 var effects=terrain.Select(n=>n.Kind.ToString()).Distinct().ToList();if(opponents.Count>0)effects.Add("opportunity");
@@ -76,7 +77,7 @@ namespace Sin.BattleCore
                     } break;
             }
             if(!CanInvoke(actor,(JArray)s["steps"],plan.Targets.Count))return Invalid("skill.item");
-            var result=new PreviewResult { Cast=plan }; var graph=State.Surfaces.Clone(); var projected=all.ToDictionary(u=>u.Id);
+            var result=new PreviewResult { Cast=plan, DirectTargets=Array.AsReadOnly(plan.Targets.Select(u=>u.Id).ToArray()) }; var graph=State.Surfaces.Clone(); var projected=all.ToDictionary(u=>u.Id);
             var affected=new HashSet<string>(plan.Targets.Select(u=>u.Id)); var reactions=new List<string>(); var nodes=new List<string>();
             // Geometry preview deliberately assumes every primary hit; it never evaluates hit/crit rolls or fires gameplay triggers.
             foreach(var ins in s["steps"].Cast<JObject>()) {
@@ -105,7 +106,7 @@ namespace Sin.BattleCore
                 FireOn(f,events); if(!CanPay(actor,plan.Skill,pool) || !CanInvoke(actor,(JArray)plan.Skill["steps"],plan.Targets.Count) || !Living(actor)) { f.Cancelled=true;return; }
                 int cost=(int)plan.Skill["actionCost"]; if(pool=="primary")actor.Primary-=cost;else if(pool=="secondary")actor.Secondary-=cost;else actor.Reaction-=cost;
                 actor.MpSpent+=(int)plan.Skill["mpCost"];
-                events.Add(new BattleEvent("SkillCast",actor.Id,amount:(int)plan.Skill["mpCost"],detail:(string)plan.Skill["id"],position:plan.Aim,presentationId:(string)plan.Skill["presentationId"],cause:plan.Cause));plan.Cause=events.Count-1;
+                events.Add(new BattleEvent("SkillCast",actor.Id,amount:(int)plan.Skill["mpCost"],detail:(string)plan.Skill["id"],position:plan.Aim,presentationId:(string)plan.Skill["presentationId"],cause:plan.Cause,footprint:plan.Shape));plan.Cause=events.Count-1;
                 ExecuteStepsSkill((string)plan.Skill["id"],actor,plan.Targets.FirstOrDefault(),plan,events);
             },events); } finally {currentCast=before;}
         }
@@ -328,7 +329,7 @@ namespace Sin.BattleCore
                     foreach(var mark in (JArray)step["terrainMarks"])marks.Add(mark);
                     if(interruptible && f.Find("action")?.Interrupted==true)break;
                 }
-                events.Add(new BattleEvent(forced?"Displace":"Move",source.Id,mover.Id,moved,position:mover.Position,cause:currentCast?.Cause));
+                events.Add(new BattleEvent(forced?"Displace":"Move",source.Id,mover.Id,moved,position:mover.Position,cause:currentCast?.Cause,path:Limit(path,moved)));
                 if(!Living(mover))return;
                 var arr=Context(source,mover,currentCast);arr["terrainMarks"]=marks;
                 Process("arrive",arr,a=>{FireOn(a,events);foreach(var mark in arr["terrainMarks"]) {
@@ -356,14 +357,20 @@ namespace Sin.BattleCore
         void ApplyElement(JObject ins,UnitState actor,CastPlan plan,List<BattleEvent> events)
         {
             events.Add(new BattleEvent("Surface",actor.Id,detail:(string)ins["kind"],position:plan.Aim,presentationId:(string)plan.Skill["presentationId"],cause:plan.LastImpact ?? plan.Cause));int causal=events.Count-1;
+            var existing=new HashSet<string>(State.Surfaces.Nodes.Select(n=>n.Id),StringComparer.Ordinal);
             var seen=new HashSet<(string,string)>();
             foreach(var r in Element(State.Surfaces,ins,plan,actor,State.Units.Where(Living).Select(Spatial),plan.Targets.Where(u=>!plan.Missed.Contains(u.Id)))) {
-                events.Add(new BattleEvent("Reaction",actor.Id,detail:r.Kind,position:r.Position,presentationId:"reaction."+r.Kind,cause:causal));int cause=events.Count-1;
+                existing.UnionWith(r.NodeIds);
+                events.Add(new BattleEvent("Reaction",actor.Id,detail:r.Kind,position:r.Position,presentationId:"reaction."+r.Kind,cause:causal,surfaceIds:r.NodeIds));int cause=events.Count-1;
                 foreach(var id in r.UnitIds){if(!seen.Add((r.Kind,id)))continue;var u=State.Unit(id);
                     switch(r.Kind){case "ignite":Apply(actor,u,"Burning",plan.Level,null,events);break;case "electrify":Shock(actor,u,events,cause);break;case "explode":Damage(actor,u,(double)pack.Rules["oozeExplosionDamage"],"fire",cause,events);break;
                         case "extinguish":case "steam":foreach(var s in u.Statuses.Where(s=>s.Id=="Burning" || r.Kind=="steam" && s.Id=="Wet").ToArray())Remove(actor,u,s,events);break;}
                 }
             }
+            // Newly laid footprints belong to the primary beat; changed/removed nodes belong to their reaction beat.
+            var surface=events[causal];
+            events[causal]=new BattleEvent(surface.Kind,surface.SourceId,detail:surface.Detail,position:surface.Position,presentationId:surface.PresentationId,cause:surface.Cause,
+                surfaceIds:State.Surfaces.Nodes.Select(n=>n.Id).Where(id=>!existing.Contains(id)));
         }
         void Shock(UnitState src,UnitState u,List<BattleEvent> events,int? cause) {
             Damage(src,u,(double)pack.Rules["electrifyDamage"],"lightning",cause,events);if(!Living(u))return;bool already=u.HasStatus("Shocked");

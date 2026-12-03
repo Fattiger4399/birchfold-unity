@@ -113,8 +113,9 @@ Shader "Sin/BattleVFX/SpellFX"
                     }
                     else rgb=lerp(half3(.003,.0015,.012),i.color.rgb,saturate(veins*(rim*1.4+.08)+rim*rim*.36));
                 }
-                else if (kind==0 || kind==2)
+                else if (kind==0 || kind==2 || kind==14)
                 {
+                    if (kind==14) clip(.64-frac(uv.x*2)); // tiled world-metre movement dashes
                     float band=1-abs(q.y);
                     if(kind==2)
                     {

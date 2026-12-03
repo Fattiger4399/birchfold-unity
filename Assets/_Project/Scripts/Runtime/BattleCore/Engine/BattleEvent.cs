@@ -15,8 +15,15 @@ namespace Sin.BattleCore
         public string PresentationId { get; }
         // Index of the causal event in this batch; never a presentation delay.
         public int? Cause { get; }
-        public BattleEvent(string kind,string sourceId=null,string targetId=null,double amount=0,string detail=null,Vec3? position=null,string presentationId=null,int? cause=null)
-        { Kind=kind; SourceId=sourceId; TargetId=targetId; Amount=amount; Detail=detail; Position=position; PresentationId=presentationId; Cause=cause; }
+        public IReadOnlyList<Vec3> Path { get; }
+        public SpatialShape? Footprint { get; }
+        public IReadOnlyList<string> SurfaceIds { get; }
+        public BattleEvent(string kind,string sourceId=null,string targetId=null,double amount=0,string detail=null,Vec3? position=null,string presentationId=null,int? cause=null,
+            MovePath path=null,SpatialShape? footprint=null,IEnumerable<string> surfaceIds=null)
+        {
+            Kind=kind; SourceId=sourceId; TargetId=targetId; Amount=amount; Detail=detail; Position=position; PresentationId=presentationId; Cause=cause;
+            Path=path?.Points ?? Array.Empty<Vec3>(); Footprint=footprint; SurfaceIds=surfaceIds==null ? (IReadOnlyList<string>)Array.Empty<string>() : Array.AsReadOnly(surfaceIds.ToArray());
+        }
     }
     public sealed class StepResult
     {
@@ -32,6 +39,9 @@ namespace Sin.BattleCore
         public bool Legal => Error == null;
         public IReadOnlyList<string> Targets { get; internal set; } = Array.Empty<string>();
         public IReadOnlyList<string> Reactions { get; internal set; } = Array.Empty<string>();
+        // Affected Targets also include terrain reactions; only DirectTargets are projectile hops.
+        public IReadOnlyList<string> DirectTargets { get; internal set; } = Array.Empty<string>();
+        public SpatialShape? Footprint => Cast?.Shape;
         public IReadOnlyList<string> SurfaceIds { get; internal set; } = Array.Empty<string>();
         public IReadOnlyList<Vec3> Path { get; internal set; } = Array.Empty<Vec3>();
         public double MoveCost { get; internal set; }

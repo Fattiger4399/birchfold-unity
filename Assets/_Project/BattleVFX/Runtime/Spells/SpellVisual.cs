@@ -6,12 +6,13 @@ using Mote = Sin.BattleVfx.SpellParticles.Kind;
 
 namespace Sin.BattleVfx
 {
-    public enum SpellKind { Fireball, WaterDragon, ChainLightning, PurpleDetonation }
+    public enum SpellKind { Fireball, WaterDragon, ChainLightning, PurpleDetonation, Strike, PurpleToss, CorrosiveLash, DetonationWave }
 
     public sealed class SpellVisual : MonoBehaviour
     {
         public SpellKind kind;
         public Material effectMaterial, waterMaterial;
+        public bool Completed { get; internal set; }
 
         [SerializeField, Min(.005f)] float lightningResampleSeconds = .04f, lightningHopSeconds = .08f;
         static Color Glow(Color hue, float white, float exposure, float alpha = 1f)
@@ -26,14 +27,16 @@ namespace Sin.BattleVfx
         public static Vector3 FireballPosition(Vector3 start, Vector3 end, float t) =>
             Vector3.Lerp(start, end, t) + Vector3.up * (4f * t * (1f - t) * 2.2f);
 
-        public IEnumerator Travel(Vector3 start, Vector3[] points, SkillPresentationSO skill, Action<int> impact)
+        public IEnumerator Travel(Vector3 start, Vector3[] points, SkillPresentationSO skill, Action<int> impact, SpellKind? variant = null, float? channelLength = null)
         {
             if (!skill || points == null || points.Length == 0) yield break;
-            switch (kind)
+            var style = variant ?? kind;
+            switch (style)
             {
-                case SpellKind.Fireball: case SpellKind.PurpleDetonation:
-                    yield return Projectile(start, points[0], skill, impact); break;
-                case SpellKind.WaterDragon: yield return Water(start, points, skill, impact); break;
+                case SpellKind.Strike: yield return Strike(start, points[0], impact); break;
+                case SpellKind.Fireball: case SpellKind.PurpleDetonation: case SpellKind.PurpleToss: case SpellKind.CorrosiveLash:
+                    yield return Projectile(start, points[0], skill, impact, style); break;
+                case SpellKind.WaterDragon: yield return Water(start, points, skill, impact, channelLength); break;
                 case SpellKind.ChainLightning: yield return Lightning(start, points, skill, impact); break;
             }
         }
@@ -64,9 +67,26 @@ namespace Sin.BattleVfx
             return line;
         }
 
-        IEnumerator Projectile(Vector3 start, Vector3 end, SkillPresentationSO skill, Action<int> impact)
+        IEnumerator Strike(Vector3 start, Vector3 end, Action<int> impact)
         {
-            bool fire = kind == SpellKind.Fireball;
+            var slash = Line("Strike", new Color(2,1.8f,1.4f), .085f);
+            slash.positionCount = 3;
+            var windup = Vector3.Lerp(start, end, .6f) + Vector3.up * .55f;
+            slash.SetPosition(0, windup);
+            for (float t = 0; t < 1; t += Time.deltaTime / .1f)
+            {
+                slash.SetPosition(1, Vector3.Lerp(windup, end, t * .55f));
+                slash.SetPosition(2, Vector3.Lerp(windup, end, t));
+                yield return null;
+            }
+            slash.SetPosition(2,end);
+            impact?.Invoke(0);
+            yield return new WaitForSeconds(.045f);
+        }
+
+        IEnumerator Projectile(Vector3 start, Vector3 end, SkillPresentationSO skill, Action<int> impact, SpellKind style)
+        {
+            bool fire = style == SpellKind.Fireball;
             Color hue = skill.lightColor / Mathf.Max(.001f,skill.lightColor.maxColorComponent);
             Color edge = Glow(hue,0,fire ? 3.8f : 5f);
             Color hot = fire ? new Color(5.5f,4.65f,2.1f) : edge;
@@ -87,7 +107,7 @@ namespace Sin.BattleVfx
             const int knots = 14;
             var wake = new Vector3[knots];
             tail.positionCount = knots;
-            Vector3 Path(float t) => fire ? FireballPosition(start, end, t) : Vector3.Lerp(start, end, t);
+            Vector3 Path(float t) => fire || style == SpellKind.PurpleToss ? FireballPosition(start, end, t) : Vector3.Lerp(start, end, t);
             float duration = Mathf.Max(.001f, skill.travelSeconds), since = Time.time, nextMote = 0;
             while (true)
             {
@@ -120,6 +140,12 @@ namespace Sin.BattleVfx
                 impact?.Invoke(0);
                 yield break;
             }
+            if (style == SpellKind.PurpleToss || style == SpellKind.CorrosiveLash)
+            {
+                SpellParticles.Scatter(end, Vector3.up, edge, 18, effectMaterial, 1.6f, .08f, .54f, 3f, kind:Mote.Drop);
+                impact?.Invoke(0);
+                yield break;
+            }
             float delay = Mathf.Max(0, skill.aftermathDelay);
             var corePoint = end + Vector3.up*.33f;
             SpellParticles.Scatter(corePoint,Vector3.up,edge,1,effectMaterial,0,1.04f,Mathf.Max(.01f,delay),growth:-.64f,kind:Mote.Void);
@@ -133,6 +159,17 @@ namespace Sin.BattleVfx
                 Ring(ring, end, Mathf.Lerp(1.1f, .13f, (Time.unscaledTime - firstHit) / delay));
                 yield return null;
             }
+            ring.enabled = false;
+            impact?.Invoke(0);
+            yield return Detonate(end, skill);
+        }
+
+        public IEnumerator Detonate(Vector3 end, SkillPresentationSO skill)
+        {
+            var edge = Glow(skill.lightColor / Mathf.Max(.001f, skill.lightColor.maxColorComponent), 0, 5f);
+            var corePoint = end + Vector3.up * .33f;
+            var ring = Line("Detonation wave", edge, .087f);
+            ring.loop = true; ring.positionCount = 40;
             for (int j=0;j<9;j++)
             {
                 float a=j*Mathf.PI*2/9;
@@ -143,7 +180,6 @@ namespace Sin.BattleVfx
             SpellParticles.Scatter(end,Vector3.up,new Color(.15f,.067f,.19f,.94f),28,effectMaterial,.78f,.046f,1.8f,.29f,.2f,1.3f,1.7f,Mote.Ash);
             SpellParticles.Scatter(end+Vector3.up*.046f,Vector3.up,edge,1,effectMaterial,0,2.27f,.56f,kind:Mote.Cracks);
             SpellParticles.Scatter(corePoint,Vector3.up,edge,1,effectMaterial,0,1.24f,.36f,growth:-.59f,kind:Mote.Void);
-            impact?.Invoke(0);
             float secondHit = Time.time;
             while (Time.time - secondHit < .38f)
             {
@@ -164,8 +200,9 @@ namespace Sin.BattleVfx
             }
         }
 
-        IEnumerator Water(Vector3 start, Vector3[] points, SkillPresentationSO skill, Action<int> impact)
+        IEnumerator Water(Vector3 start, Vector3[] points, SkillPresentationSO skill, Action<int> impact, float? channelLength)
         {
+            float reach = Mathf.Clamp(channelLength ?? WaterDragonMesh.Length, 0, WaterDragonMesh.Length);
             Color mist = Glow(skill.lightColor,.53f,1.24f,.42f), spray = Glow(skill.lightColor,.73f,3.65f,.86f);
             Vector3 axis = (points[0] - start).normalized;
             if (axis == Vector3.zero) axis = Vector3.forward;
@@ -178,8 +215,9 @@ namespace Sin.BattleVfx
             {
                 Vector3 delta = points[i] - start;
                 float d = Vector3.Dot(delta, axis), radius = WaterDragonMesh.Width * .5f;
-                gates[i] = d >= -.001f && d <= WaterDragonMesh.Length + .001f &&
-                    (delta - axis * d).sqrMagnitude <= radius * radius ? Mathf.Clamp(d, 0, WaterDragonMesh.Length) : float.PositiveInfinity;
+                // Combat passes the engine's footprint hits (including each target's collision radius).
+                gates[i] = channelLength.HasValue || d >= -.001f && d <= reach + .001f && (delta - axis * d).sqrMagnitude <= radius * radius
+                    ? Mathf.Clamp(d, 0, reach) : float.PositiveInfinity;
             }
             if (!dragon) dragon = WaterDragonMesh.Build();
             var block = new MaterialPropertyBlock();
@@ -189,7 +227,7 @@ namespace Sin.BattleVfx
             while (true)
             {
                 float age = Time.time - began, t = Mathf.Clamp01(age / duration);
-                float length = skill.TravelProgress(t) * WaterDragonMesh.Length;
+                float length = skill.TravelProgress(t) * reach;
                 Vector3 nose = start + axis * length;
                 float fade = 1f - Mathf.Clamp01((age - duration) / .46f);
                 block.SetFloat(VisibleLength, length); block.SetFloat(Fade, fade);

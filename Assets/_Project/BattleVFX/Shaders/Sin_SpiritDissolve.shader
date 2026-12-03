@@ -5,6 +5,8 @@ Shader "Sin/BattleVFX/SpiritDissolve"
         _CoreColor ("Spirit body", Color) = (.105,.035,.21,.72)
         [HDR] _RimColor ("Spectral rim", Color) = (.18,.60,1.2,1)
         _DissolveAmount ("Dissolve", Range(0,1)) = 0
+        [HDR] _FlashColor ("Hit tint", Color) = (1,1,1,1)
+        _HitFlash ("Hit flash", Range(0,1)) = 0
     }
     SubShader
     {
@@ -19,8 +21,8 @@ Shader "Sin/BattleVFX/SpiritDissolve"
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             CBUFFER_START(UnityPerMaterial)
-                half4 _CoreColor, _RimColor;
-                float _DissolveAmount;
+                half4 _CoreColor, _RimColor, _FlashColor;
+                float _DissolveAmount, _HitFlash;
             CBUFFER_END
             struct A { float3 positionOS : POSITION; float3 normalOS : NORMAL; };
             struct V { float4 positionCS : SV_POSITION; float3 positionOS : TEXCOORD0; float3 normalWS : TEXCOORD1; float3 positionWS : TEXCOORD2; };
@@ -49,7 +51,8 @@ Shader "Sin/BattleVFX/SpiritDissolve"
                 clip(cut);
                 half rim = pow(1-saturate(dot(normalize(i.normalWS), GetWorldSpaceNormalizeViewDir(i.positionWS))),2.0);
                 half seam = (1-smoothstep(0,.08,cut)) * saturate(_DissolveAmount*30);
-                return half4(lerp(_CoreColor.rgb, _RimColor.rgb, rim) + seam*_RimColor.rgb, saturate(_CoreColor.a*.65 + rim*.35 + seam*.3));
+                half3 body = lerp(_CoreColor.rgb, _RimColor.rgb, rim) + seam*_RimColor.rgb;
+                return half4(lerp(body,_FlashColor.rgb,_HitFlash), saturate(_CoreColor.a*.65 + rim*.35 + seam*.3 + _HitFlash));
             }
             ENDHLSL
         }

@@ -1,0 +1,3 @@
+﻿PASS: 30 interior input/motion checks; all runtime scripts compiled offline.
+PASS: 161 material stamp cases, no Editor or asset writes.
+PASS: real production camera XZ clamp; opposite corners of translated terrain, close focus, 0 m, oversized and negative insets

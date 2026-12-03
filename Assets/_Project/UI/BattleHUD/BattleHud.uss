@@ -353,4 +353,11 @@
 .narrow .slot-name { margin-right: 18px; }
 .narrow #endAction { padding: 3px 8px; }
 .narrow .action-token { padding: 3px 4px; }
+#aimReadout {
+    position: absolute;
+    padding: 3px 8px;
+    color: var(--ink);
+    background-color: var(--panel);
+    border-radius: 3px;
+}
 .is-hidden { display: none; }
