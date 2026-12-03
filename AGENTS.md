@@ -14,3 +14,5 @@
 - 菜单 6/7 将旧树冠法线混合改为 45%，叶片 Wrap 为 0.18；在主场景使用 55–260 m 线性雾，并为全部五种 GPU 地被应用独立平滑网格及 平滑度固定为 0.02 的材质。新旧菜单不可将主场景重置为指数雾。已安装的外部树由菜单 1 重建恢复。
 - 可进入建筑与远山用 `Birchfold/8. Setup Seamless Interiors & Vista`，直接在已生成主场景运行。导出源为工程旁 `05_unity_export/enterable_vista`，无外部目录时校验项目内移交副本。保留原 `church_01`/`house_01` 锚点；仅在两栋地板下压低穿出的地形采样。专用代理半径 0.31 m；保存前验证两条进门路线和五条调查路线。安装后菜单 3/6/7 应保留 75–680 m 天雾同色；菜单 2 追加教堂剖视与后坡远山，共六张验收图。
 - 全量同步用 `Birchfold/1. Sync Export & Build World`；已安装的补丁由它在重建后恢复。截图用 `Birchfold/2. Capture Verification Views`，在 Edit Mode 执行。四张 1280×720 图（含北朝上正交视图）及报告写入工程根 `VerificationRenders/`；缺材质/粉红材质、数量不符或坐标颠倒须报错。已打开 Unity 时**不得另启 batchmode**；不要同时打开同一工程或重写 Unity 的序列化文件。
+- **多 Agent 写权限路由**：本工程按模块划分为五个独立 Agent，分工总表见上级 `../00_studio/ROSTER.md` 与 `../00_studio/contracts/`：`03-world`（场景/地形/Lookdev/Shaders/Art）、`04-combat`（`BattleCore`/`BattleUnity`/对应 Tests）、`05-interact`（`Interior`/`BattleBridge`/探索交互）、`06-ui`（`UI/` 与 `InvestigationHUD.cs`）、`07-vfx`（`BattleVFX/`）。各子目录已有局部 `AGENTS.md`，严禁越界修改非己方模块；跨模块需求一律发 `[CR]`。
+
