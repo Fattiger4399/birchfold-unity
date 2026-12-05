@@ -2415,6 +2415,12 @@ MonoBehaviour:
   - v04.class.rogue
   - v04.class.hunter
   - v04.class.scholar
+  - v04.class.shaman
+  - v04.class.astrologer
+  - v04.class.blademaster
+  - v04.class.guardian
+  - v04.class.necromancer
+  - v04.class.berserker
   boardNavigation: {fileID: 23800000, guid: 94c95234202e6ea42a5488403a2da612, type: 2}
   queryAgent: {fileID: 866997644}
   tacticalCamera: {fileID: 236222565}

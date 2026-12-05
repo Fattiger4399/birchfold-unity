@@ -11,7 +11,7 @@ namespace Sin.BattleCore
         readonly JObject pack;
         readonly Dictionary<string,string> action = new Dictionary<string,string>(StringComparer.Ordinal);
         readonly HashSet<string> checkedFormulas = new HashSet<string>(StringComparer.Ordinal);
-        static readonly IReadOnlyDictionary<string,string> StatusStats = new Dictionary<string,string>{ ["skillLevel"]="number", ["SL"]="number", ["strength"]="number", ["linkedStrength"]="number", ["weaponDamage"]="number" };
+        static readonly IReadOnlyDictionary<string,string> StatusStats = new Dictionary<string,string>{ ["skillLevel"]="number", ["SL"]="number", ["strength"]="number", ["linkedStrength"]="number", ["linkedStat"]="number", ["conditionActive"]="number", ["equippedBonus"]="number", ["weaponDamage"]="number" };
         PackValidator(JObject p) { pack=p; }
         public static void Validate(JObject root) => new PackValidator(root ?? throw new ArgumentNullException(nameof(root))).Run();
         static InvalidDataException Bad(JToken v,string msg) => new InvalidDataException($"{v?.Path ?? "release"}: {msg}");
@@ -70,12 +70,12 @@ namespace Sin.BattleCore
             foreach(string v in "hp maxHp mp maxMp damage mpSpent collisionRadius initiative order primary secondary reaction moveMeters".Split(' '))action["unit."+v]="number";
             foreach(string v in "id templateId ownerId factionId controlMode".Split(' '))action["unit."+v]="string";
             foreach(string v in "alive dying".Split(' '))action["unit."+v]="boolean";
-            foreach(string k in new[]{"SL","strength","weaponDamage","typedDamage","castLevel","targetIndex","formationDepth","lastDisplacement","itemLevel"})action[k]="number"; action["studyFactor"]=action["aimDistance"]="number";action["redirectItem"]=action["weaponRanged"]=action["hitTarget"]="boolean"; action["weaponType"]="string"; action["weaponSlot"]="string";  action["skillLevel"]="number";action["round"]="number";action["skill"]="skill";action["skill.id"]="string";
+            foreach(string k in new[]{"SL","strength","weaponDamage","typedDamage","castLevel","targetIndex","formationDepth","actorLevel","initialDistance","hitCount","incomingDamage","sacrificed","sacrificeLevel","sacrificeHp","lastDamage","lastDisplacement","itemLevel"})action[k]="number"; action["studyFactor"]=action["aimDistance"]="number";action["mainHandFocused"]=action["focusedAttack"]=action["isAttack"]=action["redirectItem"]=action["weaponRanged"]=action["hitTarget"]="boolean"; action["sacrificeElement"]="string"; action["weaponType"]="string"; action["weaponSlot"]="string";  action["skillLevel"]="number";action["round"]="number";action["skill"]="skill";action["skill.id"]="string";
         }
         void Check(JToken v,string want="number",IReadOnlyDictionary<string,string> scope=null) => Expr.Check(v,scope??action,want,pack);
         void Unit(JObject o)
         {
-            Shape(o,"id collisionRadius stats skills presets","reactionSkillId tags triggers equipment passive skillLevels"); Tags(o["tags"]); Positive(o["collisionRadius"]);
+            Shape(o,"id collisionRadius stats skills presets","reactionSkillId tags triggers equipment passive skillLevels element"); if(o["element"]!=null)One(o["element"],DamageKinds); Tags(o["tags"]); Positive(o["collisionRadius"]);
             if(o["triggers"]!=null)Triggers(o["triggers"]);
             if(o["passive"]!=null) Passive(o["passive"]);
             if(o["equipment"]!=null){var seen=new HashSet<string>();foreach(var v in Arr(o["equipment"])){var eq=Shape(v,"itemId","count");var itemId=Ref(eq["itemId"],"items");if(!seen.Add(itemId))throw Bad(eq,"Duplicate equipped item");var item=pack["items"][itemId];if(item["consumable"]!=null && Bool(item["consumable"]))Int(eq["count"],1);else if(eq["count"]!=null)throw Bad(eq,"Only consumables have counts");}}
@@ -140,7 +140,7 @@ namespace Sin.BattleCore
         {
             var shape=One(s["shape"],"Circle Capsule Cone Chain Melee Single");
             string geometry=shape=="Circle" ? "radius" : shape=="Capsule" ? "length width" : shape=="Cone" ? "angleDegrees" : shape=="Chain" ? "bounceRange bounces" : "";
-            Shape(s,"id actionKind actionCost mpCost range shape trajectory presentationId steps textKey "+geometry,"triggers tags enabled targetSide skill_code source maxTargets mpPerLevel secondaryCost rangeBonus requires dyingOnly initiative passiveRule recipe casterCentered randomSelection targetCapacity adaptiveWeapon itemCast aimedMove radiusBonus targetFilter");
+            Shape(s,"id actionKind actionCost mpCost range shape trajectory presentationId steps textKey "+geometry,"triggers tags enabled targetSide skill_code source maxTargets mpPerLevel secondaryCost rangeBonus requires dyingOnly initiative passiveRule recipe casterCentered randomSelection randomBounces targetCapacity adaptiveWeapon itemCast aimedMove radiusBonus targetFilter rangeStatus");
             RosterSkill(s);
             if(s["targetSide"]!=null)One(s["targetSide"], "enemy ally self all");
             if(s["enabled"]!=null)Bool(s["enabled"]);
@@ -177,9 +177,14 @@ namespace Sin.BattleCore
         }
         void Status(JObject s)
         {
-            Shape(s,"id stacking duration","textKey flags tags values stats triggers blockedStat decoy advantageCharges capacityLock strengthFrom forcedFailStat accuracyStat levels"); One(s["stacking"],"refresh stack");if(s["duration"].Type!=JTokenType.Null)Int(s["duration"],1);
+            Shape(s,"id stacking duration","textKey flags tags values stats triggers blockedStat decoy advantageCharges capacityLock strengthFrom forcedFailStat accuracyStat levels capacityTag capacityMode refreshTempo shieldEfficiency requiredTags forbiddenTags exclusiveSource boundStatus conditionalStatus statRequiresStatus requireFocus retainInDungeon pairedStatus wardDistance pushBonus"); One(s["stacking"],"refresh stack");if(s["duration"].Type!=JTokenType.Null)Int(s["duration"],1);
             if(s["levels"]!=null)LevelModifiers(s["levels"]);
-            if(s["textKey"]!=null)Ref(s["textKey"],"texts");if(s["flags"]!=null){Ids(s["flags"]);foreach(var flag in s["flags"])One(flag,"noActing noReacting noMoving dying tempHp noCleanse noHealing hidden");}
+            foreach(var key in new[]{"conditionalStatus","statRequiresStatus","pairedStatus"})if(s[key]!=null)Ref(s[key],"statuses");
+            if(s["pushBonus"]!=null)Check(s["pushBonus"],"number",StatusStats);
+            if(s["retainInDungeon"]!=null)Bool(s["retainInDungeon"]);
+            if(s["requireFocus"]!=null)Bool(s["requireFocus"]);if(s["wardDistance"]!=null)Positive(s["wardDistance"]);
+            if(s["exclusiveSource"]!=null)Bool(s["exclusiveSource"]);if(s["boundStatus"]!=null)Ref(s["boundStatus"],"statuses");if(s["capacityMode"]!=null)One(s["capacityMode"],"count level");if(s["refreshTempo"]!=null)Bool(s["refreshTempo"]);if(s["capacityTag"]!=null)Tags(new JArray(s["capacityTag"]));Tags(s["requiredTags"]);Tags(s["forbiddenTags"]);if(s["shieldEfficiency"] is JObject protection)foreach(var entry in protection.Properties())Positive(entry.Value);
+            if(s["textKey"]!=null)Ref(s["textKey"],"texts");if(s["flags"]!=null){Ids(s["flags"]);foreach(var flag in s["flags"])One(flag,"noActing noReacting noMoving dying tempHp noCleanse noHealing hidden blinkMove");}
             Tags(s["tags"]);
             if((s["flags"] as JArray)?.Values<string>().Contains("tempHp")==true && (!(s["values"]?["hp"] is JObject hp) || ((string)hp["agg"]??"sum")!="sum"))throw Bad(s,"tempHp requires a declared hp value with sum aggregation");
             if(s["stats"]!=null)foreach(var p in Obj(s["stats"]).Properties()){if(p.Value is JObject)Check(p.Value,"number",StatusStats);else Expr.Num(p.Value);}
@@ -224,6 +229,7 @@ namespace Sin.BattleCore
                 foreach(var k in CalcInputs(proc))scope["ctx."+k]="number";
                 foreach(var k in "panel item status flats".Split(' '))scope["ctx."+k]="number";
             }
+            if(proc=="attack" && point=="post:attack"){scope["ctx.hit"]="number";scope["ctx.critical"]="number";}
             if(proc=="damage"){scope["ctx.retreated"]="number";scope["ctx.hpBefore"]="number";}
             if(proc=="damage" && point.StartsWith("post:",StringComparison.Ordinal))scope["ctx.final"]="number";
             if(proc=="removeStatus")scope["ctx.statusId"]="string";
@@ -248,7 +254,8 @@ namespace Sin.BattleCore
                 if((op=="castSkill"||op=="invokeItem") && point!=null)throw Bad(ins,"Invocation is not legal in trigger effects");
                 if(nested && (op.StartsWith("ctx.",StringComparison.Ordinal)||op=="cancel"||op=="echoAttack"))throw Bad(ins,"Invalid instruction inside save branch");
                 switch(op){
-                    case "attack":Fields("target damageType attackKind damageFormula","damageBase precisionBase evadeBase precisionFormula evadeFormula damageParams precisionParams evadeParams splitDamage useWeaponType exploit critBonus critScale critFactor accuracyScale damageScale autoHit");
+                    case "attack":Fields("target damageType attackKind damageFormula","requireReach inheritElement damageBase precisionBase evadeBase precisionFormula evadeFormula damageParams precisionParams evadeParams splitDamage useWeaponType exploit critBonus critScale critFactor accuracyScale damageScale autoHit");
+                        if(ins["inheritElement"]!=null)Bool(ins["inheritElement"]);
                         if(ins["splitDamage"] is JObject split){Shape(split,"type fraction");One(split["type"],DamageKinds);if(Positive(split["fraction"])>1)throw Bad(split,"Invalid split");}
                         if(ins["critBonus"]!=null && Positive(ins["critBonus"],true)>1)throw Bad(ins,"critBonus out of range");
                         if(ins["exploit"] is JToken exploit){ Shape(exploit,"","statuses extra ignoreDefense anyAilment steamEdge mpOnHit");
@@ -265,11 +272,20 @@ namespace Sin.BattleCore
                     case "modifyOrder":case "modifyInitiative":Fields("target delta");break;
                     case "setOrder":Fields("target value");break;
                     case "endPhase":Fields("scope");One(ins["scope"],"fast slow round");break;
-                    case "move":Fields("target distance","direction interruptible");break;
+                    case "move":Fields("target distance","direction interruptible avoidBelowLevel avoidAdvantage");
+                        if(ins["avoidBelowLevel"]!=null)Check(ins["avoidBelowLevel"],"number",scope);
+                        if(ins["avoidAdvantage"]!=null)Check(ins["avoidAdvantage"],"boolean",scope);break;
                     case "displace":Fields("target distance","direction distanceMax");break;
                     case "react":Fields("skillId");break;
                     case "castSkill":Fields("skillId target","level");break;
-                    case "summon":Fields("unitId","duration actImmediately position despawnOnOwnerDeath");Ref(ins["unitId"],"units");if(ins["position"]!=null)Vector(ins["position"]);if(ins["despawnOnOwnerDeath"]!=null)Bool(ins["despawnOnOwnerDeath"]);break;
+                    case "summon":Fields("unitId","duration actImmediately position despawnOnOwnerDeath usePresets level count atCaster immediateAt stats clearOwnerStatus");Ref(ins["unitId"],"units");
+                        if(ins["count"]!=null)Check(ins["count"],"number",scope);
+                        if(ins["immediateAt"]!=null)Int(ins["immediateAt"],1);
+                        if(ins["usePresets"]!=null)Bool(ins["usePresets"]);
+                        if(ins["atCaster"]!=null)Bool(ins["atCaster"]);
+                        if(ins["clearOwnerStatus"]!=null)Ref(ins["clearOwnerStatus"],"statuses");
+                        if(ins["stats"] is JObject summonStats)foreach(var p in summonStats.Properties())Check(p.Value,"number",scope);
+                        if(ins["position"]!=null)Vector(ins["position"]);if(ins["despawnOnOwnerDeath"]!=null)Bool(ins["despawnOnOwnerDeath"]);break;
                     case "removeUnit":Fields("target","reason");break;
                     case "invokeItem":Fields("slot","tag optional amount random");Text(ins["slot"]);break;
                     case "cancel":Fields("");if(point?.StartsWith("pre:")!=true)throw Bad(ins,"cancel requires pre window");break;
@@ -317,7 +333,8 @@ namespace Sin.BattleCore
             (int count,List<string> edges) Inspect(JToken list) {
                 int n=0;var edges=new List<string>();void Walk(JToken rows){foreach(var ins in Arr(rows)){n=Math.Min(257,n+1);
                     if((string)ins["op"]=="castSkill")edges.Add((string)ins["skillId"]);
-                    if((string)ins["op"]=="repeat")Walk(ins["steps"]);
+                    if((string)ins["op"]=="repeat" || (string)ins["op"]=="radial")Walk(ins["steps"]);
+                    if(ins["branches"] is JArray branches)foreach(var branch in branches)Walk(branch["steps"]);
                     foreach(string branch in new[]{"onEnter","onTick","onExpire","onCast","otherwise"})if(ins[branch]!=null)Walk(ins[branch]);
                     if((string)ins["op"]=="save"){if(ins["onPass"]!=null)Walk(ins["onPass"]);if(ins["onFail"]!=null)Walk(ins["onFail"]);}
                 }} Walk(list);return(n,edges);

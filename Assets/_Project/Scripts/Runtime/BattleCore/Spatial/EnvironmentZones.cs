@@ -52,6 +52,15 @@ namespace Sin.BattleCore
             }
             return n;
         }
+        internal double CastStat(UnitState unit,JToken skill,string key) {
+            double bonus=0;
+            foreach(var z in zones){
+                if(z.Rule["castStats"]?[key] is not JToken expression || !z.Covers(unit.Position))continue;
+                if(z.Rule["castTags"] is JArray tags && tags.Values<string>().Any(t=>skill?["tags"]?.Values<string>().Contains(t)==true))
+                    bonus+=Expr.Number(expression,UnitState.RankEnv(z.Level,z.Strength));
+            }
+            return bonus;
+        }
         internal bool CanPlace(JObject rule,double level,Vec3 p)
         {
             if((bool?)rule["nonInteractive"]==true)return true;
@@ -59,7 +68,8 @@ namespace Sin.BattleCore
             if((string)rule["blockedBy"]=="fire" && At(p).Any(n=>n.Kind==SurfaceKind.Fire))return false;
             return !zones.Any(z=>z.Covers(p) && (bool?)z.Rule["nonInteractive"]!=true &&
                 ((bool?)rule["emptyOnly"]==true || z.Level>level || (bool?)rule["strictLevel"]==true && z.Level==level ||
-                 ((string)rule["blockedBy"]!=null && (string)rule["blockedBy"]==(string)z.Rule["element"]) || (z.Rule["resists"] as JArray)?.Values<string>().Contains((string)rule["element"])==true));
+                 ((string)rule["blockedBy"]!=null && (string)rule["blockedBy"]==(string)z.Rule["element"]) ||
+                 (rule["blockedElements"] as JArray)?.Values<string>().Contains((string)z.Rule["element"])==true || (z.Rule["resists"] as JArray)?.Values<string>().Contains((string)rule["element"])==true));
         }
         internal void ReplaceCovered(EnvironmentZone zone)
         {

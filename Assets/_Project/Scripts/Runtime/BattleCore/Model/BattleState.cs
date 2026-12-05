@@ -14,8 +14,9 @@ namespace Sin.BattleCore
         public int? Remaining { get; internal set; }
         public int Level { get; internal set; }
         internal JObject Values = new JObject();
+        internal string[] BonusSkills;
         public double Value(string key) => (double?)Values[key] ?? 0;
-        internal StatusInstance Clone() => new StatusInstance { Id=Id, SourceId=SourceId, Remaining=Remaining, Level=Level, Values=(JObject)Values.DeepClone() };
+        internal StatusInstance Clone() => new StatusInstance { Id=Id, SourceId=SourceId, BonusSkills=BonusSkills, Remaining=Remaining, Level=Level, Values=(JObject)Values.DeepClone() };
     }
 
     public sealed partial class UnitState
@@ -27,6 +28,10 @@ namespace Sin.BattleCore
         public ControlMode ControlMode { get; internal set; }
         public string OwnerUnitId { get; internal set; }
         public bool DespawnOnOwnerDeath { get; internal set; }
+        public double SummonLevel { get; internal set; }
+        internal readonly Dictionary<string,double> SummonStats=new Dictionary<string,double>();
+        internal string ClearOwnerStatus;
+        public string Element => (string)Def.Data["element"];
         public bool NonCombatant { get; internal set; }
         public Vec3 Position { get; internal set; }
         public double Radius => Def.Radius;
@@ -87,6 +92,10 @@ namespace Sin.BattleCore
             if(v==null)return 0;
             if(v is not JObject)return (double)v;
             var env=RankEnv(s.Level,Strength(s));
+            var def=pack.Statuses[s.Id];
+            if(def["statRequiresStatus"]!=null && !HasStatus((string)def["statRequiresStatus"]))return 0;
+            if(def["conditionalStatus"]!=null)env["conditionActive"]=HasStatus((string)def["conditionalStatus"])?1:0;
+            if(def["requireFocus"]!=null && !Focused("weapon"))return 0;
             if(pack.Statuses[s.Id]["strengthFrom"] is JObject source)
                 env["linkedStrength"]=Statuses.Where(other=>other.Id==(string)source["statusId"]).Sum(other=>other.Value("strength"));
             else env["linkedStrength"]=0;
@@ -94,7 +103,7 @@ namespace Sin.BattleCore
         }
         public double Stat(string name,double fallback=0)
         {
-            double value = Def.Stat(name,fallback) + ExtraStat(name) + Statuses.Sum(s=>StatusStat(s,name));
+            double value = Def.Stat(name,fallback) + (SummonStats.TryGetValue(name,out double bonus)?bonus:0) + ExtraStat(name) + Statuses.Sum(s=>StatusStat(s,name));
             var passive = Def.Passive;
             if (name == "MAG" && passive?["burdens"] is JArray burdens)
                 value *= 1 + (double)passive["magPerKind"] * burdens.Values<string>().Count(HasStatus);
@@ -149,7 +158,7 @@ namespace Sin.BattleCore
             Statuses.Clear();
             for (int i=0; i<originalStatuses.Length; i++) {
                 var status=originalStatuses[i]; var saved=before.Statuses[i];
-                status.Id=saved.Id; status.SourceId=saved.SourceId; status.Level=saved.Level; status.Remaining=saved.Remaining; status.Values=saved.Values;
+                status.Id=saved.Id; status.SourceId=saved.SourceId; status.Level=saved.Level; status.Remaining=saved.Remaining;status.BonusSkills=saved.BonusSkills; status.Values=saved.Values;
                 Statuses.Add(status);
             }
         }
@@ -239,6 +248,7 @@ namespace Sin.BattleCore
         }
         void BindZones(UnitState u) {
             u.ZoneStat=name=>Surfaces.AuraStat(u,name);
+            u.ZoneCastStat=(skill,name)=>Surfaces.CastStat(u,skill,name);
             u.WoundedAllies=threshold=>units.Count(a=>a!=u && a.FactionId==u.FactionId && a.Alive && (a.Dying || a.HP<a.MaxHP*threshold));
         }
         internal UnitState Spawn(JObject placement) { var unit=new UnitState(Pack,placement); BindZones(unit); byId.Add(unit.Id,unit); units.Add(unit); return unit; }

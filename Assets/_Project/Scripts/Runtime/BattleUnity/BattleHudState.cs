@@ -32,7 +32,7 @@ namespace Sin.BattleUnity
 
         public static bool Available(UnitState actor, JToken skill) => skill != null && actor.CanAct &&
             (bool?)skill["enabled"] != false && actor.Secondary>=((int?)skill["secondaryCost"]??0) && BattleEngine.SkillCost(actor,skill) <= actor.MP &&
-            ((string)skill["actionKind"] == "primary" ? actor.Primary : actor.Secondary) >= (int)skill["actionCost"];
+            ((string)skill["actionKind"] switch {"primary"=>actor.Primary,"reaction"=>actor.Reaction,_=>actor.Secondary}) >= (int)skill["actionCost"];
 
         public BattleHudSnapshot Snapshot(BattleEngine engine, UnitState actor, int slot, bool waiting)
         {

@@ -74,19 +74,28 @@ namespace Sin.BattleCore
                     ctx["reason"]=(string)ins["reason"] ?? "effect";
                     Process("defeat",ctx,f=>{ FireOn(f,events); target.Alive=false; events.Add(new BattleEvent("Despawn",actor.Id,target.Id,detail:(string)ctx["reason"],cause:plan?.Cause)); },events); return;
                 case "summon":
-                    ctx["unitId"]=ins["unitId"]; ctx["actImmediately"]=(bool?)ins["actImmediately"]==true ? 1 : 0;
-                    var aim=plan?.Aim ?? actor.Position; ctx["position"]=ins["position"] ?? new JArray(aim.X,aim.Y,aim.Z);
-                    Process("summon",ctx,f=>{
-                        FireOn(f,events); string template=(string)ctx["unitId"], id=template;
-                        for (int n=2; State.Units.Any(u=>u.Id==id); n++) id=template+"#"+n.ToString(CultureInfo.InvariantCulture);
-                        var child=State.Spawn(new JObject { ["id"]=id,["unitId"]=template,["factionId"]=actor.FactionId,["controlMode"]=actor.ControlMode.ToString(),
-                            ["ownerUnitId"]=actor.Id,["despawnOnOwnerDeath"]=(bool?)ins["despawnOnOwnerDeath"] ?? false,["position"]=ctx["position"] });
-                        if(ins["duration"]!=null)child.SummonRemaining=Math.Max(1,checked((int)Expr.Number(ins["duration"],env)));
-                        child.JoinedRound=State.Round; child.SummonActNow=(int)ctx["actImmediately"]==1; ctx["targetId"]=id;
-                        var skill=f.Find("skill"); if(skill!=null)skill.Ctx["summonedId"]=id;
-                        RegisterSummon(child,child.SummonActNow,events);
-                        events.Add(new BattleEvent("Summon",actor.Id,id,detail:template,position:child.Position,cause:plan?.Cause));
-                    },events); return;
+                    int quantity=ins["count"]==null?1:Count(Expr.Number(ins["count"],env));
+                    double level=ins["level"]==null?1:Expr.Number(ins["level"],env);
+                    if(!FitsCapacity(actor,(string)ins["unitId"],level,quantity,null)) {events.Add(new BattleEvent("SummonRejected",actor.Id,detail:"capacity"));return;}
+                    for(int spawn=0;spawn<quantity;spawn++){
+                        ctx=Context(actor,target,plan);ctx["unitId"]=ins["unitId"]; ctx["actImmediately"]=(bool?)ins["actImmediately"]==true || ins["immediateAt"]!=null && (double)env["SL"]>=(int)ins["immediateAt"] ? 1 : 0;
+                        var aim=(bool?)ins["atCaster"]==true?actor.Position:plan?.Aim ?? actor.Position; ctx["position"]=ins["position"] ?? new JArray(aim.X,aim.Y,aim.Z);
+                        Process("summon",ctx,f=>{
+                            FireOn(f,events); string template=(string)ctx["unitId"], id=template;
+                            for (int n=2; State.Units.Any(u=>u.Id==id); n++) id=template+"#"+n.ToString(CultureInfo.InvariantCulture);
+                            var child=State.Spawn(new JObject { ["id"]=id,["unitId"]=template,["factionId"]=actor.FactionId,["controlMode"]=(bool?)ins["usePresets"]==true?"AIPreset":actor.ControlMode.ToString(),
+                                ["ownerUnitId"]=actor.Id,["despawnOnOwnerDeath"]=(bool?)ins["despawnOnOwnerDeath"] ?? false,["position"]=ctx["position"] });
+                            if(ins["level"]!=null){child.SummonLevel=level;child.SummonStats["LEVEL"]=level;}child.ClearOwnerStatus=(string)ins["clearOwnerStatus"];
+                            if(ins["stats"] is JObject additions)foreach(var stat in additions.Properties())child.SummonStats[stat.Name]=Expr.Number(stat.Value,env);
+                            if(ins["level"]!=null)foreach(var idSkill in child.Def.Skills.Values<string>())child.SetSkillLevel(idSkill,Math.Clamp((int)level,1,100));
+                            if(ins["duration"]!=null)child.SummonRemaining=Math.Max(1,checked((int)Expr.Number(ins["duration"],env)));
+                            child.JoinedRound=State.Round; child.SummonActNow=(int)ctx["actImmediately"]==1; ctx["targetId"]=id;
+                            var skill=f.Find("skill"); if(skill!=null)skill.Ctx["summonedId"]=id;
+                            RegisterSummon(child,child.SummonActNow,events);
+                            events.Add(new BattleEvent("Summon",actor.Id,id,detail:template,position:child.Position,cause:plan?.Cause));
+                        },events);
+                    }
+                    return;
                 case "invokeItem":
                     var skillFrame=frame.Find("skill") ?? throw new InvalidOperationException("invokeItem outside skill");
                     string tag=(string)ins["tag"],slot=(string)ins["slot"]; int amount=(int?)ins["amount"] ?? 1;
@@ -102,7 +111,7 @@ namespace Sin.BattleCore
                         events.Add(new BattleEvent("ItemUsed",actor.Id,target?.Id,amount,itemId,cause:plan?.Cause));
                         if(plan!=null) {
                             if(item["weapon"] is JObject weapon) {
-                                var value=weapon["damage"];plan.Weapon=new JObject {["damageType"]=weapon["damageType"],["slot"]=item["slot"],["ranged"]=item["tags"]?.Values<string>().Contains("ranged_weapon")==true,
+                                var value=weapon["damage"];plan.Weapon=new JObject {["damageType"]=weapon["damageType"],["slot"]=item["slot"],["tags"]=item["tags"],["ranged"]=item["tags"]?.Values<string>().Contains("ranged_weapon")==true,
                                     ["damage"]=value is JObject?Expr.Number(value,env):(double)value};
                                 skillFrame.Ctx["weaponType"]=plan.Weapon["damageType"];skillFrame.Ctx["weaponDamage"]=plan.Weapon["damage"];
                             }
@@ -120,7 +129,7 @@ namespace Sin.BattleCore
                         } finally { plan.ItemRecipient=priorRecipient;plan.Item=previous;plan.DamageFactor=priorDamage;plan.DebuffDuration=priorDuration;plan.ForceSaveFail=priorSave; }
                     },events); return;
                 case "save":
-                    ctx["kind"]=(string)ins["kind"] ?? "magic"; ctx["adjust"]=0; ctx["advantage"]=0; ctx["disadvantage"]=0;
+                    ctx["kind"]=(string)ins["kind"] ?? "magic"; ctx["adjust"]=0; ctx["advantage"]=target.Stat("PUSH_ADVANTAGE")>0 && ins["onFail"]?.Any(e=>(string)e["op"]=="displace")==true ? 1 : 0; ctx["disadvantage"]=0;
                     Process("save",ctx,f=>{
                         double chance;
                         if(ins["chance"]!=null)chance=Expr.Number(ins["chance"],env)+(double)ctx["adjust"];
@@ -147,6 +156,7 @@ namespace Sin.BattleCore
                 if(ins[key+"Params"] is JObject args)foreach(var p in args.Properties())inputs[p.Name]=Expr.Number(p.Value,env);
                 inputs["base"]=Expr.Number(ins[key+"Base"],inputs); inputs["panel"]=unit.PercentBucket(attr+"_PCT",false); inputs["status"]=unit.PercentBucket(attr+"_PCT",true);
                 inputs["item"]=0; inputs["flats"]=unit.Stat(attr);
+                if(key=="debuffAccuracy" && plan!=null)inputs["flats"]=(double)inputs["flats"]+(unit.ZoneCastStat?.Invoke(plan.Skill,attr)??0);
                 if(key=="debuffAccuracy" && ins["againstStatus"]!=null && pack.Statuses[(string)ins["againstStatus"]]["accuracyStat"] is JToken extra)inputs["flats"]=(double)inputs["flats"]+unit.Stat((string)extra); return Expr.Number(pack.Formulas[(string)ins[key+"Formula"]],inputs);
             }
         }

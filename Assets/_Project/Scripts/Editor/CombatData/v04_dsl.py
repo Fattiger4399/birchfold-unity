@@ -9,7 +9,7 @@ def expr(value):
         if isinstance(n,ast.Constant):
             return dict(t='str' if isinstance(n.value,str) else 'num',v=n.value)
         if isinstance(n,ast.Name):
-            return expr('tier(SL,10)') if n.id=='T' else dict(t='var',name=n.id)
+            return expr('tier(SL,20)') if n.id=='Q' else expr('tier(SL,10)') if n.id=='T' else dict(t='var',name=n.id)
         if isinstance(n,ast.Call):return dict(t='call',fn=n.func.id,args=[tree(a) for a in n.args])
         if isinstance(n,ast.Attribute):return dict(t='field',obj=tree(n.value),name=n.attr)
         if isinstance(n,ast.UnaryOp):

@@ -70,6 +70,43 @@ namespace Sin.BattleUnity.Tests
             }
         }
 
+        [UnityTest,Timeout(240000)]public IEnumerator SixT2ClassesPresentAndReturnControl() {
+            yield return new EnterPlayMode();
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/CombatData/Scenes/BattleGym.unity",new LoadSceneParameters(LoadSceneMode.Single));
+            var gym=Object.FindFirstObjectByType<BattleGym>();yield return null;
+            Assert.AreEqual(14,gym.rosterClasses.Length);
+            foreach(var root in gym.gameObject.scene.GetRootGameObjects())
+                foreach(var node in root.GetComponentsInChildren<Transform>(true))
+                    Assert.Zero(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(node.gameObject));
+            var bar=gym.document.rootVisualElement.Q("gymToolbar");
+            foreach(var entry in new[]{("shaman","elemental_totem","protagonist"),("astrologer","star_missiles","farmer_a"),
+                ("blademaster","center_mind","protagonist"),("guardian","knight_guard","warden"),
+                ("berserker","rage","protagonist"),("necromancer","raise_dead_hand","protagonist")}) {
+                gym.Restart("v04.class."+entry.Item1);var d=gym.director;yield return Ready(d);
+                Assert.AreEqual(6,bar.Query<Button>().ToList().Count(b=>b.name?.StartsWith("v04.class.")==true && b.resolvedStyle.display==DisplayStyle.Flex));
+                Assert.IsFalse(bar.Q<Button>("group2").enabledSelf);
+                gym.SetLevel(20);var input=d.GetComponent<BattleCombatInput>();
+                Assert.Greater(input.PageCount,1);gym.SetPage(1);Assert.AreEqual(1,input.Page);gym.SetPage(0);gym.Refill();
+                var target=d.Engine.State.Unit(entry.Item3);string id="v04."+entry.Item1+"."+entry.Item2;
+                var seq=d.GetComponent<BattleEventSequencer>();bool seen=false;
+                void Event(BattleEvent ev){if(ev.Kind=="SkillCast" && ev.Detail==id)seen=true;}
+                seq.Presented+=Event;
+                var cmd=new CastSkillCommand("protagonist",id,target.Position,d.Engine.Window,target.Id);
+                Assert.True(d.Engine.PreviewCommand(cmd).Legal,id);d.Submit(cmd);yield return Ready(d);
+                seq.Presented-=Event;Assert.True(seen,id);
+                if(entry.Item1!="necromancer")continue;
+                var hands=d.Engine.State.Units.Where(u=>u.HasTag("hand") && u.Alive).ToArray();
+                Assert.AreEqual(5,hands.Length);
+                foreach(var hand in hands)Assert.IsTrue(d.View(hand.Id));
+                gym.Refill();var sacrifice=new CastSkillCommand("protagonist","v04.necromancer.death_burst",hands[0].Position,d.Engine.Window,hands[0].Id);
+                Assert.True(d.Engine.PreviewCommand(sacrifice).Legal);d.Submit(sacrifice);
+                float deadline=Time.realtimeSinceStartup+15;
+                while(!d.transform.Find("Skill presentations/GroundZoneDecal")){Assert.Less(Time.realtimeSinceStartup,deadline);yield return null;}
+                yield return BattleGymPlayTests.Capture(gym,"04_BattleGym_V04_M3.png");
+                yield return Ready(d);Assert.IsNull(d.View(hands[0].Id));
+            }
+        }
+
         static IEnumerator Ready(BattleDirector d) {
             float deadline=Time.realtimeSinceStartup+20;
             while(d.Mode!=BattleMode.WaitingPlayerInput || d.Engine.ActiveUnitId!="protagonist") {

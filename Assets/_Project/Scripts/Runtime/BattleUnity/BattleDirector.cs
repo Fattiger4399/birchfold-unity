@@ -24,6 +24,7 @@ namespace Sin.BattleUnity
         public BattleVfxPlayer Vfx { get; private set; }
         public string LastOutcome { get; private set; }
         readonly Dictionary<string,BattleUnitView> actors = new();
+        readonly Dictionary<(string unit,string template,string status),double> dungeonCounters=new();
         HarvestCreek field;
         NavMeshAgent agent;
         Camera cam;
@@ -74,6 +75,7 @@ namespace Sin.BattleUnity
             ResetEncounter();
             StartingClassId=classId;
             Engine=new BattleEngine(pack,BattleGym.EncounterId,0xC1EECu,Spatial);
+            Engine.RestoreDungeonCounters(dungeonCounters);
             lastActor=null; LastOutcome=null;
             foreach(var u in Engine.State.Units)
                 actors.Add(u.Id,BattleUnitView.Spawn(u.Id,transform,World(u.Position),u.Id=="warden"?spiritMaterial:actorMaterial));
@@ -82,7 +84,12 @@ namespace Sin.BattleUnity
         internal void EnsureSummonView(string id) {
             if(actors.ContainsKey(id))return;
             var u=Engine.State.Unit(id);
-            var v=BattleUnitView.Spawn(id,transform,World(u.Position),spiritMaterial,u.HasTag("obstacle"));actors.Add(id,v);v.Bind(u,cam);
+            var v=BattleUnitView.Spawn(id,transform,World(u.Position),spiritMaterial,u.HasTag("obstacle"),u,actors.Values.Count(view=>view && (view.transform.position-World(u.Position)).sqrMagnitude<.25f));actors.Add(id,v);v.Bind(u,cam);
+        }
+        internal void RemoveSummonView(string id) {
+            if(actors.TryGetValue(id,out var view) && Engine.State.Unit(id).OwnerUnitId!=null) {
+                actors.Remove(id);if(view){view.gameObject.SetActive(false);Destroy(view.gameObject);}
+            }
         }
         void SpawnSentries()
         {
@@ -123,6 +130,7 @@ namespace Sin.BattleUnity
             retryAt = Time.unscaledTime + 1;
             if (!agent.isOnNavMesh || !Spatial.TrySnap(agent.transform.position,.6f,out start)) return false;
             var battle = field.Start(start,StartingClassId); if (battle == null) return false;
+            battle.RestoreDungeonCounters(dungeonCounters);
             Engine = battle; lastActor = null; LastOutcome = null; locked = true; lockExploration(true);
             Run(Deploy()); return true;
         }
@@ -172,6 +180,7 @@ namespace Sin.BattleUnity
         }
         IEnumerator Exit()
         {
+            Engine.SaveDungeonCounters(dungeonCounters);
             LastOutcome = Engine.State.Winner; Change(BattleMode.ExitingCombat); actors["warden"].Deploy(false);
             yield return new WaitForSecondsRealtime(.4f);
             ResetEncounter(); Debug.Log("桦坡村战斗结束：" + LastOutcome, this);

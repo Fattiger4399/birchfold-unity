@@ -20,7 +20,13 @@ namespace Sin.BattleUnity
             "fire"=>new Color(1,.23f,.055f), "cold"=>new Color(.25f,.85f,1), "lightning"=>new Color(.96f,.88f,.16f),
             "holy"=>new Color(1,.81f,.28f), "shadow"=>new Color(.8f,.22f,.91f), _=>new Color(.44f,.61f,1)
         };
+        internal bool InheritElement { get; }
+        PresentationRecipe(PresentationRecipe original,string element){
+            Template=original.Template;Variant=original.Variant;Tint=Palette(element);segments=original.segments;
+        }
+        internal PresentationRecipe ForElement(string element)=>string.IsNullOrEmpty(element)?this:new PresentationRecipe(this,element);
         internal PresentationRecipe(JToken recipe) {
+            InheritElement=(bool?)recipe["inheritElement"]==true;
             Template=(string)recipe["template"];Variant=(string)recipe["variant"];Tint=Palette((string)recipe["element"]);
             segments=Mathf.Clamp((int)recipe["segments"],1,12);
         }

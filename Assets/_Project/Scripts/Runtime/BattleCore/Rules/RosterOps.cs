@@ -20,6 +20,7 @@ namespace Sin.BattleCore
             var enemy=State.Units.Where(u=>u.Alive && State.Hostility.IsHostile(unit.FactionId,u.FactionId)).OrderBy(u=>Vec3.DistanceXZ(unit.Position,u.Position)).FirstOrDefault();
             return enemy==null?new Vec3(1,0,0):Direction(unit.Position,enemy.Position);
         }
+        bool BlinkAllowed(Vec3 from,Vec3 to,double level)=>!State.Surfaces.Zones.Any(z=>z.Rule["stats"]?["BLINK_BARRIER"]!=null && z.Strength>level && (z.Covers(from)||z.Covers(to)));
         double FormationDepth(UnitState unit) {
             if(unit==null)return 0;
             var dir=BattleForward(unit);
@@ -28,6 +29,7 @@ namespace Sin.BattleCore
         public static double SkillRange(UnitState u,JToken skill) {
             var modifier=skill["itemCast"];
             double range=(double)skill["range"];
+            if(skill["rangeStatus"] is JObject reach && u.Statuses.Any(st=>st.Id==(string)reach["statusId"] && u.Strength(st)>=(double)reach["threshold"]))range+=(double)reach["bonus"];
             if((bool?)modifier?["redirectSelf"]!=true && CastItem(u,skill)?["castRange"] is JToken itemRange)range=(double)itemRange;
             if(modifier?["rangeBonus"]==null && skill["rangeBonus"]==null)return range;
             var rank=UnitState.RankEnv(u.EffectiveLevel((JObject)skill));
@@ -41,6 +43,7 @@ namespace Sin.BattleCore
             if(itemMp>0){var factor=s["itemCast"]?["mpFactor"];itemMp=Math.Max(0,itemMp*(factor==null?1:Expr.Number(factor,UnitState.RankEnv(u.EffectiveLevel((JObject)s))))-(item["tags"].Values<string>().Contains("scroll")?u.Stat("SCROLL_DISCOUNT"):0));}
             if(s["mpPerLevel"]==null && itemMp==0 && ((int)s["mpCost"]==0 || u.Stat("MP_DISCOUNT")==0))return (int)s["mpCost"];
             double cost=itemMp+((double?)s["mpPerLevel"]??0)*u.EffectiveLevel((JObject)s)+(int)s["mpCost"]-(s["tags"]?.Values<string>().Contains("magic")==true?u.Stat("SPELL_MP_DISCOUNT"):0);
+            if(s["tags"]?.Values<string>().Contains("magic")==true)cost+=u.Stat("MP_SURCHARGE")-(u.ZoneCastStat?.Invoke(s,"SPELL_MP_DISCOUNT")??0);
             double discount=u.Stat("MP_DISCOUNT");return Count(discount>0 && cost>0?Math.Max(1,cost-discount):cost);
         }
         public void SetSkillLevel(string unitId,string skillId,int level) {
@@ -68,7 +71,7 @@ namespace Sin.BattleCore
         IEnumerable<Vec3> Centers(JObject ins,CastPlan p,UnitState caster) {
             if((string)ins["anchor"]=="caster"){yield return caster.Position;yield break;}
             yield return p.Aim;
-            int extra=((int?)ins["positions"]??1)-1;
+            int extra=((int?)ins["positions"]??1)+(ins["extraPositions"]==null?0:Count(Expr.Number(ins["extraPositions"],UnitState.RankEnv(p.Level))))-1;
             foreach(var at in p.Targets.Select(t=>t.Position).Where(pos=>Vec3.DistanceXZ(pos,p.Aim)>.1).Distinct().Take(extra))yield return at;
         }
         bool CanPlaceZones(CastPlan p,UnitState actor) => !p.Skill["steps"].OfType<JObject>().Any(i=>(string)i["op"]=="zone" &&
@@ -114,6 +117,43 @@ namespace Sin.BattleCore
         void RosterOp(JObject i,UnitState actor,UnitState target,JObject env,CastPlan plan,ProcessFrame frame,List<BattleEvent> events) {
             double N(string k)=>Expr.Number(i[k],env);
             switch((string)i["op"]) {
+                case "radial":
+                    var center=target.Position;double radius=N("radius");
+                    foreach(var victim in State.Units.Where(u=>Living(u) && Vec3.DistanceXZ(u.Position,center)<=radius+u.Radius).ToArray())
+                        Steps((JArray)i["steps"],actor,victim,plan,frame,events,env);
+                    break;
+                case "triggerSkill":
+                    var recipient=(string)i["recipient"]=="source"?ById((string)frame.Ctx["sourceId"]):(string)i["recipient"]=="self"?actor:target;
+                    if(!Living(recipient) || !Living(actor))break;
+                    string id=(string)i["skillId"];var reaction=OneTargetPlan(id,recipient,plan);reaction.Level=actor.EffectiveLevel(reaction.Skill);reaction.DirectionAim=recipient.Position;reaction.InitialDistance=Distance(actor,recipient);
+                    if((bool?)i["mirrorRoll"]==true){reaction.InheritedHit=(int)frame.Ctx["hit"]!=0;reaction.InheritedCrit=(int)frame.Ctx["critical"]!=0;}
+                    if(Living(actor) && Living(recipient) && !actor.HasFlag("noReacting") && Distance(actor,recipient)<=SkillRange(actor,reaction.Skill) &&
+                        (reaction.Skill["requires"]==null || Expr.Bool(reaction.Skill["requires"],EnvironmentFor(actor,recipient,frame,reaction))) && CanSummon(actor,recipient,reaction))
+                        CastAction(actor,reaction,"reaction",events);
+                    break;
+                case "adjustIncoming":
+                    var incoming=frame.Find("damage");if(incoming!=null)incoming.Ctx["rawDamage"]=Math.Max(0,(double)incoming.Ctx["rawDamage"]+N("amount"));break;
+                case "scatter":
+                    double angle=rng.Next()*2*Math.PI;var endpoint=target.Position+new Vec3(Math.Cos(angle),0,Math.Sin(angle))*N("distance");
+                    if(BlinkAllowed(target.Position,endpoint,plan.Level)){target.Position=spatial.ClampDisplacement(target.Position,endpoint,target.Radius);events.Add(new BattleEvent("Teleport",actor.Id,target.Id,position:target.Position));}break;
+                case "sacrifice":Sacrifice(i,actor,target,plan,env,events);break;
+                case "shareDamage":var damageFrame=frame.Find("damage");if(damageFrame!=null)ShareDamage(i,actor,target,env,damageFrame,events);break;
+                case "trainBonuses":{
+                    var training=actor.Statuses.FirstOrDefault(st=>st.Id==(string)i["statusId"]);
+                    if(training==null)break;
+                    var ids=actor.Def.Skills.Values<string>().Where(key=>(string)pack.Skills[key]["passiveRule"]?["bonusGroup"]==(string)i["group"] && actor.SkillLevel(key)>1).ToList();
+                    var selected=new List<string>();
+                    while(ids.Count>0 && selected.Count<Count(N("count"))){int at=rng.Int(ids.Count);selected.Add(ids[at]);ids.RemoveAt(at);}
+                    training.BonusSkills=selected.ToArray();break;
+                }
+                case "chooseBonuses":
+                    foreach(var bonus in actor.Modifiers.Where(p=>(string)p.rule["bonusGroup"]==(string)i["group"]).OrderBy(p=>actor.BonusPriority(p.rule)).ThenByDescending(p=>p.level).Take(Count(N("count")))){
+                        var st=Apply(actor,actor,(string)bonus.rule["linkedStatus"],bonus.level,Count(N("duration")),events);
+                        if(st!=null)st.Values["strength"]=bonus.level;
+                    }break;
+                case "randomBranch":
+                    var branches=(JArray)i["branches"];double roll=rng.Next()*branches.Sum(b=>(double)b["weight"]);
+                    foreach(var branch in branches){roll-=(double)branch["weight"];if(roll<0){Steps((JArray)branch["steps"],actor,target,plan,frame,events,env);break;}}break;
                 case "adjustPractice":
                     var practice=actor.Statuses.FirstOrDefault(s=>s.Id==(string)i["statusId"]);
                     if(practice!=null) {
@@ -129,7 +169,9 @@ namespace Sin.BattleCore
                 case "reactDefense":
                     if(actor.Reaction<=0 || actor.HasFlag("noReacting") || actor.Dying || actor.Id!=(string)frame.Ctx["targetId"])break;
                     if((string)i["mode"]=="dodge" && (bool?)frame.Ctx["autoHit"]==true)break;
-                    if(RollPercent(actor)>=N("chance"))break;
+                    double reactionRoll=RollPercent(actor);
+                    if((string)i["mode"]=="block" && actor.Stat("BLOCK_ADVANTAGE")>0)reactionRoll=Math.Min(reactionRoll,RollPercent(actor));
+                    if(reactionRoll>=N("chance"))break;
                     actor.Reaction--;string mode=(string)i["mode"];var attacker=(string)frame.Ctx["sourceId"];
                     events.Add(new BattleEvent("DefenseReaction",actor.Id,attacker,detail:mode,cause:plan?.Cause));
                     if(mode=="dodge"){
@@ -161,6 +203,7 @@ namespace Sin.BattleCore
                     break;
                 case "teleport":
                     var prior=actor.Position;
+                    if(!BlinkAllowed(prior,(bool?)i["swap"]==true?target.Position:plan.Aim,plan.Level))break;
                     actor.Position=i["distance"]!=null?spatial.ClampDisplacement(prior,prior+BattleForward(actor)*N("distance"),actor.Radius):
                         (bool?)i["swap"]==true ? target.Position : plan.Aim;
                     if((bool?)i["swap"]==true)target.Position=prior;
@@ -176,7 +219,7 @@ namespace Sin.BattleCore
                     break;
                 case "statusEdit":
                     var eligible=target.Statuses.Where(s=>pack.Statuses[s.Id]["flags"]?.Values<string>().Contains("noCleanse")!=true &&
-                        (i["tag"]==null || pack.Statuses[s.Id]["tags"]?.Values<string>().Contains((string)i["tag"])==true)
+                        (i["statusId"]==null || s.Id==(string)i["statusId"]) && (i["tag"]==null || pack.Statuses[s.Id]["tags"]?.Values<string>().Contains((string)i["tag"])==true)
                         && (i["levelLimit"]==null || s.Level<=N("levelLimit"))).ToList();
                     if(eligible.Count==0){if(i["otherwise"] is JArray alt)Steps(alt,actor,target,plan,frame,events);break;}
                     var picked=(bool?)i["highest"]==true ? eligible.OrderByDescending(s=>s.Level).First() : eligible[rng.Int(eligible.Count)];

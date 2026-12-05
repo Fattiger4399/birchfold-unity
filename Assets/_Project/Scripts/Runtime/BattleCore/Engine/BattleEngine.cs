@@ -33,6 +33,27 @@ namespace Sin.BattleCore
             foreach(var unit in State.Units)RefreshCharges(unit,false);
         }
 
+        // A dungeon owns this map. Only explicitly persistent counters on participating heroes cross encounters.
+        public void SaveDungeonCounters(IDictionary<(string unit,string template,string status),double> counters)
+        {
+            foreach(var id in State.CoreUnitIds) {
+                var unit=State.Unit(id);
+                foreach(var status in unit.Statuses)
+                    if((bool?)pack.Statuses[status.Id]["retainInDungeon"]==true)
+                        counters[(id,unit.Def.Id,status.Id)]=status.Value("strength");
+            }
+        }
+
+        public void RestoreDungeonCounters(IReadOnlyDictionary<(string unit,string template,string status),double> counters)
+        {
+            foreach(var id in State.CoreUnitIds) {
+                var unit=State.Unit(id);
+                foreach(var status in unit.Statuses)
+                    if((bool?)pack.Statuses[status.Id]["retainInDungeon"]==true && counters.TryGetValue((id,unit.Def.Id,status.Id),out double strength))
+                        status.Values["strength"]=strength;
+            }
+        }
+
         // Calling Advance acknowledges playback of the previous batch; no process stack spans two calls.
         public StepResult Advance()
         {
@@ -146,8 +167,8 @@ namespace Sin.BattleCore
                         RoundTick(false,events);
                         foreach (var u in State.Units.ToArray()) {
                             u.Order=0;
-                            if (u.Alive && u.JoinedRound<State.Round && u.SummonRemaining.HasValue && --u.SummonRemaining<=0) {
-                                u.Alive=false; events.Add(new BattleEvent("Despawn",u.OwnerUnitId,u.Id,detail:"expire"));
+                            if (u.Alive && (u.JoinedRound<State.Round || u.SummonLevel>0 && u.SummonActNow) && u.SummonRemaining.HasValue && --u.SummonRemaining<=0) {
+                                u.Alive=false; ClearSummonCounter(u); events.Add(new BattleEvent("Despawn",u.OwnerUnitId,u.Id,detail:"expire"));
                             }
                         }
                     });
@@ -256,7 +277,7 @@ namespace Sin.BattleCore
         StepResult Atomic(Action<List<BattleEvent>> action)
         {
             var rollback=State.CaptureRollback(); var window=Window; var events=new List<BattleEvent>();
-            try { action(events); return new StepResult(events); }
+            try { action(events); SyncLinkedStatuses(events);return new StepResult(events); }
             catch { faulted=true; AwaitingCommand=false; ActiveUnitId=null; Window=window; rollback(); throw; }
         }
     }

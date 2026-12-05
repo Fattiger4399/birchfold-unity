@@ -27,7 +27,8 @@ namespace Sin.BattleUnity
         Label pageLabel;
         VisualElement itemTools, itemSelectors;
         Button loadoutToggle;
-        Button mode;
+        readonly System.Collections.Generic.List<Button> groups=new();
+        readonly System.Collections.Generic.HashSet<string> advanced=new();
         int passiveIndex;
         string audition;
         int level=1;
@@ -78,11 +79,20 @@ namespace Sin.BattleUnity
             var title=new Label("战术训练场  ·  场地刻度 1 m");
             title.style.color=new Color(.94f,.84f,.65f);title.style.marginRight=8;first.Add(title);
             var tables=JObject.Parse(Resources.Load<TextAsset>("Combat/StartingOrigins").text);
-            mode=new Button(()=>Restart(expanded?StartingOrigins.Default:"v04.class.warrior"));first.Add(mode);
+            string[] starts={StartingOrigins.Default,"v04.class.warrior","v04.class.shaman"};
+            string[] labels={"罪孽四职业","V0.4 T1 (8)","V0.4 T2 (6)"};
+            for(int i=0;i<starts.Length;i++){
+                string start=starts[i];var tab=new Button(()=>Restart(start)){text=labels[i],name="group"+i};
+                groups.Add(tab);first.Add(tab);
+            }
             origins=Row();classes=Row();first.Add(origins);first.Add(classes);
             foreach(string id in StartingOrigins.Ids)origins.Add(new Button(()=>Restart(id)){text=(string)tables["texts"][id]});
             roster=JObject.Parse((v04Roster?v04Roster:Resources.Load<TextAsset>("V04Roster/Roster")).text);
-            foreach(string key in rosterClasses?.Length>0?rosterClasses:ClassIds(roster))
+            foreach(var id in ClassIds(roster)) {
+                var firstSkill=(string)roster["units"][id]["skills"][0];
+                if(!(string.IsNullOrEmpty(firstSkill)) && !((string)roster["skills"][firstSkill]["source"]["sheet"]).EndsWith("技能表",StringComparison.Ordinal))advanced.Add(id);
+            }
+            foreach(string key in ClassIds(roster))
                 classes.Add(new Button(()=>Restart(key)){name=key,text=(string)roster["texts"][key]});
             tools=Row();second.Add(tools);
             itemTools=Row();first.Add(itemTools);itemSelectors=Row();
@@ -115,23 +125,44 @@ namespace Sin.BattleUnity
             if(audition!=null && expanded) {
                 definitions=(JObject)roster.DeepClone();
                 string tag=(string)definitions["skills"][audition]["passiveRule"]["equipmentTag"];
+                var eq=(JArray)definitions["units"][id]["equipment"];
                 if(tag!=null){
-                    var item=((JObject)definitions["items"]).Properties().Select(p=>p.Value).First(v=>v["tags"].Values<string>().Contains(tag));
-                    var eq=(JArray)definitions["units"][id]["equipment"];
+                    var item=((JObject)definitions["items"]).Properties().Select(p=>p.Value).FirstOrDefault(v=>v["tags"].Values<string>().Contains(tag));
+                    if(item==null)throw new InvalidOperationException("缺少演武装备 "+tag);
                     foreach(var old in eq.Where(e=>(string)definitions["items"][(string)e["itemId"]]["slot"]==(string)item["slot"]).ToArray())old.Remove();
                     eq.AddFirst(new JObject{["itemId"]=item["id"]});
                 }
+                string empty=(string)definitions["skills"][audition]["passiveRule"]["emptySlot"];
+                if(empty!=null)foreach(var old in eq.Where(v=>(string)definitions["items"][(string)v["itemId"]]["slot"]==empty).ToArray())old.Remove();
             }
             var pack=expanded ? RosterExpansion.Select(chapter,definitions,EncounterId,id) : OriginSelection.Select(chapter,EncounterId,id);
             origins.style.display=expanded?DisplayStyle.None:DisplayStyle.Flex;classes.style.display=tools.style.display=expanded?DisplayStyle.Flex:DisplayStyle.None;
-            foreach(var choice in classes.Children().OfType<Button>())choice.SetEnabled(choice.name!=id);
-            mode.text=expanded?"V0.4 演武  ⇄  罪孽四职业":"罪孽四职业  ⇄  V0.4 演武";
+            int group=expanded?(advanced.Contains(id)?2:1):0;
+            for(int i=0;i<groups.Count;i++)groups[i].SetEnabled(i!=group);
+            foreach(var choice in classes.Children().OfType<Button>()){
+                choice.style.display=advanced.Contains(choice.name)==(group==2)?DisplayStyle.Flex:DisplayStyle.None;
+                choice.SetEnabled(choice.name!=id);
+            }
             director.StartPractice(pack,id);
             itemSelectors.Clear();itemSelectors.style.display=DisplayStyle.None;loadoutToggle.text="演武装备";
             if(expanded) {
                 var actor=director.Engine.State.Unit("protagonist");
                 AddSelector("口袋","pocket","attack_scroll");AddSelector("典籍","pocket","book");if(actor.ItemChoices("pocket","book").Length>0)AddSelector("试剂","pocket","consumable");
                 AddSelector("主手","weapon",null);
+                var martialRules=roster["units"][id]["skills"].Values<string>().Select(key=>roster["skills"][key]["passiveRule"]).OfType<JObject>().ToArray();
+                if(martialRules.Any(rule=>rule["emptySlot"]!=null)){
+                    var toggle=new Button(()=>{
+                        bool occupied=actor.ItemChoices("offhand",null).Length>0;
+                        var selected=roster["units"][id]["skills"].Values<string>().First(key=>occupied?roster["skills"][key]["passiveRule"]?["emptySlot"]!=null:(int?)roster["skills"][key]["passiveRule"]?["focusHands"]==2);
+                        audition=selected;try{Restart(id);}finally{audition=null;}
+                    }){text=actor.ItemChoices("offhand",null).Length>0?"切换单持":"切换双持"};
+                    itemSelectors.Add(toggle);
+                }
+                var bonuses=martialRules.Where(rule=>rule["bonusGroup"]!=null).Select(rule=>(string)rule["linkedStatus"]).ToArray();
+                if(bonuses.Length>0){
+                    int selected=-1;var button=new Button{text="选择狂暴加成"};itemSelectors.Add(button);
+                    button.clicked+=()=>{selected=(selected+1)%bonuses.Length;actor.PreferBonus(bonuses[selected]);button.text=pack.DisplayName("status."+bonuses[selected]);};
+                }
                 void AddSelector(string label,string slot,string tag) {
                     var choices=actor.ItemChoices(slot,tag);if(choices.Length<2)return;
                     int index=0;var button=new Button();itemSelectors.Add(button);
@@ -143,6 +174,11 @@ namespace Sin.BattleUnity
             itemTools.style.display=expanded && itemSelectors.childCount>0?DisplayStyle.Flex:DisplayStyle.None;
             history.Clear();reactions.text="  地表反应  —";if(expanded) {
                 SetLevel(level);
+                if(audition!=null){
+                    var rule=roster["skills"][audition]["passiveRule"];var hero=director.Engine.State.Unit("protagonist");
+                    if((bool?)rule["focusExpert"]==true && roster["units"][id]["skills"].Any(s=>roster["skills"][(string)s]["passiveRule"]?["focusTypes"]!=null))hero.ChooseWeaponFocus((string)rule["equipmentTag"]);
+                    if(rule["bonusGroup"]!=null)hero.PreferBonus((string)rule["linkedStatus"]);
+                }
                 if(audition!=null && roster["skills"][audition]["passiveRule"]["stance"]!=null)
                     director.Engine.State.Unit("protagonist").ChoosePassiveStance(audition);
                 var passiveNames=director.Engine.State.Unit("protagonist").ActivePassiveIds.Select(pack.Text).ToArray();
@@ -174,6 +210,8 @@ namespace Sin.BattleUnity
                 "SkillCast" when expanded=>"施放 "+director.Engine.State.Pack.DisplayName(e.Detail),
                 "Reaction"=>director.Engine.State.Pack.Text("reaction."+e.Detail),
                 "ItemUsed"=>"调用 "+director.Engine.State.Pack.DisplayName(e.Detail),
+                "Summon"=>"召唤 "+director.Engine.State.Pack.DisplayName(e.Detail),
+                "Despawn"=>"离场 "+director.Engine.State.Pack.DisplayName(director.Engine.State.Unit(e.TargetId).Def.Id),
                 "ZoneCreated"=>"法阵 "+director.Engine.State.Pack.DisplayName(e.Detail)+" · "+e.Amount+" 轮",
                 "ZoneExpired"=>"法阵结束 "+director.Engine.State.Pack.DisplayName(e.Detail), _=>null};
             if(message==null)return;history.Enqueue(message);

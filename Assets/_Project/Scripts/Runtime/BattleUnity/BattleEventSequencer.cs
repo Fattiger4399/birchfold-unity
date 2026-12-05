@@ -162,6 +162,10 @@ namespace Sin.BattleUnity
                     switch (e.Kind) {
                         case "SkillCast": {
                             if(recipes.TryGetValue(e.Detail,out var recipe)) {
+                                if(recipe.InheritElement){
+                                    var sacrifice=events.Skip(i+1).FirstOrDefault(ev=>ev.Cause==i && ev.Kind=="Despawn" && ev.Detail=="sacrifice");
+                                    if(sacrifice!=null)recipe=recipe.ForElement(director.Engine.State.Unit(sacrifice.TargetId).Element);
+                                }
                                 var aim=World(e.Position.Value);var from=Chest(e.SourceId,aim);
                                 var recipients=events.Skip(i+1).Where(ev=>ev.Kind!="ItemUsed" && ev.TargetId!=null &&
                                     (ev.Cause==i || AttackRoll(ev) && ev.SourceId==e.SourceId))
@@ -197,11 +201,12 @@ namespace Sin.BattleUnity
                         case "Teleport":if(target && e.Position.HasValue)target.position=World(e.Position.Value);break;
                         case "ZoneCreated": SyncZones();break;
                         case "ZoneExpired":
-                            if(recipes.TryGetValue(e.PresentationId,out var expired)) {
+                            if(e.PresentationId!=null && recipes.TryGetValue(e.PresentationId,out var expired)) {
                                 var p=World(e.Position.Value);yield return expired.Play(recipeRoot,RecipeMaterial,p,p,Array.Empty<Vector3>(),(float)e.Footprint.Value.Radius);
                             }
                             SyncZones();break;
                         case "Summon":director.EnsureSummonView(e.TargetId);break;
+                        case "Despawn":director.RemoveSummonView(e.TargetId);break;
                         case "Surface": SyncIds(e.SurfaceIds); break;
                         case "Reaction": {
                             // Surface.Cause points to the actual last main hit (or the cast for an empty footprint).

@@ -38,7 +38,7 @@ namespace Sin.BattleCore.Tests
         }
         [Test]public void NineSheetsContain222ValidatedSkillsAndAllWorkbookRows() {
             var skills=((JObject)roster["skills"]).Properties().ToArray();
-            Assert.AreEqual(222,skills.Select(s=>(string)s.Value["skill_code"]).Distinct().Count());
+            Assert.AreEqual(222,skills.Where(s=>((string)s.Value["source"]["sheet"]).EndsWith("技能表")).Select(s=>(string)s.Value["skill_code"]).Distinct().Count());
             foreach(var pair in new[]{("paladin",26),("rogue",22),("hunter",24),("scholar",24)}) {
                 var rows=skills.Where(s=>s.Name.StartsWith("v04."+pair.Item1+".")).ToArray();
                 CollectionAssert.AreEquivalent(Enumerable.Range(2,pair.Item2),rows.Select(s=>(int)s.Value["source"]["row"]));

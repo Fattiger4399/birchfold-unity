@@ -27,7 +27,7 @@ namespace Sin.BattleCore.Tests
             dummy["id"]="practice.target";dummy["stats"]["MAX_HP"]=1000;dummy["presets"]=new JArray();dummy.Remove("reactionSkillId");
             baseData["units"]["practice.target"]=dummy;
             chapter=PackLoader.Parse(baseData.ToString());
-            foreach(string cls in new[]{"warrior","mage","cleric","marksman","paladin","rogue","hunter","scholar"})
+            foreach(string cls in new[]{"warrior","mage","cleric","marksman","paladin","rogue","hunter","scholar","shaman","astrologer","guardian","necromancer","berserker","blademaster"})
                 packs.Add(cls,RosterExpansion.Select(chapter,roster,Encounter,"v04.class."+cls));
         }
         BattleEngine Battle(string cls,int level=1) {
@@ -63,6 +63,7 @@ namespace Sin.BattleCore.Tests
             foreach(int rank in new[]{1,10,20}) {
                 var e=Battle(cls,rank);var hero=e.State.Unit("protagonist");
                 Assert.AreEqual((bool?)skill["passiveRule"]?["fixedLevel"]==true?1:rank,hero.SkillLevel(id));
+                if(IsAdvanced(cls)){ExerciseAdvanced(e,cls,id,skill,rank);continue;}
                 if((bool)skill["enabled"]==false) {
                     var rule=(JObject)skill["passiveRule"];Assert.IsNotEmpty(rule.Properties().ToArray());
                     if(rule["equipmentTag"]==null && rule["stance"]==null)Assert.Contains(id,hero.ActivePassiveIds.ToList());
@@ -226,7 +227,8 @@ namespace Sin.BattleCore.Tests
             Assert.That(events.Single(x=>x.Kind=="Save").Detail,Is.EqualTo("pass"));
         }
         [Test]public void EveryPurePassiveCanActivateInItsSpecifiedLoadout() {
-            foreach(var entry in ((JObject)roster["skills"]).Properties().Where(s=>(bool)s.Value["enabled"]==false)) {
+            // This fixture measures the original nine sheets' independent rank deltas. T2 also modifies other passives' ranks.
+            foreach(var entry in ((JObject)roster["skills"]).Properties().Where(s=>(bool)s.Value["enabled"]==false && ((string)s.Value["source"]["sheet"]).EndsWith("技能表"))) {
                 string cls=entry.Name.Split('.')[1],id="v04.class."+cls;var tables=(JObject)roster.DeepClone();var rule=entry.Value["passiveRule"];
                 if(rule["equipmentTag"] is JToken tag) {
                     var item=((JObject)tables["items"]).Properties().First(p=>p.Value["tags"].Values<string>().Contains((string)tag));

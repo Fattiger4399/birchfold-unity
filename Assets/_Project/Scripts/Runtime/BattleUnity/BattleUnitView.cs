@@ -14,12 +14,41 @@ namespace Sin.BattleUnity
         bool removed;
         readonly List<(MeshRenderer renderer, Material material, MaterialPropertyBlock block, HitFlashController flash)> restore = new();
 
-        internal static BattleUnitView Spawn(string id, Transform parent, Vector3 point, Material skin,bool obstacle=false)
+        internal static BattleUnitView Spawn(string id, Transform parent, Vector3 point, Material skin,bool obstacle=false,UnitState summon=null,int overlap=0)
         {
             var go = new GameObject(id); go.transform.SetParent(parent, false); go.transform.position = point;
             var view = go.AddComponent<BattleUnitView>(); view.Id = id;
             var hit = go.AddComponent<CapsuleCollider>(); hit.isTrigger = true; hit.radius = .4f; hit.height = 1.8f; hit.center = Vector3.up * .9f;
-            if(obstacle) {
+            Color? tint=null;
+            float angle=overlap*2.39996f;
+            Vector3 offset=summon?.Element!=null && overlap>0?new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle))*.72f*Mathf.Sqrt(overlap):Vector3.zero;
+            hit.center+=offset;
+            if(summon?.HasTag("totem")==true){
+                tint=summon.Element switch {"fire"=>new Color(1,.28f,.06f),"cold"=>Color.cyan,"lightning"=>Color.yellow,"slash"=>new Color(.3f,1,.6f),_=>new Color(.75f,.5f,.23f)};
+                Part(PrimitiveType.Cylinder,.2f,new Vector3(.85f,.2f,.85f));
+                Part(PrimitiveType.Cube,1.05f,new Vector3(.48f,1.5f,.48f));
+                Part(PrimitiveType.Cube,1.75f,new Vector3(1.15f,.23f,.35f));
+                Part(PrimitiveType.Sphere,2.05f,Vector3.one*.56f);
+            }else if(summon?.HasTag("colossus")==true){
+                tint=new Color(.75f,.54f,.27f);
+                Part(PrimitiveType.Cube,.6f,new Vector3(.86f,1.2f,.72f));
+                Part(PrimitiveType.Cube,1.7f,new Vector3(1.48f,1.05f,.9f));
+                Part(PrimitiveType.Cube,2.45f,Vector3.one*.55f);
+                for(int sign=-1;sign<=1;sign+=2)Part(PrimitiveType.Capsule,1.35f,new Vector3(.46f,.65f,.5f),sign*.83f);
+            }else if(summon?.HasTag("undead")==true){
+                bool bone=summon.HasTag("skeleton") || summon.Def.Id.EndsWith("dragon");
+                tint=bone?new Color(.86f,.83f,.62f):new Color(.42f,.56f,.35f);
+                if(summon.HasTag("hand")){
+                    Part(PrimitiveType.Sphere,.48f,new Vector3(.65f,.7f,.33f));
+                    for(int i=0;i<4;i++)Part(PrimitiveType.Capsule,.92f+.09f*Mathf.Sin(i),new Vector3(.11f,.38f,.12f),(i-1.5f)*.16f);
+                }else{
+                    float size=summon.HasTag("elite_undead")?1.45f:1;
+                    Part(PrimitiveType.Capsule,.65f*size,new Vector3(bone?.26f:.78f,.68f,.49f)*size);
+                    if(bone)for(int i=0;i<3;i++)Part(PrimitiveType.Cube,(.9f+i*.14f)*size,new Vector3(.65f,.07f,.32f)*size);
+                    Part(PrimitiveType.Sphere,1.53f*size,new Vector3(.44f,.5f,.4f)*size);
+                    for(int sign=-1;sign<=1;sign+=2)Part(PrimitiveType.Capsule,.96f*size,new Vector3(.16f,.38f,.19f)*size,sign*.42f*size);
+                }
+            }else if(obstacle) {
                 Part(PrimitiveType.Cube,.85f,new Vector3(1.35f,1.7f,.56f));
                 hit.radius=.75f;
             } else {
@@ -28,11 +57,12 @@ namespace Sin.BattleUnity
             }
             return view;
 
-            void Part(PrimitiveType type, float y, Vector3 scale)
+            void Part(PrimitiveType type, float y, Vector3 scale,float x=0)
             {
                 var part = GameObject.CreatePrimitive(type); var c = part.GetComponent<Collider>(); c.enabled = false; Destroy(c);
-                part.transform.SetParent(go.transform,false); part.transform.localPosition = Vector3.up*y; part.transform.localScale = scale;
+                part.transform.SetParent(go.transform,false); part.transform.localPosition = new Vector3(x,y,0)+offset; part.transform.localScale = scale;
                 var r = part.GetComponent<MeshRenderer>(); r.sharedMaterial = skin;
+                if(tint.HasValue){var block=new MaterialPropertyBlock();block.SetColor("_BaseColor",tint.Value);r.SetPropertyBlock(block);}
                 if (id == "warden") part.AddComponent<DeploySolver>().SetImmediate(false);
                 else if (id == "spitter" || id=="protagonist") { var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", id=="spitter" ? new Color(.46f,.1f,.54f) : new Color(.12f,.45f,.41f)); r.SetPropertyBlock(block); }
                 part.AddComponent<HitFlashController>();
