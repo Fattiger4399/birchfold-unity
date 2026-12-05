@@ -51,7 +51,7 @@ namespace Sin.BattleCore
             ["min"]=new Sig("number","number",1,true), ["max"]=new Sig("number","number",1,true), ["sum"]=new Sig("number","number",1,true),
             ["round"]=new Sig("number","number"), ["ceil"]=new Sig("number","number"), ["floor"]=new Sig("number","number"), ["abs"]=new Sig("number","number"),
             ["div0"]=new Sig("number","number number number"), ["tier"]=new Sig("number","number number",2,true),
-            ["hasFlag"]=new Sig("boolean","unit string"), ["hasStatus"]=new Sig("boolean","unit string"), ["hasTag"]=new Sig("boolean","tagged string"), ["statusValue"]=new Sig("number","unit string string"),
+            ["ownsStatus"]=new Sig("boolean","unit unit string"), ["hasFlag"]=new Sig("boolean","unit string"), ["hasStatus"]=new Sig("boolean","unit string"), ["hasTag"]=new Sig("boolean","tagged string"), ["statusValue"]=new Sig("number","unit string string"),
             ["ownedCount"]=new Sig("number","unit string"), ["ownedStatusValue"]=new Sig("number","unit string string string"), ["ownedPos"]=new Sig("number","unit string"),
             ["hasUsableItem"]=new Sig("boolean","unit string number string",2), ["skillLevelOf"]=new Sig("number","unit string"), ["distance"]=new Sig("number","unit unit")
         };
@@ -84,6 +84,7 @@ namespace Sin.BattleCore
                 case "div0": { double n=N(0), d=N(1), f=N(2); return d==0 ? f : Finite(n/d,at); }
                 case "tier": { double x=N(0), last=double.NegativeInfinity; int count=0;
                     for(int i=1;i<a.Length;i++){var v=N(i); if (v<=last) throw Error(at,"Thresholds must increase"); last=v; if(x>=v) count++;} return count; }
+                case "ownsStatus":return a[0]["statusSources"]?[S(2)]?.Values<string>().Contains((string)a[1]["id"])==true;
                 case "hasFlag":return ArrayField(a[0],"flags").Values<string>().Contains(S(1));
                 case "hasStatus":return ArrayField(a[0],"statusIds").Values<string>().Contains(S(1));
                 case "hasTag":return ArrayField(a[0],"tags").Values<string>().Contains(S(1));
@@ -180,7 +181,7 @@ namespace Sin.BattleCore
             bool Has(string table) => (p[table] as JObject)?.Property(key)!=null;
             bool Tag() => (p["tags"] as JArray)?.Values<string>().Contains(key)==true;
             bool ok=true;
-            if((fn=="hasStatus" || fn=="statusValue") && i==1 || fn=="ownedStatusValue" && i==2) ok=Has("statuses");
+            if(fn=="ownsStatus" && i==2 || (fn=="hasStatus" || fn=="statusValue") && i==1 || fn=="ownedStatusValue" && i==2) ok=Has("statuses");
             else if(fn=="skillLevelOf" && i==1) ok=Has("skills");
             else if((fn=="ownedCount" || fn=="ownedPos" || fn=="ownedStatusValue") && i==1) ok=Has("units") || Tag();
             else if(fn=="hasTag" && i==1 || fn=="hasUsableItem" && i==3) ok=Tag();

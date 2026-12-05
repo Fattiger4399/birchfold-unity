@@ -1,30 +1,8 @@
-import re, zipfile, xml.etree.ElementTree as E, json
+import re, json
 from pathlib import Path
 import sys
 workbook=Path(sys.argv[1]) if len(sys.argv)>1 else Path(r'C:\woe\设计表\V0.4\职业设计表.xlsx')
-def read_sheets(path):
-    with zipfile.ZipFile(path) as z:
-        root=lambda file:E.fromstring(z.read(file))
-        strings=[''.join(si.itertext()) for si in root('xl/sharedStrings.xml')] if 'xl/sharedStrings.xml' in z.namelist() else []
-        rel={r.get('Id'):r.get('Target') for r in root('xl/_rels/workbook.xml.rels')}
-        for sheet in root('xl/workbook.xml').findall('.//{*}sheet'):
-            rid=sheet.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')
-            headers={}
-            rows=[]
-            part=rel[rid].lstrip('/') if rel[rid].startswith('/') else 'xl/'+rel[rid]
-            for row in root(part).findall('.//{*}sheetData/{*}row'):
-                cells={}
-                for c in row.findall('{*}c'):
-                    v=c.findtext('{*}v')
-                    if c.get('t')=='inlineStr':
-                        v=''.join(t.text or '' for t in c.findall('.//{*}t'))
-                    elif c.get('t')=='s' and v is not None:
-                        v=strings[int(v)]
-                    if v is not None and v.strip():
-                        cells[re.match('[A-Z]+',c.get('r')).group()]=v.strip()
-                if row.get('r')=='1': headers=cells
-                elif cells: rows.append((int(row.get('r')), {headers[k]:v for k,v in cells.items() if k in headers}))
-            yield sheet.get('name'),rows
+from v04_dsl import read_sheets
 
 sheets=dict(read_sheets(workbook))
 project=Path(__file__).resolve().parents[5]
@@ -370,6 +348,8 @@ from compile_v04_m2 import add_m2
 add_m2(sheets,baseline,common)
 from compile_v04_m3 import add_m3
 add_m3(sheets,baseline,common)
+from compile_v04_m4 import add_m4
+add_m4(sheets,common)
 for skill in R['skills'].values():
     for instruction in skill['steps']:
         if instruction['op']=='zone':R['texts'].setdefault(instruction['zoneId'],R['texts'][skill['id']])

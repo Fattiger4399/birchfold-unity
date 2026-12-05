@@ -9,14 +9,14 @@ namespace Sin.BattleCore
     {
         internal JObject Rule, Skill;
         Vec3 center;
-        internal UnitState Follower;
+        internal UnitState Follower, Creator;
         public Vec3 Center { get=>Follower?.Position??center; internal set=>center=value; }
         public double Radius { get; internal set; }
         public string Owner { get; internal set; }
         public string Faction { get; internal set; }
         public string PresentationId => (string)Skill["presentationId"];
         public string Id => (string)Rule["zoneId"];
-        public bool Persistent => (bool?)Rule["permanent"]==true;
+        public bool Persistent => (bool?)Rule["permanent"]==true || Rule["permanentAt"]!=null && Level>=(int)Rule["permanentAt"];
         public int Remaining { get; internal set; }
         public double Strength { get; internal set; }
         public double Level { get; internal set; }
@@ -36,7 +36,7 @@ namespace Sin.BattleCore
             foreach(var zone in zones) {
                 if(!zone.Covers(unit.Position))continue;
                 double Contribution(JToken rule) {
-                    if(rule["stats"]?[stat] is not JToken value)return 0;
+                    if(rule["stats"]?[stat] is not JToken value || rule["ownerForm"]!=null && !(zone.Creator?.FormActive((string)rule["ownerForm"])??false))return 0;
                     if((string)rule["side"]=="enemy" && zone.Faction==unit.FactionId || (string)rule["side"]=="ally" && zone.Faction!=unit.FactionId)return 0;
                     if(rule["excludeTags"] is JArray exclude && exclude.Values<string>().Any(unit.HasTag))return 0;
                     if(rule["includeTags"] is JArray include && !include.Values<string>().Any(unit.HasTag))return 0;
@@ -66,6 +66,7 @@ namespace Sin.BattleCore
             if((bool?)rule["nonInteractive"]==true)return true;
             if((bool?)rule["emptyGround"]==true && At(p).Any())return false;
             if((string)rule["blockedBy"]=="fire" && At(p).Any(n=>n.Kind==SurfaceKind.Fire))return false;
+            if(zones.Any(z=>z.Covers(p) && z.Creator!=null && z.Skill["territory"]["blockedElements"].Values<string>().Contains((string)rule["element"]) && (z.Level>=level || z.Creator.FormActive((string)z.Skill["territory"]["protectionStatus"]))))return false;
             return !zones.Any(z=>z.Covers(p) && (bool?)z.Rule["nonInteractive"]!=true &&
                 ((bool?)rule["emptyOnly"]==true || z.Level>level || (bool?)rule["strictLevel"]==true && z.Level==level ||
                  ((string)rule["blockedBy"]!=null && (string)rule["blockedBy"]==(string)z.Rule["element"]) ||
@@ -73,6 +74,7 @@ namespace Sin.BattleCore
         }
         internal void ReplaceCovered(EnvironmentZone zone)
         {
+            if((bool?)zone.Rule["nonInteractive"]!=true)zones.RemoveAll(z=>z.Creator!=null && z.Covers(zone.Center) && z.Skill["territory"]["blockedElements"].Values<string>().Contains((string)zone.Rule["element"]) && z.Level<zone.Level);
             if((bool?)zone.Rule["nonInteractive"]!=true)
                 zones.RemoveAll(z=>z.Covers(zone.Center) && (bool?)z.Rule["nonInteractive"]!=true && z.Level<=zone.Level);
             else zones.RemoveAll(z=>z.Owner==zone.Owner && z.Id==zone.Id && (zone.Follower!=null || z.Covers(zone.Center)));

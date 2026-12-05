@@ -71,7 +71,7 @@ namespace Sin.BattleCore.Tests
         }
 
         [Test] public void AdvancedSheetsCompleteThe378SkillRoster() {
-            var skills=((JObject)roster["skills"]).Properties().ToArray();
+            var skills=((JObject)roster["skills"]).Properties().Where(p=>!FinalClasses.Contains(p.Name.Split('.')[1])).ToArray();
             Assert.AreEqual(378,skills.Length);
             Assert.AreEqual(378,skills.Select(s=>(string)s.Value["skill_code"]).Distinct().Count());
             CollectionAssert.AreEqual(new[]{30,27,27,25,24,23},Advanced.Select(c=>skills.Count(s=>s.Name.Split('.')[1]==c)));

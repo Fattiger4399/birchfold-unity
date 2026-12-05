@@ -10,10 +10,11 @@ namespace Sin.BattleCore
         const string DamageKinds="slash pierce blunt fire cold lightning arcane shadow holy water";
         void LevelModifiers(JToken changes) {
             foreach(var change in Arr(changes)) {
-                Shape(change,"","tag anyTags add factor minLearned");
+                Shape(change,"","tag anyTags skillIds add factor minLearned");
                 if(change["minLearned"]!=null)Int(change["minLearned"],1);
-                if((change["tag"]==null)==(change["anyTags"]==null))throw Bad(change,"Choose a tag selector");
-                Tags(change["anyTags"]??new JArray(change["tag"]));
+                if(new[]{"tag","anyTags","skillIds"}.Count(k=>change[k]!=null)!=1)throw Bad(change,"Choose a skill or tag selector");
+                if(change["skillIds"] is JArray ids){Ids(ids);foreach(var id in ids)Ref(id,"skills");}
+                else Tags(change["anyTags"]??new JArray(change["tag"]));
                 foreach(string k in new[]{"add","factor"})if(change[k]!=null)Check(change[k],"number",StatusStats);
             }
         }
@@ -21,6 +22,7 @@ namespace Sin.BattleCore
         {
             if(s["skill_code"]==null)return;
             if(Text(s["skill_code"])!=Text(s["id"]))throw Bad(s,"Skill code mismatch");
+            ValidateFormSkill(s);
             var recipe=Shape(s["recipe"],"template element variant segments","inheritElement");if(recipe["inheritElement"]!=null)Bool(recipe["inheritElement"]);
             One(recipe["template"],"MeleeSlash ProjectileBeamSky SelfAllyAura GroundZoneDecal SummonSpawn DashStrike");
             One(recipe["element"],DamageKinds);Text(recipe["variant"]);Int(recipe["segments"],1);
@@ -92,25 +94,26 @@ namespace Sin.BattleCore
                 case "chooseBonuses":Shape(i,"op group count duration","if");Check(i["count"],"number",scope);break;
                 case "randomBranch":
                     Shape(i,"op branches","if target");foreach(var b in Arr(i["branches"])){Shape(b,"weight steps");Positive(b["weight"]);Steps(b["steps"],point,true);}break;
-                case "adjustPractice":Shape(i,"op target statusId delta","if");break;
+                case "adjustPractice":Shape(i,"op target statusId delta","if lockZero");break;
                 case "consumeStatus":Shape(i,"op target statusId amount","if independent");break;
                 case "reactDefense":
                     string mode=One(i["mode"],"block guard dodge");Shape(i,mode=="dodge"?"op mode chance":"op mode chance amount","if");
                     if(point!=(mode=="dodge"?"pre:attack":"pre:damage"))throw Bad(i,"Defense outside incoming check");
                     break;
                 case "repeat":Shape(i,"op count steps","if");Check(i["count"],"number",StatusStats);Steps(i["steps"],point,true);break;
-                case "revive":case "randomHeal":Shape(i,"op target amount","if");break;
+                case "revive":case "randomHeal":Shape(i,"op target amount","if chance");break;
                 case "declare":Shape(i,"op","if");break;
                 case "teleport":Shape(i,"op","if swap target distance");if(i["swap"]!=null)Bool(i["swap"]);break;
                 case "statusEdit":
-                    Shape(i,"op target","if independent tag statusId extend levelLimit levelAdvantage chance highest transfer otherwise");
-                    foreach(string key in new[]{"extend","levelLimit","levelAdvantage"})if(i[key]!=null)Check(i[key],"number",scope);
+                    Shape(i,"op target","if independent tag statusId extend levelLimit levelAdvantage chance highest transfer otherwise referenceLevel certainGap overLevelPenalty lowest");
+                    foreach(string key in new[]{"extend","levelLimit","levelAdvantage","referenceLevel","certainGap","overLevelPenalty"})if(i[key]!=null)Check(i[key],"number",scope);
                     if(i["statusId"]!=null)Ref(i["statusId"],"statuses");
                     if(i["otherwise"]!=null)Steps(i["otherwise"],point,true);break;
                 case "zone":
-                    Shape(i,"op zoneId duration strength radius","if stats side anchor element blockedBy positions extraPositions nonInteractive emptyOnly onTick onExpire onEnter includeTags excludeTags auras bonusFrom resists emptyGround onCast castTag onExit castStats castTags blockedElements followsOwner permanent strictLevel destroyedBy ownerStats");
+                    Shape(i,"op zoneId duration strength radius","if stats side anchor element blockedBy positions extraPositions nonInteractive emptyOnly onTick onExpire onEnter enterOnCreate includeTags excludeTags auras bonusFrom resists emptyGround onCast castTag onExit castStats castTags blockedElements followsOwner permanent permanentAt strictLevel destroyedBy ownerStats");
                     Text(i["zoneId"]);Check(i["radius"],"number",scope);
                     foreach(string flag in new[]{"followsOwner","permanent","strictLevel","emptyGround"})if(i[flag]!=null)Bool(i[flag]);
+                    if(i["enterOnCreate"]!=null)Bool(i["enterOnCreate"]);if(i["permanentAt"]!=null)Int(i["permanentAt"],1);
                     if(i["destroyedBy"]!=null)One(i["destroyedBy"],DamageKinds);
                     if(i["castStats"] is JObject scoped){Tags(i["castTags"]);foreach(var p in scoped.Properties())Check(p.Value,"number",StatusStats);}
                     if(i["ownerStats"] is JObject local)foreach(var p in local.Properties())Check(p.Value,"number",StatusStats);
@@ -125,7 +128,7 @@ namespace Sin.BattleCore
                     if(i["stats"] is JObject stats)foreach(var p in stats.Properties())Check(p.Value,"number",StatusStats);
                     foreach(string k in new[]{"onTick","onExpire","onEnter","onExit","onCast"})if(i[k]!=null)Steps(i[k],point,true);
                     break;
-                default:throw Bad(i,"Unknown instruction: "+op);
+                default:FormStep(i,op,point,scope);break;
             }
         }
     }

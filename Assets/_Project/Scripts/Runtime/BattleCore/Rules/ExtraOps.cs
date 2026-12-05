@@ -129,7 +129,7 @@ namespace Sin.BattleCore
                         } finally { plan.ItemRecipient=priorRecipient;plan.Item=previous;plan.DamageFactor=priorDamage;plan.DebuffDuration=priorDuration;plan.ForceSaveFail=priorSave; }
                     },events); return;
                 case "save":
-                    ctx["kind"]=(string)ins["kind"] ?? "magic"; ctx["adjust"]=0; ctx["advantage"]=target.Stat("PUSH_ADVANTAGE")>0 && ins["onFail"]?.Any(e=>(string)e["op"]=="displace")==true ? 1 : 0; ctx["disadvantage"]=0;
+                    ctx["kind"]=(string)ins["kind"] ?? "magic"; ctx["adjust"]=0; ctx["advantage"]=target.Stat("PUSH_ADVANTAGE")>0 && ins["onFail"]?.Any(e=>(string)e["op"]=="displace")==true ? 1 : 0; ctx["disadvantage"]=ins["disadvantage"]!=null && Expr.Bool(ins["disadvantage"],env)?1:0;
                     Process("save",ctx,f=>{
                         double chance;
                         if(ins["chance"]!=null)chance=Expr.Number(ins["chance"],env)+(double)ctx["adjust"];

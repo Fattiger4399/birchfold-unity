@@ -48,6 +48,13 @@ namespace Sin.BattleUnity
                     Part(PrimitiveType.Sphere,1.53f*size,new Vector3(.44f,.5f,.4f)*size);
                     for(int sign=-1;sign<=1;sign+=2)Part(PrimitiveType.Capsule,.96f*size,new Vector3(.16f,.38f,.19f)*size,sign*.42f*size);
                 }
+            }else if(summon?.HasTag("plant")==true){
+                tint=new Color(.35f,.23f,.12f);
+                Part(PrimitiveType.Capsule,.76f,new Vector3(.68f,.83f,.54f));
+                for(int sign=-1;sign<=1;sign+=2)Part(PrimitiveType.Capsule,1.12f,new Vector3(.19f,.50f,.23f),sign*.46f);
+                tint=new Color(.21f,.47f,.20f);
+                Part(PrimitiveType.Sphere,1.95f,new Vector3(1.05f,.86f,.91f));
+                for(int sign=-1;sign<=1;sign+=2)Part(PrimitiveType.Sphere,1.60f,new Vector3(.63f,.52f,.62f),sign*.43f);
             }else if(obstacle) {
                 Part(PrimitiveType.Cube,.85f,new Vector3(1.35f,1.7f,.56f));
                 hit.radius=.75f;
@@ -86,6 +93,7 @@ namespace Sin.BattleUnity
         internal void ReleaseHero()
         {
             SetConcealed(false);
+            if(formVisual)Destroy(formVisual);
             foreach (var s in restore) if (s.renderer) {
                 s.flash.enabled = false; Destroy(s.flash); s.renderer.sharedMaterial = s.material; s.renderer.SetPropertyBlock(s.block);
             }
@@ -118,9 +126,45 @@ namespace Sin.BattleUnity
                 visibleColors.Clear();
             }
         }
+        GameObject formVisual;
+        string appearance;
+        void SyncAppearance()
+        {
+            string next=removed?null:unit?.Appearance;
+            if(next==appearance)return;
+            appearance=next;
+            if(formVisual){formVisual.SetActive(false);Destroy(formVisual);}
+            if(next==null)return;
+            formVisual=new GameObject("Form "+next);
+            formVisual.transform.SetParent(transform,false);
+            var renderer=GetComponentInChildren<MeshRenderer>();
+            if(!renderer)return;
+            var material=renderer.sharedMaterial;
+            Color color=next switch {"aura"=>new Color(1,.78f,.22f),"oni"=>new Color(.92f,.18f,.09f),
+                "ghost"=>new Color(.5f,.79f,1),"stellar"=>new Color(.58f,.42f,1),"fox"=>new Color(1,.61f,.19f),_=>new Color(.24f,.82f,.39f)};
+            void Part(PrimitiveType shape,Vector3 position,Vector3 scale,Quaternion rotation){
+                var go=GameObject.CreatePrimitive(shape);
+                var collider=go.GetComponent<Collider>();collider.enabled=false;Destroy(collider);
+                go.transform.SetParent(formVisual.transform,false);go.transform.localPosition=position;
+                go.transform.localScale=scale;go.transform.localRotation=rotation;
+                var mesh=go.GetComponent<MeshRenderer>();mesh.sharedMaterial=material;
+                var block=new MaterialPropertyBlock();block.SetColor("_BaseColor",color);mesh.SetPropertyBlock(block);
+            }
+            if(next=="aura"){
+                for(int i=0;i<12;i++){float angle=i*Mathf.PI/6;Part(PrimitiveType.Sphere,new Vector3(Mathf.Sin(angle)*.8f,.14f,Mathf.Cos(angle)*.8f),new Vector3(.16f,.09f,.16f),Quaternion.identity);}
+            } else if(next=="nature" || next=="grove" || next=="elder"){
+                int branches=next=="elder"?3:next=="grove"?2:1;
+                for(int side=-1;side<=1;side+=2)for(int n=0;n<branches;n++)
+                    Part(PrimitiveType.Capsule,new Vector3(side*(.22f+.13f*n),1.76f+.17f*n,0),new Vector3(.13f,.32f,.14f),Quaternion.Euler(0,0,-side*31));
+            } else {
+                Part(PrimitiveType.Sphere,new Vector3(0,1.63f,.12f),new Vector3(.55f,.42f,.35f),Quaternion.identity);
+                for(int sign=-1;sign<=1;sign+=2)Part(PrimitiveType.Cube,new Vector3(sign*.21f,1.91f,.07f),new Vector3(.11f,.39f,.14f),Quaternion.Euler(0,0,-sign*24));
+            }
+        }
         TextMesh concealment;
         void LateUpdate()
         {
+            SyncAppearance();
             bool hidden=unit!=null && !removed && unit.HasFlag("hidden");
             SetConcealed(hidden);
             if(hidden && !concealment) {

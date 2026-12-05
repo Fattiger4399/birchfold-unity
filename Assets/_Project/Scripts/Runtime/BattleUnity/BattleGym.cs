@@ -28,7 +28,7 @@ namespace Sin.BattleUnity
         VisualElement itemTools, itemSelectors;
         Button loadoutToggle;
         readonly System.Collections.Generic.List<Button> groups=new();
-        readonly System.Collections.Generic.HashSet<string> advanced=new();
+        readonly System.Collections.Generic.Dictionary<string,int> classGroups=new();
         int passiveIndex;
         string audition;
         int level=1;
@@ -79,8 +79,8 @@ namespace Sin.BattleUnity
             var title=new Label("战术训练场  ·  场地刻度 1 m");
             title.style.color=new Color(.94f,.84f,.65f);title.style.marginRight=8;first.Add(title);
             var tables=JObject.Parse(Resources.Load<TextAsset>("Combat/StartingOrigins").text);
-            string[] starts={StartingOrigins.Default,"v04.class.warrior","v04.class.shaman"};
-            string[] labels={"罪孽四职业","V0.4 T1 (8)","V0.4 T2 (6)"};
+            string[] starts={StartingOrigins.Default,"v04.class.warrior","v04.class.shaman","v04.class.bard"};
+            string[] labels={"罪孽四职业","V0.4 T1 (8)","V0.4 T2-A (6)","V0.4 T2-B (6)"};
             for(int i=0;i<starts.Length;i++){
                 string start=starts[i];var tab=new Button(()=>Restart(start)){text=labels[i],name="group"+i};
                 groups.Add(tab);first.Add(tab);
@@ -90,7 +90,7 @@ namespace Sin.BattleUnity
             roster=JObject.Parse((v04Roster?v04Roster:Resources.Load<TextAsset>("V04Roster/Roster")).text);
             foreach(var id in ClassIds(roster)) {
                 var firstSkill=(string)roster["units"][id]["skills"][0];
-                if(!(string.IsNullOrEmpty(firstSkill)) && !((string)roster["skills"][firstSkill]["source"]["sheet"]).EndsWith("技能表",StringComparison.Ordinal))advanced.Add(id);
+                classGroups[id]=(int?)roster["gymGroups"]?[id]??(((string)roster["skills"][firstSkill]["source"]["sheet"]).EndsWith("技能表",StringComparison.Ordinal)?1:2);
             }
             foreach(string key in ClassIds(roster))
                 classes.Add(new Button(()=>Restart(key)){name=key,text=(string)roster["texts"][key]});
@@ -137,10 +137,10 @@ namespace Sin.BattleUnity
             }
             var pack=expanded ? RosterExpansion.Select(chapter,definitions,EncounterId,id) : OriginSelection.Select(chapter,EncounterId,id);
             origins.style.display=expanded?DisplayStyle.None:DisplayStyle.Flex;classes.style.display=tools.style.display=expanded?DisplayStyle.Flex:DisplayStyle.None;
-            int group=expanded?(advanced.Contains(id)?2:1):0;
+            int group=expanded?classGroups[id]:0;
             for(int i=0;i<groups.Count;i++)groups[i].SetEnabled(i!=group);
             foreach(var choice in classes.Children().OfType<Button>()){
-                choice.style.display=advanced.Contains(choice.name)==(group==2)?DisplayStyle.Flex:DisplayStyle.None;
+                choice.style.display=classGroups[choice.name]==group?DisplayStyle.Flex:DisplayStyle.None;
                 choice.SetEnabled(choice.name!=id);
             }
             director.StartPractice(pack,id);

@@ -42,7 +42,7 @@ class Sheet:
         row,d = self.rows.pop(name)
         active = d.get('主动效果','')
         passive = d.get('技能被动效果','')
-        magic = self.cls in ('astrologer','shaman','necromancer')
+        magic = self.cls in ('astrologer','shaman','necromancer','druid','benediction') or self.cls in ('bard','assassin','onimusha','spellknight') and kind=='magic'
         kind = kind or ('magic' if magic else 'melee')
         mapped = {'自身':'self','位置':'ground','己方召唤物':'ally','盟友':'ally','敌人':'enemy','所有':'all'}
         side = mapped.get(d.get('目标类型'),side)
@@ -72,7 +72,8 @@ class Sheet:
             if step.get('op')!='attack':continue
             if step['damageBase']==expr('weaponDamage+SL+ATTACK_DAMAGE+typedDamage'):
                 step['damageBase']=expr('weaponDamage+SL+ATTACK_DAMAGE+typedDamage+'+weighted('伤害','INT' if magic else 'STR'))
-            step['precisionBase']=expr(f"HIT_CHANCE+({kind.upper()}_ACCURACY+.2*{weighted('精准','INT' if magic else 'AGI')})/100")
+            attack_kind=step['attackKind'] if self.cls in ('bard','assassin','druid','onimusha','benediction','spellknight') else kind
+            step['precisionBase']=expr(f"HIT_CHANCE+({attack_kind.upper()}_ACCURACY+.2*{weighted('精准','INT' if magic else 'AGI')})/100")
         if slot and active and not any(s.get('op')=='invokeItem' for s in steps):
             steps.insert(0,invoke(slot,'shield' if item=='盾牌' else None, d.get('是否必须')=='否'))
         id='v04.'+self.cls+'.'+code

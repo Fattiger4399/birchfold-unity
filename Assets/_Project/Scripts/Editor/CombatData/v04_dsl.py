@@ -1,4 +1,32 @@
 import ast
+import re
+import zipfile
+import xml.etree.ElementTree as E
+
+def read_sheets(path):
+    with zipfile.ZipFile(path) as z:
+        root=lambda file:E.fromstring(z.read(file))
+        strings=[''.join(si.itertext()) for si in root('xl/sharedStrings.xml')] if 'xl/sharedStrings.xml' in z.namelist() else []
+        rel={r.get('Id'):r.get('Target') for r in root('xl/_rels/workbook.xml.rels')}
+        for sheet in root('xl/workbook.xml').findall('.//{*}sheet'):
+            rid=sheet.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')
+            headers={}
+            rows=[]
+            part=rel[rid].lstrip('/') if rel[rid].startswith('/') else 'xl/'+rel[rid]
+            for row in root(part).findall('.//{*}sheetData/{*}row'):
+                cells={}
+                for c in row.findall('{*}c'):
+                    v=c.findtext('{*}v')
+                    if c.get('t')=='inlineStr':
+                        v=''.join(t.text or '' for t in c.findall('.//{*}t'))
+                    elif c.get('t')=='s' and v is not None:
+                        v=strings[int(v)]
+                    if v is not None and v.strip():
+                        cells[re.match('[A-Z]+',c.get('r')).group()]=v.strip()
+                if row.get('r')=='1': headers=cells
+                elif cells: rows.append((int(row.get('r')), {headers[k]:v for k,v in cells.items() if k in headers}))
+            yield sheet.get('name'),rows
+
 
 R={k:{} for k in ('skills','items','statuses','units','formulas','texts')}
 tags=set('debuff evil undead sacred'.split())

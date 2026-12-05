@@ -70,7 +70,7 @@ namespace Sin.BattleCore
             foreach(string v in "hp maxHp mp maxMp damage mpSpent collisionRadius initiative order primary secondary reaction moveMeters".Split(' '))action["unit."+v]="number";
             foreach(string v in "id templateId ownerId factionId controlMode".Split(' '))action["unit."+v]="string";
             foreach(string v in "alive dying".Split(' '))action["unit."+v]="boolean";
-            foreach(string k in new[]{"SL","strength","weaponDamage","typedDamage","castLevel","targetIndex","formationDepth","actorLevel","initialDistance","hitCount","incomingDamage","sacrificed","sacrificeLevel","sacrificeHp","lastDamage","lastDisplacement","itemLevel"})action[k]="number"; action["studyFactor"]=action["aimDistance"]="number";action["mainHandFocused"]=action["focusedAttack"]=action["isAttack"]=action["redirectItem"]=action["weaponRanged"]=action["hitTarget"]="boolean"; action["sacrificeElement"]="string"; action["weaponType"]="string"; action["weaponSlot"]="string";  action["skillLevel"]="number";action["round"]="number";action["skill"]="skill";action["skill.id"]="string";
+            foreach(string k in new[]{"SL","strength","weaponDamage","typedDamage","castLevel","targetIndex","formationDepth","actorLevel","initialDistance","hitCount","incomingDamage","sacrificed","sacrificeLevel","sacrificeHp","lastDamage","lastDisplacement","itemLevel"})action[k]="number"; action["studyFactor"]=action["aimDistance"]="number";action["mainHandFocused"]=action["focusedAttack"]=action["isAttack"]=action["redirectItem"]=action["weaponRanged"]=action["hitTarget"]="boolean"; action["sacrificeElement"]="string"; action["weaponType"]="string"; action["weaponSlot"]="string";  action["inOwnedZone"]=action["inLight"]=action["lastCritical"]="boolean";action["zoneDamageType"]=action["incomingType"]="string";action["ownedZoneLevel"]="number";action["skillLevel"]="number";action["round"]="number";action["skill"]="skill";action["skill.id"]="string";
         }
         void Check(JToken v,string want="number",IReadOnlyDictionary<string,string> scope=null) => Expr.Check(v,scope??action,want,pack);
         void Unit(JObject o)
@@ -140,7 +140,7 @@ namespace Sin.BattleCore
         {
             var shape=One(s["shape"],"Circle Capsule Cone Chain Melee Single");
             string geometry=shape=="Circle" ? "radius" : shape=="Capsule" ? "length width" : shape=="Cone" ? "angleDegrees" : shape=="Chain" ? "bounceRange bounces" : "";
-            Shape(s,"id actionKind actionCost mpCost range shape trajectory presentationId steps textKey "+geometry,"triggers tags enabled targetSide skill_code source maxTargets mpPerLevel secondaryCost rangeBonus requires dyingOnly initiative passiveRule recipe casterCentered randomSelection randomBounces targetCapacity adaptiveWeapon itemCast aimedMove radiusBonus targetFilter rangeStatus");
+            Shape(s,"id actionKind actionCost mpCost range shape trajectory presentationId steps textKey "+geometry,"triggers tags enabled targetSide skill_code source maxTargets mpPerLevel secondaryCost rangeBonus requires dyingOnly initiative passiveRule recipe casterCentered randomSelection randomBounces targetCapacity adaptiveWeapon itemCast aimedMove radiusBonus targetFilter rangeStatus territory formStatus hpCostFraction mpCostFraction extraMp");
             RosterSkill(s);
             if(s["targetSide"]!=null)One(s["targetSide"], "enemy ally self all");
             if(s["enabled"]!=null)Bool(s["enabled"]);
@@ -177,14 +177,15 @@ namespace Sin.BattleCore
         }
         void Status(JObject s)
         {
-            Shape(s,"id stacking duration","textKey flags tags values stats triggers blockedStat decoy advantageCharges capacityLock strengthFrom forcedFailStat accuracyStat levels capacityTag capacityMode refreshTempo shieldEfficiency requiredTags forbiddenTags exclusiveSource boundStatus conditionalStatus statRequiresStatus requireFocus retainInDungeon pairedStatus wardDistance pushBonus"); One(s["stacking"],"refresh stack");if(s["duration"].Type!=JTokenType.Null)Int(s["duration"],1);
+            Shape(s,"id stacking duration","textKey flags tags values stats triggers blockedStat decoy advantageCharges capacityLock strengthFrom forcedFailStat accuracyStat levels capacityTag capacityMode refreshTempo shieldEfficiency requiredTags forbiddenTags exclusiveSource boundStatus conditionalStatus statRequiresStatus requireFocus retainInDungeon pairedStatus wardDistance pushBonus requiresStrength depletedStatus perSource formGroup appearance onExit statEquipment actionFailure rollMode manaOnAbsorb damageFromMana"); One(s["stacking"],"refresh stack");if(s["duration"].Type!=JTokenType.Null)Int(s["duration"],1);
             if(s["levels"]!=null)LevelModifiers(s["levels"]);
             foreach(var key in new[]{"conditionalStatus","statRequiresStatus","pairedStatus"})if(s[key]!=null)Ref(s[key],"statuses");
+            ValidateFormState(s);
             if(s["pushBonus"]!=null)Check(s["pushBonus"],"number",StatusStats);
             if(s["retainInDungeon"]!=null)Bool(s["retainInDungeon"]);
             if(s["requireFocus"]!=null)Bool(s["requireFocus"]);if(s["wardDistance"]!=null)Positive(s["wardDistance"]);
             if(s["exclusiveSource"]!=null)Bool(s["exclusiveSource"]);if(s["boundStatus"]!=null)Ref(s["boundStatus"],"statuses");if(s["capacityMode"]!=null)One(s["capacityMode"],"count level");if(s["refreshTempo"]!=null)Bool(s["refreshTempo"]);if(s["capacityTag"]!=null)Tags(new JArray(s["capacityTag"]));Tags(s["requiredTags"]);Tags(s["forbiddenTags"]);if(s["shieldEfficiency"] is JObject protection)foreach(var entry in protection.Properties())Positive(entry.Value);
-            if(s["textKey"]!=null)Ref(s["textKey"],"texts");if(s["flags"]!=null){Ids(s["flags"]);foreach(var flag in s["flags"])One(flag,"noActing noReacting noMoving dying tempHp noCleanse noHealing hidden blinkMove");}
+            if(s["textKey"]!=null)Ref(s["textKey"],"texts");if(s["flags"]!=null){Ids(s["flags"]);foreach(var flag in s["flags"])One(flag,"noActing noReacting noMoving dying tempHp noCleanse noHealing hidden blinkMove manaLife");}
             Tags(s["tags"]);
             if((s["flags"] as JArray)?.Values<string>().Contains("tempHp")==true && (!(s["values"]?["hp"] is JObject hp) || ((string)hp["agg"]??"sum")!="sum"))throw Bad(s,"tempHp requires a declared hp value with sum aggregation");
             if(s["stats"]!=null)foreach(var p in Obj(s["stats"]).Properties()){if(p.Value is JObject)Check(p.Value,"number",StatusStats);else Expr.Num(p.Value);}
@@ -207,7 +208,7 @@ namespace Sin.BattleCore
         void Point(string point,JToken at)
         {
             var p=point.Split(':'); if(p.Length!=2 || !new[]{"pre","on","post"}.Contains(p[0]))throw Bad(at,"Unknown trigger point: "+point);
-            string name=p[1]; if("action skill attack damage defeat displace move pathStep arrive applyStatus removeStatus modifyOrder roundStart roundEnd fastTurn slowTurn save summon invokeItem".Split(' ').Contains(name))return;
+            string name=p[1]; if("action skill attack accuracyCheck damage lethal defeat displace move pathStep arrive applyStatus removeStatus modifyOrder roundStart roundEnd fastTurn slowTurn save summon invokeItem".Split(' ').Contains(name))return;
             if(name.StartsWith("phase.",StringComparison.Ordinal) && "initiative effect sort recover fast slow end".Split(' ').Contains(name.Substring(6)))return;
             if(name.StartsWith("calc.",StringComparison.Ordinal) && "damage precision evade defense reduction".Split(' ').Contains(name.Substring(5)))return;
             throw Bad(at,"Unknown trigger process: "+name);
@@ -232,6 +233,7 @@ namespace Sin.BattleCore
             if(proc=="attack" && point=="post:attack"){scope["ctx.hit"]="number";scope["ctx.critical"]="number";}
             if(proc=="damage"){scope["ctx.retreated"]="number";scope["ctx.hpBefore"]="number";}
             if(proc=="damage" && point.StartsWith("post:",StringComparison.Ordinal))scope["ctx.final"]="number";
+            if(proc=="accuracyCheck"){scope["ctx.chance"]=scope["ctx.passed"]="number";}
             if(proc=="removeStatus")scope["ctx.statusId"]="string";
             if(proc=="pathStep"){scope["ctx.from"]="vector";scope["ctx.to"]="vector";}
 
@@ -254,8 +256,8 @@ namespace Sin.BattleCore
                 if((op=="castSkill"||op=="invokeItem") && point!=null)throw Bad(ins,"Invocation is not legal in trigger effects");
                 if(nested && (op.StartsWith("ctx.",StringComparison.Ordinal)||op=="cancel"||op=="echoAttack"))throw Bad(ins,"Invalid instruction inside save branch");
                 switch(op){
-                    case "attack":Fields("target damageType attackKind damageFormula","requireReach inheritElement damageBase precisionBase evadeBase precisionFormula evadeFormula damageParams precisionParams evadeParams splitDamage useWeaponType exploit critBonus critScale critFactor accuracyScale damageScale autoHit");
-                        if(ins["inheritElement"]!=null)Bool(ins["inheritElement"]);
+                    case "attack":Fields("target damageType attackKind damageFormula","requireReach inheritElement damageBase precisionBase evadeBase precisionFormula evadeFormula damageParams precisionParams evadeParams splitDamage useWeaponType exploit critBonus critScale critFactor critMultiplierAdd followHit accuracyScale damageScale autoHit");
+                        if(ins["inheritElement"]!=null)Bool(ins["inheritElement"]);if(ins["followHit"]!=null)Bool(ins["followHit"]);
                         if(ins["splitDamage"] is JObject split){Shape(split,"type fraction");One(split["type"],DamageKinds);if(Positive(split["fraction"])>1)throw Bad(split,"Invalid split");}
                         if(ins["critBonus"]!=null && Positive(ins["critBonus"],true)>1)throw Bad(ins,"critBonus out of range");
                         if(ins["exploit"] is JToken exploit){ Shape(exploit,"","statuses extra ignoreDefense anyAilment steamEdge mpOnHit");
@@ -272,7 +274,9 @@ namespace Sin.BattleCore
                     case "modifyOrder":case "modifyInitiative":Fields("target delta");break;
                     case "setOrder":Fields("target value");break;
                     case "endPhase":Fields("scope");One(ins["scope"],"fast slow round");break;
-                    case "move":Fields("target distance","direction interruptible avoidBelowLevel avoidAdvantage");
+                    case "move":Fields("target distance","direction interruptible avoidBelowLevel avoidAdvantage blockBonus alongAllies limitFrontAt");
+                        if(ins["alongAllies"]!=null)Steps(ins["alongAllies"],point,true);
+                        if(ins["limitFrontAt"]!=null)Int(ins["limitFrontAt"],1);if(ins["blockBonus"]!=null)Check(ins["blockBonus"],"number",scope);
                         if(ins["avoidBelowLevel"]!=null)Check(ins["avoidBelowLevel"],"number",scope);
                         if(ins["avoidAdvantage"]!=null)Check(ins["avoidAdvantage"],"boolean",scope);break;
                     case "displace":Fields("target distance","direction distanceMax");break;
@@ -297,8 +301,8 @@ namespace Sin.BattleCore
                     case "ctx.addTerrain":Fields("statusId");if(!(point=="pre:pathStep"||point=="on:pathStep"))throw Bad(ins,"Invalid terrain window");break;
                     case "save":
                         if(ins["chance"]!=null){Fields("target onFail chance","onPass");if((string)Obj(ins["chance"])["t"]=="num" && (Positive(ins["chance"]["v"],true)>1))throw Bad(ins,"Expected save chance in [0,1]");}
-                        else {Fields("target onFail kind debuffAccuracyFormula debuffAccuracyBase saveFormula saveBase","debuffAccuracyParams saveParams onPass againstStatus");One(ins["kind"],"body mental magic environment");if(Table("formulas")["saveChance"]==null)throw Bad(ins,"Missing saveChance formula");}
-                        Steps(ins["onFail"],point,true);if(ins["onPass"]!=null)Steps(ins["onPass"],point,true);break;
+                        else {Fields("target onFail kind debuffAccuracyFormula debuffAccuracyBase saveFormula saveBase","debuffAccuracyParams saveParams onPass againstStatus disadvantage");One(ins["kind"],"body mental magic environment");if(Table("formulas")["saveChance"]==null)throw Bad(ins,"Missing saveChance formula");}
+                        Steps(ins["onFail"],point,true);if(ins["disadvantage"]!=null)Check(ins["disadvantage"],"boolean",scope);if(ins["onPass"]!=null)Steps(ins["onPass"],point,true);break;
                     case "sin_transference":Fields("target statuses bonusStatus perKind"); One(ins["target"],"target"); StatusList(ins["statuses"]); var bonus=Ref(ins["bonusStatus"],"statuses");
                         if(pack["statuses"][bonus]["values"]?["shadow"]==null)throw Bad(ins,"Missing shadow charge"); Int(ins["perKind"],1);break;
                     case "surface":Fields("kind");One(ins["kind"],"Fire Water Lightning PurpleOoze Quicklime");if(point!=null && proc!="skill" && proc!="action")throw Bad(ins,"Surface needs an aimed skill");break;
@@ -320,7 +324,7 @@ namespace Sin.BattleCore
                     foreach(var k in "base panel item status flats".Split(' '))supplied[k]="number";
                     Check(Table("formulas")[id],"number",supplied);checkedFormulas.Add(id);
                 }
-                foreach(var k in new[]{"delta","value","amount","distance","distanceMax","level","belowLevel","duration","chance","strength","damageScale","accuracyScale","critScale","critFactor"})if(ins[k]!=null){if(op=="invokeItem" && k=="amount")Int(ins[k],1);else if(op=="ctx.set" && k=="value")Check(ins[k],scope["ctx."+(string)ins["key"]],scope);else Check(ins[k],"number",scope);}
+                foreach(var k in new[]{"delta","value","amount","distance","distanceMax","level","belowLevel","duration","chance","strength","damageScale","accuracyScale","critScale","critFactor","critMultiplierAdd"})if(ins[k]!=null){if(op=="invokeItem" && k=="amount")Int(ins[k],1);else if(op=="ctx.set" && k=="value")Check(ins[k],scope["ctx."+(string)ins["key"]],scope);else Check(ins[k],"number",scope);}
                 foreach(var stem in new[]{"damage","precision","evade"})if(ins[stem+"Formula"]==null && (ins[stem+"Base"]!=null || ins[stem+"Params"]!=null))throw Bad(ins,"Missing "+stem+"Formula for override");
                 foreach(var k in new[]{"autoHit","independent","accumulate","optional","actImmediately","random","useWeaponType","interruptible"})if(ins[k]!=null)Bool(ins[k]);
             }
@@ -333,7 +337,7 @@ namespace Sin.BattleCore
             (int count,List<string> edges) Inspect(JToken list) {
                 int n=0;var edges=new List<string>();void Walk(JToken rows){foreach(var ins in Arr(rows)){n=Math.Min(257,n+1);
                     if((string)ins["op"]=="castSkill")edges.Add((string)ins["skillId"]);
-                    if((string)ins["op"]=="repeat" || (string)ins["op"]=="radial")Walk(ins["steps"]);
+                    if(ins["steps"] is JArray inner)Walk(inner);if(ins["alongAllies"] is JArray crossed)Walk(crossed);
                     if(ins["branches"] is JArray branches)foreach(var branch in branches)Walk(branch["steps"]);
                     foreach(string branch in new[]{"onEnter","onTick","onExpire","onCast","otherwise"})if(ins[branch]!=null)Walk(ins[branch]);
                     if((string)ins["op"]=="save"){if(ins["onPass"]!=null)Walk(ins["onPass"]);if(ins["onFail"]!=null)Walk(ins["onFail"]);}

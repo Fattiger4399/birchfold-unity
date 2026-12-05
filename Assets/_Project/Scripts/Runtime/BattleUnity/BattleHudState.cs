@@ -21,7 +21,7 @@ namespace Sin.BattleUnity
                     (bool?)chapter["skills"][id]["enabled"]!=false).ToArray();
                 active.Add(actor.Def.Id,list);
             }
-            return list;
+            return list.Any(id=>chapter["skills"][id]["formStatus"]!=null)?list.Where(id=>actor.FormAllows(chapter["skills"][id])).ToArray():list;
         }
         public int Pages(UnitState actor) => Math.Max(1,(Active(actor).Length+BattleHudSnapshot.SlotCount-1)/BattleHudSnapshot.SlotCount);
         public JToken Skill(UnitState actor, int slot)

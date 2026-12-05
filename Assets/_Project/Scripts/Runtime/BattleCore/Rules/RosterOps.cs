@@ -41,8 +41,9 @@ namespace Sin.BattleCore
             var item=CastItem(u,s);
             double itemMp=(double?)item?["castMp"]??0;
             if(itemMp>0){var factor=s["itemCast"]?["mpFactor"];itemMp=Math.Max(0,itemMp*(factor==null?1:Expr.Number(factor,UnitState.RankEnv(u.EffectiveLevel((JObject)s))))-(item["tags"].Values<string>().Contains("scroll")?u.Stat("SCROLL_DISCOUNT"):0));}
-            if(s["mpPerLevel"]==null && itemMp==0 && ((int)s["mpCost"]==0 || u.Stat("MP_DISCOUNT")==0))return (int)s["mpCost"];
-            double cost=itemMp+((double?)s["mpPerLevel"]??0)*u.EffectiveLevel((JObject)s)+(int)s["mpCost"]-(s["tags"]?.Values<string>().Contains("magic")==true?u.Stat("SPELL_MP_DISCOUNT"):0);
+            double extra=s["extraMp"]==null?0:Expr.Number(s["extraMp"],UnitState.RankEnv(u.EffectiveLevel((JObject)s)));extra+=((double?)s["mpCostFraction"]??0)*u.MaxMP;
+            if(extra==0 && s["mpPerLevel"]==null && itemMp==0 && ((int)s["mpCost"]==0 || u.Stat("MP_DISCOUNT")==0))return (int)s["mpCost"];
+            double cost=extra+itemMp+((double?)s["mpPerLevel"]??0)*u.EffectiveLevel((JObject)s)+(int)s["mpCost"]-(s["tags"]?.Values<string>().Contains("magic")==true?u.Stat("SPELL_MP_DISCOUNT"):0);
             if(s["tags"]?.Values<string>().Contains("magic")==true)cost+=u.Stat("MP_SURCHARGE")-(u.ZoneCastStat?.Invoke(s,"SPELL_MP_DISCOUNT")??0);
             double discount=u.Stat("MP_DISCOUNT");return Count(discount>0 && cost>0?Math.Max(1,cost-discount):cost);
         }
@@ -54,6 +55,7 @@ namespace Sin.BattleCore
             var u=State.Unit(id);
             foreach(string key in u.Def.Skills.Values<string>())u.SetSkillLevel(key,level);
             RefreshCharges(u,false);
+            foreach(var zone in State.Surfaces.zones.Where(z=>z.Creator==u))zone.Strength=zone.Level=u.EffectiveLevel(zone.Skill);
         }
         void RefreshCharges(UnitState u,bool refill) {
             foreach(var (rule,level) in u.Modifiers) {
@@ -83,7 +85,7 @@ namespace Sin.BattleCore
                 if(z.Created>=State.Round)continue;
                 var units=State.Units.Where(u=>Living(u) && z.Covers(u.Position)).ToList();
                 ZoneEffects(z,"onTick",units,events);
-                if((bool?)z.Rule["permanent"]==true || --z.Remaining>0)continue;
+                if(z.Persistent || --z.Remaining>0)continue;
                 State.Surfaces.zones.Remove(z);
                 events.Add(new BattleEvent("ZoneExpired",z.Owner,detail:z.Id,position:z.Center,footprint:SpatialShape.Circle(z.Center,z.Radius),presentationId:(string)z.Skill["presentationId"]));
                 ZoneEffects(z,"onExpire",units,events);
@@ -103,6 +105,8 @@ namespace Sin.BattleCore
         double RollPercent(UnitState unit) {
             double roll=rng.Next();
             var luck=unit.Statuses.FirstOrDefault(s=>pack.Statuses[s.Id]["advantageCharges"]!=null && s.Value("strength")>=1);
+            var rollState=unit.Statuses.FirstOrDefault(s=>pack.Statuses[s.Id]["rollMode"]!=null);
+            if(rollState!=null){roll=(string)pack.Statuses[rollState.Id]["rollMode"]=="advantage"?Math.Min(roll,rng.Next()):Math.Max(roll,rng.Next());ChangeValue(rollState,"strength",-1);if(rollState.Value("strength")<1)unit.Statuses.Remove(rollState);}
             if(luck==null)return roll;
             ChangeValue(luck,"strength",-1);return Math.Min(roll,rng.Next());
         }
@@ -156,7 +160,8 @@ namespace Sin.BattleCore
                     foreach(var branch in branches){roll-=(double)branch["weight"];if(roll<0){Steps((JArray)branch["steps"],actor,target,plan,frame,events,env);break;}}break;
                 case "adjustPractice":
                     var practice=actor.Statuses.FirstOrDefault(s=>s.Id==(string)i["statusId"]);
-                    if(practice!=null) {
+                    if(practice!=null && practice.Value("locked")==0) {
+                        if((bool?)i["lockZero"]==true){practice.Values["locked"]=1;practice.Values["levelValue"]=0;}
                         practice.Values["levelValue"]=Math.Max(0,practice.Value("levelValue")+N("delta"));
                         practice.Values["strength"]=practice.Value("levelValue");
                         events.Add(new BattleEvent("PracticeLevel",actor.Id,amount:practice.Value("levelValue"),detail:practice.Id));
@@ -190,12 +195,13 @@ namespace Sin.BattleCore
                     }
                     foreach(var z in additions)State.Surfaces.ReplaceCovered(z);
                     State.Surfaces.zones.AddRange(additions);
+                    if((bool?)i["enterOnCreate"]==true)foreach(var zone in additions)ZoneEffects(zone,"onEnter",State.Units.Where(u=>Living(u) && zone.Covers(u.Position)).ToList(),events);
                     break;
                 case "repeat":
                     for(int n=0;n<Math.Min(32,Count(N("count")));n++)Steps((JArray)i["steps"],actor,target,plan,frame,events);
                     break;
                 case "revive":
-                    if(target.Dying && actor.FactionId==target.FactionId) {
+                    if(target.Dying && !target.HasFlag("noHealing") && actor.FactionId==target.FactionId && (i["chance"]==null || rng.Next()<N("chance"))) {
                         foreach(var st in target.Statuses.Where(s=>pack.Statuses[s.Id]["flags"]?.Values<string>().Contains("dying")==true).ToArray())Remove(actor,target,st,events);
                         target.Damage=Math.Max(0,target.MaxHP-Math.Max(1,Count(N("amount"))));
                         events.Add(new BattleEvent("Revive",actor.Id,target.Id,target.HP));
@@ -222,8 +228,9 @@ namespace Sin.BattleCore
                         (i["statusId"]==null || s.Id==(string)i["statusId"]) && (i["tag"]==null || pack.Statuses[s.Id]["tags"]?.Values<string>().Contains((string)i["tag"])==true)
                         && (i["levelLimit"]==null || s.Level<=N("levelLimit"))).ToList();
                     if(eligible.Count==0){if(i["otherwise"] is JArray alt)Steps(alt,actor,target,plan,frame,events);break;}
-                    var picked=(bool?)i["highest"]==true ? eligible.OrderByDescending(s=>s.Level).First() : eligible[rng.Int(eligible.Count)];
-                    if(i["chance"]!=null && RollPercent(actor)>=Math.Min(.95,N("chance")+(i["levelAdvantage"]==null?0:N("levelAdvantage")*Math.Max(0,plan.Level-picked.Level))))break;
+                    var picked=(bool?)i["highest"]==true ? eligible.OrderByDescending(s=>s.Level).First() : (bool?)i["lowest"]==true?eligible.OrderBy(s=>s.Level).First():eligible[rng.Int(eligible.Count)];
+                    double gap=(i["referenceLevel"]!=null?N("referenceLevel"):(double)env["SL"])-picked.Level;
+                    if(i["chance"]!=null && (i["certainGap"]==null || gap<N("certainGap")) && RollPercent(actor)>=Math.Min(.95,N("chance")+(i["levelAdvantage"]==null?0:N("levelAdvantage")*Math.Max(0,gap))-(i["overLevelPenalty"]==null?0:N("overLevelPenalty")*Math.Max(0,-gap))))break;
                     if(i["extend"]!=null){if(picked.Remaining.HasValue)picked.Remaining+=Count(N("extend"));break;}
                     Remove(actor,target,picked,events);
                     if((bool?)i["transfer"]==true) {
@@ -236,7 +243,7 @@ namespace Sin.BattleCore
                         else if(i["otherwise"] is JArray fallback)Steps(fallback,actor,target,plan,frame,events);
                     }
                     break;
-                default:throw new InvalidOperationException("Unknown instruction: "+i["op"]);
+                default:FormOp(i,actor,target,env,plan,frame,events);break;
             }
         }
     }

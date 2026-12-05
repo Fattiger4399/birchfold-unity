@@ -74,7 +74,9 @@ namespace Sin.BattleUnity.Tests
             yield return new EnterPlayMode();
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/CombatData/Scenes/BattleGym.unity",new LoadSceneParameters(LoadSceneMode.Single));
             var gym=Object.FindFirstObjectByType<BattleGym>();yield return null;
-            Assert.AreEqual(14,gym.rosterClasses.Length);
+            Assert.IsNotNull(gym);
+            CollectionAssert.IsSubsetOf(new[]{"warrior","mage","cleric","marksman","paladin","rogue","hunter","scholar",
+                "shaman","astrologer","blademaster","guardian","necromancer","berserker"}.Select(key=>"v04.class."+key),gym.rosterClasses);
             foreach(var root in gym.gameObject.scene.GetRootGameObjects())
                 foreach(var node in root.GetComponentsInChildren<Transform>(true))
                     Assert.Zero(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(node.gameObject));
@@ -106,6 +108,34 @@ namespace Sin.BattleUnity.Tests
                 yield return Ready(d);Assert.IsNull(d.View(hands[0].Id));
             }
         }
+
+        [UnityTest,Timeout(240000)]
+        public IEnumerator FinalSixClassesPlayAtTwentyAndReturnControl()
+        {
+            yield return new EnterPlayMode();
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/CombatData/Scenes/BattleGym.unity",new LoadSceneParameters(LoadSceneMode.Single));
+            var gym=Object.FindFirstObjectByType<BattleGym>();yield return null;
+            Assert.AreEqual(20,gym.rosterClasses.Length);
+            foreach(var item in new[]{("assassin","assassin_stealth","protagonist","SelfAllyAura"),("druid","natural_growth","target_cluster","GroundZoneDecal"),
+                ("onimusha","oni_mask","protagonist","SelfAllyAura"),("benediction","abundant_life","warden","SelfAllyAura"),
+                ("spellknight","arcane_javelin","target_cluster","ProjectileBeamSky"),("bard","hope_suite","protagonist","SelfAllyAura")}){
+                gym.Restart("v04.class."+item.Item1);var director=gym.director;yield return Ready(director);
+                gym.SetLevel(20);var input=director.GetComponent<BattleCombatInput>();
+                Assert.Greater(input.PageCount,1);gym.SetPage(1);Assert.AreEqual(1,input.Page);gym.SetPage(0);gym.Refill();
+                var bar=gym.document.rootVisualElement.Q("gymToolbar");
+                Assert.False(bar.Q<Button>("group3").enabledSelf);
+                Assert.AreEqual(6,bar.Query<Button>().ToList().Count(b=>b.name?.StartsWith("v04.class.")==true && b.resolvedStyle.display==DisplayStyle.Flex));
+                var target=director.Engine.State.Unit(item.Item3);string skill="v04."+item.Item1+"."+item.Item2;
+                var cmd=new CastSkillCommand("protagonist",skill,target.Position,director.Engine.Window,target.Id);
+                Assert.True(director.Engine.PreviewCommand(cmd).Legal,skill);director.Submit(cmd);
+                float deadline=Time.realtimeSinceStartup+15;
+                while(!director.transform.Find("Skill presentations/"+item.Item4)){Assert.Less(Time.realtimeSinceStartup,deadline,skill);yield return null;}
+                if(item.Item1=="bard")yield return BattleGymPlayTests.Capture(gym,"05_BattleGym_V04_M4.png");
+                yield return Ready(director);
+                if(item.Item1=="onimusha" || item.Item1=="bard")Assert.IsNotNull(director.View("protagonist").transform.Find("Form "+(item.Item1=="bard"?"aura":"oni")));
+            }
+        }
+
 
         static IEnumerator Ready(BattleDirector d) {
             float deadline=Time.realtimeSinceStartup+20;

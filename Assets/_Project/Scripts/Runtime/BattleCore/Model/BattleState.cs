@@ -47,7 +47,7 @@ namespace Sin.BattleCore
                     ["panel"]=PercentBucket(stat+"_PCT",false), ["status"]=PercentBucket(stat+"_PCT",true) });
             return Math.Max(minimum,checked((int)value));
         }
-        public int HP => Math.Max(0,MaxHP-Damage);
+        public int HP => Math.Max(HasFlag("manaLife")?1:0,MaxHP-Damage);
         public int MP => Math.Max(0,MaxMP-MpSpent);
         public bool Alive { get; internal set; } = true;
         public bool Dying => HP <= 0 || HasFlag("dying");
@@ -91,6 +91,7 @@ namespace Sin.BattleCore
             var v=pack.Statuses[s.Id]?["stats"]?[name];
             if(v==null)return 0;
             if(v is not JObject)return (double)v;
+            if(!StatusEnabled(s))return 0;
             var env=RankEnv(s.Level,Strength(s));
             var def=pack.Statuses[s.Id];
             if(def["statRequiresStatus"]!=null && !HasStatus((string)def["statRequiresStatus"]))return 0;
@@ -191,7 +192,9 @@ namespace Sin.BattleCore
         {
             Pack=other.Pack; EncounterId=other.EncounterId; CoreUnitIds=other.CoreUnitIds;
             units=other.units.Select(u=>u.Clone()).ToList(); Units=units.AsReadOnly(); byId=units.ToDictionary(u=>u.Id,StringComparer.Ordinal);
-            Hostility=other.Hostility.Clone(); Surfaces=other.Surfaces.Clone(); foreach(var u in units) BindZones(u); Round=other.Round; Phase=other.Phase; Winner=other.Winner;
+            Hostility=other.Hostility.Clone(); Surfaces=other.Surfaces.Clone();
+            foreach(var zone in Surfaces.zones){if(zone.Creator!=null)zone.Creator=byId[zone.Creator.Id];if(zone.Follower!=null)zone.Follower=byId[zone.Follower.Id];}
+            foreach(var u in units) BindZones(u); Round=other.Round; Phase=other.Phase; Winner=other.Winner;
         }
         JObject Aggregate(IEnumerable<StatusInstance> instances)
         {
@@ -227,7 +230,7 @@ namespace Sin.BattleCore
                 ["hp"]=u.HP,["maxHp"]=u.MaxHP,["mp"]=u.MP,["maxMp"]=u.MaxMP,["damage"]=u.Damage,["mpSpent"]=u.MpSpent,["alive"]=u.Alive,["dying"]=u.Dying,
                 ["initiative"]=u.Initiative,["order"]=u.Order,["primary"]=u.Primary,["secondary"]=u.Secondary,["reaction"]=u.Reaction,["moveMeters"]=u.MoveMeters,
                 ["position"]=new JArray(u.Position.X,u.Position.Y,u.Position.Z),["collisionRadius"]=u.Radius,["tags"]=u.Def.Data["tags"]?.DeepClone() ?? new JArray(),
-                ["flags"]=new JArray(u.ActiveStatuses.SelectMany(s=>Pack.Statuses[s.Id]["flags"]?.Values<string>()??Enumerable.Empty<string>()).Distinct()),["skills"]=skills,["statusIds"]=new JArray(u.Statuses.Select(s=>s.Id)),["statusValues"]=Aggregate(u.Statuses),["ownedByTemplate"]=templates,["ownedByTag"]=tags,
+                ["flags"]=new JArray(u.ActiveStatuses.SelectMany(s=>Pack.Statuses[s.Id]["flags"]?.Values<string>()??Enumerable.Empty<string>()).Distinct()),["skills"]=skills,["statusIds"]=new JArray(u.Statuses.Select(s=>s.Id)),["statusSources"]=JObject.FromObject(u.Statuses.GroupBy(s=>s.Id).ToDictionary(g=>g.Key,g=>g.Select(st=>st.SourceId).ToArray())),["statusValues"]=Aggregate(u.Statuses),["ownedByTemplate"]=templates,["ownedByTag"]=tags,
                 ["ownedPositions"]=positions,["ownedStatusValues"]=values,["items"]=u.ItemSnapshot() };
             foreach (var stat in Pack.StatNames) result[stat]=u.Stat(stat);
             return result;

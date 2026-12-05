@@ -58,7 +58,7 @@ namespace Sin.BattleCore
                 if(status!=null)return status.Value("levelValue");
             }
             if(rule?["focusExpert"]!=null && weaponFocus!=null)
-                return weaponFocus==(string)rule["equipmentTag"]?PassiveRank((JObject)pack.Skills[id]):0;
+                return weaponFocus==(string)rule["equipmentTag"]?PassiveRank((JObject)pack.Skills[id],false):0;
             return SkillLevel(id);
         }
         internal IEnumerable<JObject> PassiveRules => passives.Select(p=>p.rule);
@@ -89,7 +89,7 @@ namespace Sin.BattleCore
             if(rule["focusExpert"]!=null && weaponFocus!=null && weaponFocus!=(string)rule["equipmentTag"])return false;
             return true;
         }
-        double PassiveRank(JObject skill){
+        double PassiveRank(JObject skill,bool includeStatusLevels=true){
             double level=SkillLevel((string)skill["id"]);
             var rule=skill["passiveRule"];
             if(rule?["focusExpert"]!=null && weaponFocus==(string)rule["equipmentTag"]){
@@ -99,6 +99,12 @@ namespace Sin.BattleCore
             }
             if(rule?["bonusGroup"]!=null)
                 foreach(var st in Statuses)if(st.BonusSkills?.Contains((string)skill["id"])==true)level+=Strength(st);
+            if(!includeStatusLevels)return level;
+            foreach(var status in Statuses){
+                if(pack.Statuses[status.Id]["levels"] is not JArray changes)continue;
+                foreach(var modifier in changes.Where(c=>c["skillIds"] is JArray ids && ids.Values<string>().Contains((string)skill["id"]) && SkillLevel((string)skill["id"])>=((int?)c["minLearned"]??1)))
+                    level+=Expr.Number(modifier["add"],RankEnv(status.Level,Strength(status)));
+            }
             return level;
         }
         public void ChoosePassiveStance(string id) {
@@ -106,7 +112,7 @@ namespace Sin.BattleCore
             if(rule?["stance"]==null)throw new ArgumentException("Unknown passive stance",nameof(id));
             Stance=(string)rule["stance"];
         }
-        internal bool Enabled(JObject rule) => FocusMatches(rule) && (rule["exclusiveSlot"]==null || MatchingItems((string)rule["exclusiveSlot"],null).Count()==1) && (rule["emptySlot"]==null || !MatchingItems((string)rule["emptySlot"],null).Any()) && (rule["absentTag"]==null || !Equipped((string)rule["absentTag"])) && Equipped((string)rule["equipmentTag"]) && ((rule["equipmentTags"] as JArray)?.Values<string>().All(Equipped)??true) && (rule["stance"]==null || Stance==(string)rule["stance"]);
+        internal bool Enabled(JObject rule) => (rule["initialStatus"]==null || pack.Statuses[(string)rule["initialStatus"]]["requiresStrength"]==null || FormActive((string)rule["initialStatus"])) && FocusMatches(rule) && (rule["exclusiveSlot"]==null || MatchingItems((string)rule["exclusiveSlot"],null).Count()==1) && (rule["emptySlot"]==null || !MatchingItems((string)rule["emptySlot"],null).Any()) && (rule["absentTag"]==null || !Equipped((string)rule["absentTag"])) && Equipped((string)rule["equipmentTag"]) && ((rule["equipmentTags"] as JArray)?.Values<string>().All(Equipped)??true) && (rule["stance"]==null || Stance==(string)rule["stance"]);
         internal IEnumerable<(JObject rule,int level)> Modifiers => passives.Where(p=>Enabled(p.rule)).Select(p=>(p.rule,(int)PassiveRank(p.skill)));
         public int SkillLevel(string id) => learned.TryGetValue(id,out int rank) ? rank : 0;
         internal void Learn()
@@ -142,7 +148,13 @@ namespace Sin.BattleCore
             learned[id]=level;
             if(rule?["initialStatus"] is JToken initial) {
                 var status=Statuses.FirstOrDefault(s=>s.Id==(string)initial);
-                if(status!=null){status.Level=level;if(rule["initialStrength"]!=null)status.Values["strength"]=Expr.Number(rule["initialStrength"],RankEnv(level));}
+                if(status!=null){
+                    if(rule["levelStatus"]!=null && rule["fixedLevel"]==null){
+                        if(status.Value("locked")==0)status.Values["levelValue"]=Math.Max(0,status.Value("levelValue")+level-status.Level);
+                        status.Values["strength"]=status.Value("levelValue");
+                    } else if(rule["initialStrength"]!=null)status.Values["strength"]=Expr.Number(rule["initialStrength"],RankEnv(level));
+                    status.Level=level;
+                }
             }
         }
         internal static JObject RankEnv(double rank,double strength=0) => new JObject {
@@ -165,14 +177,14 @@ namespace Sin.BattleCore
                         .Select(x=>MatchingItems((string)x["slot"],(string)x["tag"]).FirstOrDefault())
                         .Any(i=>i?["tags"]?.Values<string>().Contains((string)rule["equipmentTag"])==true))continue;
                     if(change["minLearned"]!=null && rank<(int)change["minLearned"])continue;
-                    if(!MatchesLevelTags(tags,change) || (string)skill["id"]==(string)rule.Parent?.Parent?["id"])continue;
+                    if(!MatchesLevelTags(skill,tags,change) || (string)skill["id"]==(string)rule.Parent?.Parent?["id"])continue;
                     if(change["add"]!=null)add+=Expr.Number(change["add"],RankEnv(level));
                     if(change["factor"]!=null)factor*=Expr.Number(change["factor"],RankEnv(level));
                 }
             }
             foreach(var status in Statuses) {
                 if(pack.Statuses[status.Id]["levels"] is not JArray changes)continue;
-                foreach(var change in changes.Where(c=>MatchesLevelTags(tags,c))) {
+                foreach(var change in changes.Where(c=>MatchesLevelTags(skill,tags,c) && (c["minLearned"]==null || rank>=(int)c["minLearned"]))) {
                     var env=RankEnv(status.Level,Strength(status));
                     if(change["add"]!=null)add+=Expr.Number(change["add"],env);
                     if(change["factor"]!=null)factor*=Expr.Number(change["factor"],env);
@@ -180,7 +192,7 @@ namespace Sin.BattleCore
             }
             return Math.Max(0,(rank+add)*factor);
         }
-        static bool MatchesLevelTags(JArray tags,JToken change) => tags!=null && (change["anyTags"] is JArray any?
+        static bool MatchesLevelTags(JObject skill,JArray tags,JToken change) => change["skillIds"] is JArray ids?ids.Values<string>().Contains((string)skill["id"]):tags!=null && (change["anyTags"] is JArray any?
             any.Values<string>().Any(tags.Values<string>().Contains):tags.Values<string>().Contains((string)change["tag"]));
         internal Func<string,double> ZoneStat;
         internal Func<JToken,string,double> ZoneCastStat;
