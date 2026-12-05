@@ -202,7 +202,7 @@ namespace Sin.BattleCore
         }
         internal JObject Snapshot(UnitState u)
         {
-            var skills=new JObject(); foreach(var id in u.Def.Skills.Values<string>()) skills[id]=u.SkillLevel(id);
+            var skills=new JObject(); foreach(var id in u.Def.Skills.Values<string>()) skills[id]=u.LearnedLevel(id);
             var templates=new JObject(); var tags=new JObject(); var positions=new JObject(); var values=new JObject();
             var children=Units.Where(c=>c.OwnerUnitId==u.Id && c.Alive && !c.Dying).ToList();
             var keyed=children.SelectMany(c=>new[]{c.Def.Id}.Concat(c.Def.Data["tags"]?.Values<string>() ?? Enumerable.Empty<string>())).Distinct(StringComparer.Ordinal);
@@ -218,7 +218,7 @@ namespace Sin.BattleCore
                 ["hp"]=u.HP,["maxHp"]=u.MaxHP,["mp"]=u.MP,["maxMp"]=u.MaxMP,["damage"]=u.Damage,["mpSpent"]=u.MpSpent,["alive"]=u.Alive,["dying"]=u.Dying,
                 ["initiative"]=u.Initiative,["order"]=u.Order,["primary"]=u.Primary,["secondary"]=u.Secondary,["reaction"]=u.Reaction,["moveMeters"]=u.MoveMeters,
                 ["position"]=new JArray(u.Position.X,u.Position.Y,u.Position.Z),["collisionRadius"]=u.Radius,["tags"]=u.Def.Data["tags"]?.DeepClone() ?? new JArray(),
-                ["skills"]=skills,["statusIds"]=new JArray(u.Statuses.Select(s=>s.Id)),["statusValues"]=Aggregate(u.Statuses),["ownedByTemplate"]=templates,["ownedByTag"]=tags,
+                ["flags"]=new JArray(u.ActiveStatuses.SelectMany(s=>Pack.Statuses[s.Id]["flags"]?.Values<string>()??Enumerable.Empty<string>()).Distinct()),["skills"]=skills,["statusIds"]=new JArray(u.Statuses.Select(s=>s.Id)),["statusValues"]=Aggregate(u.Statuses),["ownedByTemplate"]=templates,["ownedByTag"]=tags,
                 ["ownedPositions"]=positions,["ownedStatusValues"]=values,["items"]=u.ItemSnapshot() };
             foreach (var stat in Pack.StatNames) result[stat]=u.Stat(stat);
             return result;

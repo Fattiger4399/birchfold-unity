@@ -55,9 +55,11 @@ namespace Sin.BattleUnity
         }
         internal void ReleaseHero()
         {
+            SetConcealed(false);
             foreach (var s in restore) if (s.renderer) {
                 s.flash.enabled = false; Destroy(s.flash); s.renderer.sharedMaterial = s.material; s.renderer.SetPropertyBlock(s.block);
             }
+            if(concealment)Destroy(concealment.gameObject);
             restore.Clear(); enabled = false; Destroy(this);
         }
         internal void Bind(UnitState state, Camera camera) { unit = state; cam = camera; SyncHealth(); }
@@ -68,6 +70,42 @@ namespace Sin.BattleUnity
         }
         internal void Deploy(bool visible)
         { foreach (var part in GetComponentsInChildren<DeploySolver>()) part.SetDeployed(visible); }
+
+        readonly Dictionary<MeshRenderer,MaterialPropertyBlock> visibleColors=new();
+        bool wasHidden;
+        void SetConcealed(bool value) {
+            if(value==wasHidden)return;
+            wasHidden=value;
+            if(value) {
+                foreach(var part in GetComponentsInChildren<MeshRenderer>()) {
+                    if(!part.sharedMaterial || !part.sharedMaterial.HasProperty("_BaseColor"))continue;
+                    var original=new MaterialPropertyBlock();part.GetPropertyBlock(original);visibleColors[part]=original;
+                    var shadow=new MaterialPropertyBlock();part.GetPropertyBlock(shadow);
+                    shadow.SetColor("_BaseColor",new Color(.11f,.065f,.21f));part.SetPropertyBlock(shadow);
+                }
+            } else {
+                foreach(var entry in visibleColors)if(entry.Key)entry.Key.SetPropertyBlock(entry.Value);
+                visibleColors.Clear();
+            }
+        }
+        TextMesh concealment;
+        void LateUpdate()
+        {
+            bool hidden=unit!=null && !removed && unit.HasFlag("hidden");
+            SetConcealed(hidden);
+            if(hidden && !concealment) {
+                var label=new GameObject("Concealment");
+                label.transform.SetParent(transform,false);
+                label.transform.localPosition=Vector3.up*2.45f;
+                concealment=label.AddComponent<TextMesh>();
+                concealment.text="◈";concealment.characterSize=.16f;concealment.fontSize=42;
+                concealment.anchor=TextAnchor.MiddleCenter;concealment.color=new Color(.68f,.52f,1);
+            }
+            if(concealment) {
+                concealment.gameObject.SetActive(hidden);
+                if(hidden && cam)concealment.transform.rotation=cam.transform.rotation;
+            }
+        }
 
         void OnGUI()
         {

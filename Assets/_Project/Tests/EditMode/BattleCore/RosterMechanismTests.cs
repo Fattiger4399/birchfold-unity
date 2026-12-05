@@ -7,7 +7,7 @@ using NUnit.Framework;
 
 namespace Sin.BattleCore.Tests
 {
-    public sealed class RosterMechanismTests
+    public sealed partial class RosterMechanismTests
     {
         const string Folder="Assets/_Project/CombatData/";
         const string Encounter="encounter.battle_gym";
@@ -27,7 +27,7 @@ namespace Sin.BattleCore.Tests
             dummy["id"]="practice.target";dummy["stats"]["MAX_HP"]=1000;dummy["presets"]=new JArray();dummy.Remove("reactionSkillId");
             baseData["units"]["practice.target"]=dummy;
             chapter=PackLoader.Parse(baseData.ToString());
-            foreach(string cls in new[]{"warrior","mage","cleric","marksman"})
+            foreach(string cls in new[]{"warrior","mage","cleric","marksman","paladin","rogue","hunter","scholar"})
                 packs.Add(cls,RosterExpansion.Select(chapter,roster,Encounter,"v04.class."+cls));
         }
         BattleEngine Battle(string cls,int level=1) {
@@ -50,7 +50,7 @@ namespace Sin.BattleCore.Tests
         [Test]public void FiveSheetsAndCoexistence() {
             var skills=((JObject)roster["skills"]).Properties().ToArray();
             CollectionAssert.AreEqual(new[]{12,35,30,27,22},new[]{"common","warrior","mage","cleric","marksman"}.Select(cls=>skills.Count(p=>p.Name.Split('.')[1]==cls)));
-            Assert.AreEqual(126,skills.Select(s=>(string)s.Value["skill_code"]).Distinct().Count());
+            Assert.AreEqual(126,skills.Where(s=>new[]{"common","warrior","mage","cleric","marksman"}.Contains(s.Name.Split('.')[1])).Select(s=>(string)s.Value["skill_code"]).Distinct().Count());
             Assert.AreEqual(7,Enum.GetValues(typeof(SurfaceKind)).Length);
             Assert.IsFalse(chapter.Units.Keys.Any(k=>k.StartsWith("v04.")));
             foreach(var pack in packs.Values)PackValidator.Validate(pack.ToJson());
@@ -62,7 +62,7 @@ namespace Sin.BattleCore.Tests
             Assert.IsNotEmpty((string)roster["texts"][id+".description"]);
             foreach(int rank in new[]{1,10,20}) {
                 var e=Battle(cls,rank);var hero=e.State.Unit("protagonist");
-                Assert.AreEqual(rank,hero.SkillLevel(id));
+                Assert.AreEqual((bool?)skill["passiveRule"]?["fixedLevel"]==true?1:rank,hero.SkillLevel(id));
                 if((bool)skill["enabled"]==false) {
                     var rule=(JObject)skill["passiveRule"];Assert.IsNotEmpty(rule.Properties().ToArray());
                     if(rule["equipmentTag"]==null && rule["stance"]==null)Assert.Contains(id,hero.ActivePassiveIds.ToList());
@@ -75,6 +75,7 @@ namespace Sin.BattleCore.Tests
                 }
                 if(id.EndsWith(".arcane_inscription") || id.EndsWith(".flame_ground") || id.EndsWith(".frost_ground") || id.EndsWith(".missile_domain"))target=hero;
                 if(id.EndsWith(".flare"))target.Statuses.Add(new StatusInstance {Id="v04.status.stealth",Remaining=3,Level=1,SourceId=hero.Id});
+                target=PrepareM2(e,cls,id,target,rank);
                 int expectedCost=BattleEngine.SkillCost(hero,skill);var events=Cast(e,id,target).Events;
                 Assert.AreEqual(expectedCost,events.First(x=>x.Kind=="SkillCast").Amount, id);
                 Assert.False(events.Any(x=>x.Kind=="ItemUnavailable"),id);
@@ -236,7 +237,11 @@ namespace Sin.BattleCore.Tests
                 var e=new BattleEngine(RosterExpansion.Select(chapter,tables,Encounter,id),Encounter,42,new MathSpatialQuery());
                 var unit=e.State.Unit("protagonist");e.SetPracticeLevel(unit.Id,10);
                 if(rule["stance"]!=null)unit.ChoosePassiveStance(entry.Name);
-                Assert.That(unit.ActivePassiveIds,Does.Contain(entry.Name));
+                foreach(int rank in new[]{1,20,10}){
+                    e.SetPracticeLevel(unit.Id,rank);
+                    Assert.That(unit.ActivePassiveIds,Does.Contain(entry.Name),entry.Name+" @ "+rank);
+                    if(rule["initialStatus"] is JToken status)Assert.True(unit.HasStatus((string)status));
+                }
                 if(rule["stats"] is JObject stats)foreach(var p in stats.Properties()) {
                     double baseValue=unit.Stat(p.Name);
                     unit.SetSkillLevel(entry.Name,1);

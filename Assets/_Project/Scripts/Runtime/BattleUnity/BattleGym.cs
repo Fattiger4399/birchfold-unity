@@ -15,6 +15,7 @@ namespace Sin.BattleUnity
         public const string EncounterId = "encounter.battle_gym";
         public TextAsset encounter;
         public TextAsset v04Roster;
+        public string[] rosterClasses;
         public NavMeshData boardNavigation;
         public NavMeshAgent queryAgent;
         public Camera tacticalCamera;
@@ -24,6 +25,8 @@ namespace Sin.BattleUnity
         JObject roster;
         VisualElement origins,classes,tools;
         Label pageLabel;
+        VisualElement itemTools, itemSelectors;
+        Button loadoutToggle;
         Button mode;
         int passiveIndex;
         string audition;
@@ -78,10 +81,18 @@ namespace Sin.BattleUnity
             mode=new Button(()=>Restart(expanded?StartingOrigins.Default:"v04.class.warrior"));first.Add(mode);
             origins=Row();classes=Row();first.Add(origins);first.Add(classes);
             foreach(string id in StartingOrigins.Ids)origins.Add(new Button(()=>Restart(id)){text=(string)tables["texts"][id]});
-            foreach(var pair in new[]{("warrior","战士"),("mage","法师"),("cleric","牧师"),("marksman","射手")}) {
-                string key="v04.class."+pair.Item1;classes.Add(new Button(()=>Restart(key)){text=pair.Item2});
-            }
+            roster=JObject.Parse((v04Roster?v04Roster:Resources.Load<TextAsset>("V04Roster/Roster")).text);
+            foreach(string key in rosterClasses?.Length>0?rosterClasses:ClassIds(roster))
+                classes.Add(new Button(()=>Restart(key)){name=key,text=(string)roster["texts"][key]});
             tools=Row();second.Add(tools);
+            itemTools=Row();first.Add(itemTools);itemSelectors=Row();
+            loadoutToggle=new Button(()=>{
+                bool opening=itemSelectors.style.display.value==DisplayStyle.None;
+                itemSelectors.style.display=opening?DisplayStyle.Flex:DisplayStyle.None;
+                classes.style.display=opening?DisplayStyle.None:DisplayStyle.Flex;
+                loadoutToggle.text=opening?"返回职业":"演武装备";
+            });
+            itemTools.Add(loadoutToggle);itemTools.Add(itemSelectors);
             foreach(int rank in new[]{1,10,20})tools.Add(new Button(()=>SetLevel(rank)){text="SL "+rank});
             tools.Add(new Button(()=>SetPage(InputBar.Page-1)){text="上一页"});pageLabel=new Label();pageLabel.style.color=Color.white;tools.Add(pageLabel);
             tools.Add(new Button(()=>SetPage(InputBar.Page+1)){text="下一页"});
@@ -94,10 +105,12 @@ namespace Sin.BattleUnity
             Restart(StartingOrigins.Default);
         }
 
+        public static string[] ClassIds(JObject tables) => ((JObject)tables["units"]).Properties()
+            .Select(p=>p.Name).Where(id=>id.StartsWith("v04.class.",StringComparison.Ordinal)).ToArray();
+
         public void Restart(string id)
         {
             expanded=id.StartsWith("v04.class.",StringComparison.Ordinal);
-            if(expanded && roster==null)roster=JObject.Parse((v04Roster?v04Roster:Resources.Load<TextAsset>("V04Roster/Roster")).text);
             var definitions=roster;
             if(audition!=null && expanded) {
                 definitions=(JObject)roster.DeepClone();
@@ -111,8 +124,23 @@ namespace Sin.BattleUnity
             }
             var pack=expanded ? RosterExpansion.Select(chapter,definitions,EncounterId,id) : OriginSelection.Select(chapter,EncounterId,id);
             origins.style.display=expanded?DisplayStyle.None:DisplayStyle.Flex;classes.style.display=tools.style.display=expanded?DisplayStyle.Flex:DisplayStyle.None;
+            foreach(var choice in classes.Children().OfType<Button>())choice.SetEnabled(choice.name!=id);
             mode.text=expanded?"V0.4 演武  ⇄  罪孽四职业":"罪孽四职业  ⇄  V0.4 演武";
             director.StartPractice(pack,id);
+            itemSelectors.Clear();itemSelectors.style.display=DisplayStyle.None;loadoutToggle.text="演武装备";
+            if(expanded) {
+                var actor=director.Engine.State.Unit("protagonist");
+                AddSelector("口袋","pocket","attack_scroll");AddSelector("典籍","pocket","book");if(actor.ItemChoices("pocket","book").Length>0)AddSelector("试剂","pocket","consumable");
+                AddSelector("主手","weapon",null);
+                void AddSelector(string label,string slot,string tag) {
+                    var choices=actor.ItemChoices(slot,tag);if(choices.Length<2)return;
+                    int index=0;var button=new Button();itemSelectors.Add(button);
+                    void RefreshLabel()=>button.text=label+" · "+pack.DisplayName(choices[index]);
+                    button.clicked+=()=>{index=(index+1)%choices.Length;actor.SelectItem(slot,tag,choices[index]);InputBar.Refresh();RefreshLabel();};
+                    RefreshLabel();
+                }
+            }
+            itemTools.style.display=expanded && itemSelectors.childCount>0?DisplayStyle.Flex:DisplayStyle.None;
             history.Clear();reactions.text="  地表反应  —";if(expanded) {
                 SetLevel(level);
                 if(audition!=null && roster["skills"][audition]["passiveRule"]["stance"]!=null)
@@ -143,6 +171,7 @@ namespace Sin.BattleUnity
         void OnPresented(BattleEvent e)
         {
             string message=e.Kind switch {
+                "SkillCast" when expanded=>"施放 "+director.Engine.State.Pack.DisplayName(e.Detail),
                 "Reaction"=>director.Engine.State.Pack.Text("reaction."+e.Detail),
                 "ItemUsed"=>"调用 "+director.Engine.State.Pack.DisplayName(e.Detail),
                 "ZoneCreated"=>"法阵 "+director.Engine.State.Pack.DisplayName(e.Detail)+" · "+e.Amount+" 轮",

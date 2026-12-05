@@ -8,12 +8,15 @@ namespace Sin.BattleCore
     public sealed class EnvironmentZone
     {
         internal JObject Rule, Skill;
-        public Vec3 Center { get; internal set; }
+        Vec3 center;
+        internal UnitState Follower;
+        public Vec3 Center { get=>Follower?.Position??center; internal set=>center=value; }
         public double Radius { get; internal set; }
         public string Owner { get; internal set; }
         public string Faction { get; internal set; }
         public string PresentationId => (string)Skill["presentationId"];
         public string Id => (string)Rule["zoneId"];
+        public bool Persistent => (bool?)Rule["permanent"]==true;
         public int Remaining { get; internal set; }
         public double Strength { get; internal set; }
         public double Level { get; internal set; }
@@ -42,7 +45,9 @@ namespace Sin.BattleCore
                         unit.ActiveStatuses.Where(s=>s.Id==(string)linked["statusId"]).Sum(s=>s.Value("strength")):0;
                     return Expr.Number(value,env)+bonus;
                 }
+                if(zone.Follower!=null && (zone.Rule["stats"]?[stat]!=null || zone.Rule["ownerStats"]?[stat]!=null) && (!zone.Follower.Alive || zone.Follower.Dying))continue;
                 n+=Contribution(zone.Rule);
+                if(zone.Follower==unit && zone.Rule["ownerStats"]?[stat] is JToken ownerValue)n+=Expr.Number(ownerValue,UnitState.RankEnv(zone.Level,zone.Strength));
                 if(zone.Rule["auras"] is JArray auras)foreach(var aura in auras)n+=Contribution(aura);
             }
             return n;
@@ -50,16 +55,17 @@ namespace Sin.BattleCore
         internal bool CanPlace(JObject rule,double level,Vec3 p)
         {
             if((bool?)rule["nonInteractive"]==true)return true;
+            if((bool?)rule["emptyGround"]==true && At(p).Any())return false;
             if((string)rule["blockedBy"]=="fire" && At(p).Any(n=>n.Kind==SurfaceKind.Fire))return false;
             return !zones.Any(z=>z.Covers(p) && (bool?)z.Rule["nonInteractive"]!=true &&
-                ((bool?)rule["emptyOnly"]==true || z.Level>level ||
+                ((bool?)rule["emptyOnly"]==true || z.Level>level || (bool?)rule["strictLevel"]==true && z.Level==level ||
                  ((string)rule["blockedBy"]!=null && (string)rule["blockedBy"]==(string)z.Rule["element"]) || (z.Rule["resists"] as JArray)?.Values<string>().Contains((string)rule["element"])==true));
         }
         internal void ReplaceCovered(EnvironmentZone zone)
         {
             if((bool?)zone.Rule["nonInteractive"]!=true)
                 zones.RemoveAll(z=>z.Covers(zone.Center) && (bool?)z.Rule["nonInteractive"]!=true && z.Level<=zone.Level);
-            else zones.RemoveAll(z=>z.Owner==zone.Owner && z.Id==zone.Id && z.Covers(zone.Center));
+            else zones.RemoveAll(z=>z.Owner==zone.Owner && z.Id==zone.Id && (zone.Follower!=null || z.Covers(zone.Center)));
         }
     }
 }

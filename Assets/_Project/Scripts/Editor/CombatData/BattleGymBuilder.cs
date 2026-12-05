@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using Sin.BattleUnity;
 using Sin.BattleVfx;
 using UnityEditor;
@@ -34,9 +35,10 @@ namespace Sin.Combat.Editor
                 try {
                     var gym=existing.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<BattleGym>(true)).Single();
                     var roster=Load<TextAsset>(Data+"/V04Roster/Resources/V04Roster/Roster.json");
-                    if(gym.v04Roster!=roster) {
+                    var classes=BattleGym.ClassIds(JObject.Parse(roster.text));
+                    if(gym.v04Roster!=roster || !(gym.rosterClasses??Array.Empty<string>()).SequenceEqual(classes)) {
                         if(existing.isDirty)throw new InvalidOperationException("请先保存训练场中的编辑，再更新演武数据引用。");
-                        gym.v04Roster=roster;EditorSceneManager.MarkSceneDirty(existing);Validate(existing);
+                        gym.v04Roster=roster;gym.rosterClasses=classes;EditorSceneManager.MarkSceneDirty(existing);Validate(existing);
                         if(!EditorSceneManager.SaveScene(existing))throw new IOException(ScenePath);
                     } else Validate(existing);
                 } finally {if(opened)EditorSceneManager.CloseScene(existing,true);}
@@ -100,6 +102,7 @@ namespace Sin.Combat.Editor
                 RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;RenderSettings.ambientLight=new Color(.55f,.61f,.63f);RenderSettings.fog=false;
                 gym.document=Child("Battle HUD").AddComponent<UIDocument>();gym.document.panelSettings=Load<PanelSettings>("Assets/_Project/Data/ExplorationPanel.asset");
                 gym.v04Roster=Load<TextAsset>(Data+"/V04Roster/Resources/V04Roster/Roster.json");
+                gym.rosterClasses=BattleGym.ClassIds(JObject.Parse(gym.v04Roster.text));
                 gym.encounter=Load<TextAsset>(Data+"/BattleGymEncounter.json");
                 var d=Child("Battle").AddComponent<BattleDirector>();gym.director=d;
                 d.hudLayout=Load<VisualTreeAsset>("Assets/_Project/UI/BattleHUD/BattleHud.uxml");

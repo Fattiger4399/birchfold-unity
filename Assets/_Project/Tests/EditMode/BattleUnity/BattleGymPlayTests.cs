@@ -131,7 +131,8 @@ namespace Sin.BattleUnity.Tests
                 Assert.Greater(pixels.Where((p,i)=>i%101==0).Select(p=>((int)p.r<<16)|(p.g<<8)|p.b).Distinct().Count(),40);
                 string dir=System.IO.Path.Combine(Directory.GetParent(Application.dataPath).FullName,"VerificationRenders","BattleGym");
                 Directory.CreateDirectory(dir);
-                File.WriteAllBytes(System.IO.Path.Combine(dir,filename),texture.EncodeToPNG());
+                string requested=System.Environment.GetEnvironmentVariable("SIN_GYM_CAPTURE");
+                if(string.IsNullOrEmpty(requested) || requested==filename)File.WriteAllBytes(System.IO.Path.Combine(dir,filename),texture.EncodeToPNG());
             } finally {
                 cam.targetTexture=oldCamera;panel.targetTexture=oldPanel;panel.clearColor=clear;panel.colorClearValue=color;
                 RenderTexture.active=oldActive;Object.DestroyImmediate(texture);RenderTexture.ReleaseTemporary(world);RenderTexture.ReleaseTemporary(overlay);

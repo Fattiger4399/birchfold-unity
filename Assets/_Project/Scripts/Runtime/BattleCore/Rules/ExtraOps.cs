@@ -11,8 +11,7 @@ namespace Sin.BattleCore
         JObject PickItem(UnitState actor,JObject ins,Dictionary<string,int> counts)
         {
             int amount=(int?)ins["amount"] ?? 1; string tag=(string)ins["tag"];
-            return actor.Equipment.Select(e=>(JObject)pack.Data["items"][(string)e["itemId"]]).FirstOrDefault(i=>(string)i["slot"]==(string)ins["slot"] &&
-                (tag==null || (i["tags"] as JArray)?.Values<string>().Contains(tag)==true) && (!counts.TryGetValue((string)i["id"],out int left) || left>=amount));
+            return actor.MatchingItems((string)ins["slot"],tag).FirstOrDefault(i=> (!counts.TryGetValue((string)i["id"],out int left) || left>=amount));
         }
         bool CanInvoke(UnitState actor,JArray steps,int targets=1,CastPlan plan=null)
         {
@@ -39,9 +38,22 @@ namespace Sin.BattleCore
                             break;
                         case "invokeItem":
                             var item=PickItem(actor,i,counts); if(item==null) { if((bool?)i["optional"]!=true)return false; break; }
-                            string id=(string)item["id"]; if(counts.ContainsKey(id))counts[id]-=(int?)i["amount"] ?? 1;
-                            if(activeItems.Count>=256 || !activeItems.Add(id))return false;
-                            if(!Walk((JArray)item["useSteps"],counts,count))return false; activeItems.Remove(id); break;
+                            bool ProjectItem(JObject choice,Dictionary<string,int> remaining) {
+                                string id=(string)choice["id"];
+                                if(remaining.ContainsKey(id))remaining[id]-=(int?)i["amount"]??1;
+                                if(activeItems.Count>=256 || !activeItems.Add(id))return false;
+                                try{return Walk((JArray)choice["useSteps"],remaining,count);}
+                                finally{activeItems.Remove(id);}
+                            }
+                            if((bool?)i["random"]!=true){if(!ProjectItem(item,counts))return false;break;}
+                            var before=new Dictionary<string,int>(counts);
+                            foreach(var choice in actor.MatchingItems((string)i["slot"],(string)i["tag"])) {
+                                if(before.TryGetValue((string)choice["id"],out int left) && left<((int?)i["amount"]??1))continue;
+                                var branch=new Dictionary<string,int>(before);
+                                if(!ProjectItem(choice,branch))return false;
+                                foreach(var entry in branch)counts[entry.Key]=Math.Min(counts[entry.Key],entry.Value);
+                            }
+                            break;
                     }
                 }
                 return true;
@@ -79,6 +91,7 @@ namespace Sin.BattleCore
                     var skillFrame=frame.Find("skill") ?? throw new InvalidOperationException("invokeItem outside skill");
                     string tag=(string)ins["tag"],slot=(string)ins["slot"]; int amount=(int?)ins["amount"] ?? 1;
                     var item=PickItem(actor,ins,actor.ItemCounts);
+                    if((bool?)ins["random"]==true){var options=actor.MatchingItems(slot,tag).Where(i=>!actor.ItemCounts.TryGetValue((string)i["id"],out int left)||left>=amount).ToArray();if(options.Length>0)item=options[rng.Int(options.Length)];}
                     if(item==null) {
                         if ((bool?)ins["optional"]!=true)skillFrame.Cancelled=true;
                         events.Add(new BattleEvent("ItemUnavailable",actor.Id,detail:slot,cause:plan?.Cause)); return;
@@ -89,13 +102,22 @@ namespace Sin.BattleCore
                         events.Add(new BattleEvent("ItemUsed",actor.Id,target?.Id,amount,itemId,cause:plan?.Cause));
                         if(plan!=null) {
                             if(item["weapon"] is JObject weapon) {
-                                var value=weapon["damage"];plan.Weapon=new JObject {["damageType"]=weapon["damageType"],
+                                var value=weapon["damage"];plan.Weapon=new JObject {["damageType"]=weapon["damageType"],["slot"]=item["slot"],["ranged"]=item["tags"]?.Values<string>().Contains("ranged_weapon")==true,
                                     ["damage"]=value is JObject?Expr.Number(value,env):(double)value};
                                 skillFrame.Ctx["weaponType"]=plan.Weapon["damageType"];skillFrame.Ctx["weaponDamage"]=plan.Weapon["damage"];
                             }
                             if(item["useTriggers"]!=null )plan.Invoked.Add(item);
                         }
-                        Steps((JArray)item["useSteps"],actor,target,plan,f,events);
+                        var previous=plan.Item;plan.Item=item;
+                        var priorRecipient=plan.ItemRecipient;
+                        if(MatchesInvocation(plan) && (bool?)plan.Skill["itemCast"]["redirectSelf"]==true)plan.ItemRecipient=target;
+                        var priorDamage=plan.DamageFactor;var priorDuration=plan.DebuffDuration;var priorSave=plan.ForceSaveFail;
+                        try {
+                            plan.DamageFactor*=InvocationFactor(plan,"damageFactor");
+                            if(MatchesInvocation(plan) && plan.Skill["itemCast"]["debuffDuration"]!=null)plan.DebuffDuration=Count(InvocationFactor(plan,"debuffDuration"));
+                            if(MatchesInvocation(plan) && plan.Skill["itemCast"]["forceSaveFail"] is JToken fail)plan.ForceSaveFail=Expr.Bool(fail,UnitState.RankEnv(plan.Level));
+                            Steps((JArray)item["useSteps"],actor,target,plan,f,events);
+                        } finally { plan.ItemRecipient=priorRecipient;plan.Item=previous;plan.DamageFactor=priorDamage;plan.DebuffDuration=priorDuration;plan.ForceSaveFail=priorSave; }
                     },events); return;
                 case "save":
                     ctx["kind"]=(string)ins["kind"] ?? "magic"; ctx["adjust"]=0; ctx["advantage"]=0; ctx["disadvantage"]=0;
@@ -111,7 +133,7 @@ namespace Sin.BattleCore
                         int adv=Math.Sign((double)ctx["advantage"]-(double)ctx["disadvantage"]);
                         if(adv!=0) { double other=rng.Next(); roll=adv>0 ? Math.Min(roll,other) : Math.Max(roll,other); }
                         ctx["roll"]=roll;ctx["passed"]=roll<chance ? 1 : 0; FireOn(f,events);
-                        bool passed=(int)ctx["passed"]==1;
+                        bool passed=(int)ctx["passed"]==1 && plan?.ForceSaveFail!=true;
                         if(ins["againstStatus"]!=null && pack.Statuses[(string)ins["againstStatus"]]["forcedFailStat"] is JToken penalty && target.Stat((string)penalty)>0)passed=false; events.Add(new BattleEvent("Save",actor.Id,target.Id,detail:passed?"pass":"fail",cause:plan?.Cause));
                         if(ins[passed?"onPass":"onFail"] is JArray branch)Steps(branch,actor,target,plan,f,events,env);
                     },events); return;

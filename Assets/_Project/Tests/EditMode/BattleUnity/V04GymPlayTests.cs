@@ -41,6 +41,35 @@ namespace Sin.BattleUnity.Tests
                 }
             }
         }
+        [UnityTest,Timeout(240000)]public IEnumerator FourM2ClassesPlayAndReturnControl() {
+            yield return new EnterPlayMode();
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/_Project/CombatData/Scenes/BattleGym.unity",new LoadSceneParameters(LoadSceneMode.Single));
+            var gym=Object.FindFirstObjectByType<BattleGym>();yield return null;
+            foreach(var pair in new[]{("paladin","sacred_slash","target_cluster","MeleeSlash"),("rogue","stealth","protagonist","SelfAllyAura"),("scholar","broad_scroll","farmer_a","ProjectileBeamSky"),("hunter","thorn_field","farmer_a","GroundZoneDecal")}) {
+                gym.Restart("v04.class."+pair.Item1);var d=gym.director;yield return Ready(d);
+                var bar=gym.document.rootVisualElement.Q("gymToolbar");
+                foreach(string cls in new[]{"warrior","mage","cleric","marksman","paladin","rogue","hunter","scholar"})
+                    Assert.AreEqual(DisplayStyle.Flex,bar.Q<Button>("v04.class."+cls).resolvedStyle.display);
+                foreach(var sl in new[]{20,1,10}) {gym.SetLevel(sl);Assert.AreEqual(sl,d.Engine.State.Unit("protagonist").SkillLevel("v04.common.scroll"));}
+                var input=d.GetComponent<BattleCombatInput>();Assert.Greater(input.PageCount,1);
+                gym.SetPage(1);Assert.AreEqual(1,input.Page);gym.SetPage(0);gym.Refill();
+                string key="v04."+pair.Item1+"."+pair.Item2;
+                var tables=Newtonsoft.Json.Linq.JObject.Parse(gym.v04Roster.text);
+                var actives=tables["units"]["v04.class."+pair.Item1]["skills"].Select(v=>(string)v).Where(id=>(bool)tables["skills"][id]["enabled"]).ToList();
+                int index=actives.IndexOf(key);Assert.GreaterOrEqual(index,0);gym.SetPage(index/6);
+                var target=d.Engine.State.Unit(pair.Item3);
+                var cmd=new CastSkillCommand("protagonist",key,target.Position,d.Engine.Window,target.Id);
+                Assert.True(d.Engine.PreviewCommand(cmd).Legal);
+                d.Submit(cmd);float deadline=Time.realtimeSinceStartup+12;
+                while(!d.transform.Find("Skill presentations/"+pair.Item4)) {
+                    Assert.Less(Time.realtimeSinceStartup,deadline,pair.Item2);yield return null;
+                }
+                if(pair.Item1=="hunter")yield return BattleGymPlayTests.Capture(gym,"03_BattleGym_V04_M2.png");
+                yield return Ready(d);
+                if(pair.Item1=="rogue")Assert.IsTrue(d.GetComponentsInChildren<TextMesh>().Any(m=>m.gameObject.name=="Concealment"));
+            }
+        }
+
         static IEnumerator Ready(BattleDirector d) {
             float deadline=Time.realtimeSinceStartup+20;
             while(d.Mode!=BattleMode.WaitingPlayerInput || d.Engine.ActiveUnitId!="protagonist") {

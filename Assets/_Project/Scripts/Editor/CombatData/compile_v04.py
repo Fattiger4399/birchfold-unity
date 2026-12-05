@@ -1,6 +1,6 @@
 import re, zipfile, xml.etree.ElementTree as E, json
 from pathlib import Path
-import ast, sys
+import sys
 workbook=Path(sys.argv[1]) if len(sys.argv)>1 else Path(r'C:\woe\设计表\V0.4\职业设计表.xlsx')
 def read_sheets(path):
     with zipfile.ZipFile(path) as z:
@@ -9,6 +9,7 @@ def read_sheets(path):
         rel={r.get('Id'):r.get('Target') for r in root('xl/_rels/workbook.xml.rels')}
         for sheet in root('xl/workbook.xml').findall('.//{*}sheet'):
             rid=sheet.get('{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id')
+            headers={}
             rows=[]
             for row in root('xl/'+rel[rid]).findall('.//{*}sheetData/{*}row'):
                 cells={}
@@ -38,76 +39,7 @@ expected=[
 '法杖专精 法典专精 法杖挥击 奥法飞弹 奥法长枪 奥法刻纹 魔弹领域 奥法爆破 高等加速术 群体加速术 冰晶之地 寒冰箭 寒冰长枪 冰晶墙 冰晶护甲 冰晶剑 冻雨 暴风雪 烈焰之地 火球术 爆发火焰 烈焰斗篷 火焰剑 地幔岩浆 转运术 传送术 互换位置 镜影术 心智明晰 非凡感知',
 '护符专精 法杖专精 治疗术 群体治疗术 快速治疗术 生命力涌现 复原术 圣光审判 圣光护佑 光亮术 烈阳圣光 光辉披风 闪光尘 光辉存在 黑暗缠绕 黑暗术 冰冷黑暗 黑暗意志 邪恶扭转 诡异治疗 暗影披风 黯蚀术 群体黯蚀术 恒久黯蚀 诅咒术 黑暗存在 锤类专精',
 '火器专精 手枪专精 重火力专精 投掷专精 改装弹匣 弹匣速射 快速装弹 超载速装 快手速射 枪柄打击 屏息瞄准 瞄准 弱点狙击 破防狙击 狙击手隐匿 远程狙击 隐匿狙击 照明弹 闪光弹 烟雾弹 近身快射 突进射击']
-R={k:{} for k in ('skills','items','statuses','units','formulas','texts')}
-tags=set('debuff evil undead sacred'.split())
-def expr(value):
-    # Rank10 is a numeric step (0 or 1), so the data contains ordinary Expr trees.
-    ops={ast.Add:'+',ast.Sub:'-',ast.Mult:'*',ast.Div:'/',ast.Gt:'>',ast.GtE:'>=',ast.Lt:'<',ast.LtE:'<=',ast.Eq:'==',ast.NotEq:'!=',ast.And:'&&',ast.Or:'||'}
-    def tree(n):
-        if isinstance(n,ast.Constant):
-            return dict(t='str' if isinstance(n.value,str) else 'num',v=n.value)
-        if isinstance(n,ast.Name):
-            return expr('tier(SL,10)') if n.id=='T' else dict(t='var',name=n.id)
-        if isinstance(n,ast.Call):return dict(t='call',fn=n.func.id,args=[tree(a) for a in n.args])
-        if isinstance(n,ast.Attribute):return dict(t='field',obj=tree(n.value),name=n.attr)
-        if isinstance(n,ast.UnaryOp):
-            if isinstance(n.op,ast.Not):return dict(t='not',e=tree(n.operand))
-            return dict(t='bin',op='-',l=expr(0),r=tree(n.operand))
-        if isinstance(n,ast.IfExp):return dict(t='choose',condition=tree(n.test),yes=tree(n.body),no=tree(n.orelse))
-        if isinstance(n,ast.BoolOp):return dict(t='bin',op=ops[type(n.op)],l=tree(n.values[0]),r=tree(n.values[1]))
-        if isinstance(n,ast.Compare):return dict(t='bin',op=ops[type(n.ops[0])],l=tree(n.left),r=tree(n.comparators[0]))
-        return dict(t='bin',op=ops[type(n.op)],l=tree(n.left),r=tree(n.right))
-    return tree(ast.parse(str(value),mode='eval').body)
-def op(operation,**fields):
-    numeric='amount count duration strength accuracyScale damageScale delta distance radius chance extend levelLimit levelAdvantage value'.split()
-    return {'op':operation,**{k:expr(v) if k in numeric or k=='if' else v for k,v in fields.items()}}
-def stats(**pairs):return {k:expr(v) for k,v in pairs.items()}
-def group(keys,v):return dict.fromkeys(keys.split(),v)
-phys='SLASH_DEFENSE PIERCE_DEFENSE BLUNT_DEFENSE'
-acc='MELEE_ACCURACY RANGED_ACCURACY MAGIC_ACCURACY'
-ele='FIRE_DEFENSE ICE_DEFENSE LIGHTNING_DEFENSE'
-def sid(k):return 'v04.status.'+k
-def has(k,who='target'):return f"hasStatus({who},'{sid(k)}')"
-def val(k,who='target'):return f"statusValue({who},'{sid(k)}','strength')"
-def trigger(point,effects,condition='self.id == ctx.targetId'):
-    return dict(id=point+'.'+str(len(effects)),point=point,condition=expr(condition),effects=effects)
-def status(k,title,attributes=None,triggers=None,flags=None,negative=False):
-    id=sid(k);R['texts']['status.'+id]=title
-    R['statuses'][id]=dict(id=id,stacking='refresh',duration=3,values={'strength':dict(initial=0)},stats=stats(**(attributes or {})),
-        flags=flags or [],tags=['debuff'] if negative else [],triggers=triggers or [])
-    return id
-def apply(k,v='SL',turns=3,who='targets',**kw):return op('applyStatus',target=who,statusId=sid(k),duration=turns,strength=v,**kw)
-def remove(k,who='self'):return op('removeStatus',target=who,statusId=sid(k))
-def change(k,delta,who='self',name='strength'):return op('modifyStatusValue',target=who,statusId=sid(k),name=name,delta=delta)
-def dmg(v,element,who='target'):return op('damage',target=who,amount=v,damageType=element)
-def push(n):return op('displace',target='target',distance=n,direction='away')
-def move(n):return op('move',target='self',distance=n,direction='forward')
-def gain(r,v,who='self'):return op('gainResource',target=who,resource=r,amount=v)
-def save(kind,*effects,bonus=0,who='targets'):
-    return op('save',target=who,kind=kind,debuffAccuracyFormula='v04.bucket',debuffAccuracyBase=expr(bonus),
-        saveFormula='v04.bucket',saveBase=expr(0),onFail=list(effects))
-def conditional(step,condition):return {**step,'if':expr(condition)}
-def invoke(slot,tag=None,optional=False):
-    if tag:tags.add(tag)
-    return op('invokeItem',slot=slot,optional=optional,**({'tag':tag} if tag else {}))
-def use_item(k,slot,tags_,damage=None,element='blunt',uses=None,steps=None,attributes=None,**fields):
-    tags.update(tags_);id='v04.item.'+k
-    item=dict(id=id,slot=slot,tags=tags_,useSteps=steps or [],**fields)
-    if damage:item['weapon']=dict(damage=damage,damageType=element)
-    if uses:item.update(consumable=True,battleUses=uses)
-    if attributes:item['stats']=attributes
-    R['items'][id]=item
-def rank_stats(**m):return dict(stats=stats(**m))
-def master(tag,kind):
-    tags.add(tag)
-    return dict(equipmentTag=tag,stats=stats(**{kind.upper()+'_ACCURACY':'SL'}),levels=[dict(tag=kind+'_attack',add=expr('SL*.25*T'))])
-def on_cast(k,point='post:attack',who='self.id == ctx.sourceId'):return trigger(point,[remove(k)],who)
-def dot(k,title,element,scale=1,decay=False):
-    effects=[dmg(f'{scale}*strength',element,'self')]
-    if decay:effects.extend([change(k,-1),conditional(remove(k),f"{val(k,'self')} <= 0")])
-    status(k,title,triggers=[trigger('on:roundStart',effects)],negative=True)
-def zone(k,power='SL',turns=3,radius=2.25,attributes=None,**opts):
-    return op('zone',zoneId='v04.zone.'+k,strength=power,duration=turns,radius=radius,stats=stats(**(attributes or {})),**opts)
+from v04_dsl import (R,tags,expr,op,stats,group,phys,acc,ele,sid,has,val,trigger,status,apply,remove,change,dmg,push,move,gain,save,conditional,invoke,use_item,rank_stats,master,on_cast,dot,zone)
 R['formulas']['v04.bucket']=expr('base*(1+panel+item+status)+flats')
 R['formulas']['saveChance']=expr('max(.05,min(.95,.5+(save-accuracy)/100+adjust))')
 status('marked','标记',negative=True);status('fear','恐惧',{'MELEE_ACCURACY':'-5*strength','MAGIC_ACCURACY':'-5*strength'},negative=True)
@@ -429,12 +361,14 @@ wall='v04.unit.ice_wall';tags.add('obstacle');R['units'][wall]=dict(id=wall,coll
 R['texts'][wall]='冰晶墙';R['tags']=sorted(tags)
 for item,name in zip(R['items'],'长剑 战斧 战锤 长矛 长弓 火枪 手枪 重炮 飞刀 法杖 法典 护符 重盾 手套 靴子 重甲 轻甲 治疗药水 复苏卷轴 护盾符石 榴弹'.split(),strict=True):
     R['texts'][item]=name
+from compile_v04_m2 import add_m2
+add_m2(sheets,baseline,common)
 for skill in R['skills'].values():
     for instruction in skill['steps']:
         if instruction['op']=='zone':R['texts'].setdefault(instruction['zoneId'],R['texts'][skill['id']])
 
 R['practiceUnits']=[dict(id='fallen_ally',unitId='ally.spirit_warden',factionId='Player',controlMode='AIPreset',position=[-1,.08,2.8],initialDamage=999,startingStatuses=[sid('dying')]),
-    dict(id='target_cluster',unitId='practice.target',factionId='Corrupted',controlMode='AIPreset',position=[1.6,.08,.7])]
+    dict(id='target_cluster',unitId='v04.unit.proving_target',factionId='Corrupted',controlMode='AIPreset',position=[1.6,.08,.7])]
 # One entity per line keeps diffs local without duplicating the workbook in separate manifests.
 parts=[]
 for table in ('statuses','skills','items'):

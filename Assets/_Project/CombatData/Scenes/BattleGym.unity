@@ -2406,6 +2406,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   encounter: {fileID: 4900000, guid: 204268fe1f317334587c83c5073f81b4, type: 3}
   v04Roster: {fileID: 4900000, guid: 4bba385b8cf9f894ba71e58080a84194, type: 3}
+  rosterClasses:
+  - v04.class.warrior
+  - v04.class.mage
+  - v04.class.cleric
+  - v04.class.marksman
+  - v04.class.paladin
+  - v04.class.rogue
+  - v04.class.hunter
+  - v04.class.scholar
   boardNavigation: {fileID: 23800000, guid: 94c95234202e6ea42a5488403a2da612, type: 2}
   queryAgent: {fileID: 866997644}
   tacticalCamera: {fileID: 236222565}

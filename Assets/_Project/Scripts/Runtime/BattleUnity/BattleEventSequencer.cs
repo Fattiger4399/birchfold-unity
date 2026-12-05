@@ -61,7 +61,8 @@ namespace Sin.BattleUnity
                     if(Camera.main)go.transform.rotation=Camera.main.transform.rotation;
                     zoneViews[z]=view=(rune,label);
                 }
-                view.count.text=z.Remaining.ToString();
+                view.rune.transform.position=World(z.Center);
+                view.count.text=z.Persistent?"∞":z.Remaining.ToString();
             }
         }
         bool playing;
