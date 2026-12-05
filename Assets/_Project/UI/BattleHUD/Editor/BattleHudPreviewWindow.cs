@@ -87,7 +87,7 @@ namespace Sin.BattleHud
             SelectCase(0);
         }
 
-        static FontAsset FindPreviewFont()
+        internal static FontAsset FindPreviewFont()
         {
             foreach (string family in new[] { "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "SimHei", "SimSun" })
             {
@@ -137,7 +137,7 @@ namespace Sin.BattleHud
             var skills = new[] {
                 new SkillSlotViewData("水龙", "沿直线铺设水道，击退目标并使其湿透。", 4, 12, HudTrajectory.Line),
                 new SkillSlotViewData("火球", "抛射火球；引燃麦茬，或引爆成片的暗紫污液。", 5, 14, HudTrajectory.Arc, !soulTurn),
-                new SkillSlotViewData("连锁闪电", "对水龙留下的水道放电，感电目标顺位降低。", 3, 12, HudTrajectory.Line),
+                new SkillSlotViewData("连锁闪电", "对水龙留下的水道放电，感电目标顺位降低。", 5, 12, HudTrajectory.Line),
                 new SkillSlotViewData("挥击", "斩击近处目标，不消耗魔力。", 0, 2, HudTrajectory.Line),
                 new SkillSlotViewData("污液抛投", "敌方专属：抛出一滩易燃的暗紫污液。", 2, 11, HudTrajectory.Arc, false),
                 new SkillSlotViewData("守势", "原地架盾，准备抵挡攻击。", 0, 0, HudTrajectory.Line)

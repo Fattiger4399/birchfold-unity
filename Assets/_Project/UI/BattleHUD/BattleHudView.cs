@@ -200,6 +200,11 @@ namespace Sin.BattleHud
                 button.EnableInClassList("aiming", enabled && slot == state.AimingSlot);
                 button.Q<Label>(className: "slot-name").text = skill?.Name ?? "空槽";
                 button.Q<Label>(className: "slot-cost").text = skill == null ? "—" : $"{skill.MpCost} MP";
+                var badge = button.Q<Label>(className: "slot-action");
+                bool known = skill != null && skill.ActionKind != HudActionKind.Unspecified;
+                badge.EnableInClassList(Hidden, !known);
+                badge.EnableInClassList("fact-secondary", known && skill.ActionKind == HudActionKind.Secondary);
+                badge.text = known ? SkillFacts.ActionName(skill.ActionKind) : "";
             }
         }
 
@@ -217,7 +222,12 @@ namespace Sin.BattleHud
             shell.AddToClassList("skill-shell");
             var button = new Button(() => Request(slot)) { pickingMode = PickingMode.Position };
             button.AddToClassList("skill-slot");
-            button.Add(Caption(slot.ToString(), "slot-key"));
+            var heading = Element("slot-heading");
+            heading.Add(Caption(slot.ToString(), "slot-key"));
+            var badge = Caption("", "slot-action");
+            badge.AddToClassList("fact-action");
+            heading.Add(badge);
+            button.Add(heading);
             button.Add(Caption("", "slot-name"));
             button.Add(Caption("", "slot-cost"));
             shell.RegisterCallback<PointerEnterEvent>(_ => { hovered = slot; RenderTooltip(); });
@@ -237,7 +247,8 @@ namespace Sin.BattleHud
             string reason = !skill.Available ? " · 不可用" : skill.MpCost > state.Mp ? " · 蓝量不足" : "";
             Text("tooltipName", skill.Name + reason);
             Text("tooltipDescription", skill.Description);
-            Text("tooltipStats", $"{skill.MpCost} MP   ·   射程 {skill.RangeMeters:0.##} m   ·   {(skill.Trajectory == HudTrajectory.Line ? "直线" : "抛物线")}");
+            SkillFacts.Render(Get<VisualElement>("tooltipFacts"), skill);
+            Text("tooltipStats", skill.Trajectory == HudTrajectory.Line ? "直线轨迹" : "抛物线轨迹");
         }
 
         void OnKey(KeyDownEvent evt)

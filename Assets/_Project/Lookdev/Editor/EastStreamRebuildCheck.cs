@@ -11,6 +11,31 @@ using UnityEngine.SceneManagement;
 // Exercise the shipping menus on the saved scene in memory. Never save the destructive half of this check.
 public static class EastStreamRebuildCheck
 {
+    // Verify the review scene and library through the same public entry points used by artists.
+    public static void VerifyV2()
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Batch only");
+        var mainHash=NormalizedFoliageLibrary.Hash(EastStreamSlice.ScenePath);
+        var entries=NormalizedFoliageLibrary.Entries();
+        var prefabs=entries.Select(e=>(AssetDatabase.AssetPathToGUID(e.PathToPrefab),NormalizedFoliageLibrary.Hash(e.PathToPrefab))).ToArray();
+        NormalizedFoliageLibrary.Sync();
+        if(!prefabs.SequenceEqual(entries.Select(e=>(AssetDatabase.AssetPathToGUID(e.PathToPrefab),NormalizedFoliageLibrary.Hash(e.PathToPrefab)))))
+            throw new InvalidDataException("Repeat sync changed a prefab or its GUID.");
+        EastStreamV2.OpenReview();
+        var before=Snapshot(EastStreamSlice.Root().transform.Find("Normalized woodland").gameObject);
+        EastStreamV2.Build();
+        var root=EastStreamSlice.Root();
+        var scope=root.GetComponentInChildren<EastStreamCoverSwitch>();
+        if(!before.SequenceEqual(Snapshot(scope.transform.parent.gameObject)) || scope.original.enabled)
+            throw new InvalidDataException("V2 scatter/cover rebuild mismatch.");
+        root.SetActive(false);
+        if(scope.original.enabled!=scope.originalEnabled)throw new InvalidDataException("Original groundcover was not restored.");
+        root.SetActive(true);
+        if(scope.original.enabled || root.GetComponentsInChildren<Collider>(true).Length!=0 ||
+           root.GetComponentsInChildren<Camera>(true).Count(c=>EastStreamV2.Names.Contains(c.name)&&!c.enabled)!=4 ||
+           NormalizedFoliageLibrary.Hash(EastStreamSlice.ScenePath)!=mainHash)throw new InvalidDataException("V2 isolation check failed.");
+        Debug.Log($"EastStream V2 PASS: {before.Length} deterministic GPU anchors, 111 stable prefab GUIDs and contents, reversible cover, four bookmarks.");
+    }
     public static void Run()
     {
         if (!Application.isBatchMode) throw new InvalidOperationException("Batch only");

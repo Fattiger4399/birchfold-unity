@@ -15,9 +15,11 @@ Shader "Sin/Lookdev/Valley Mist"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "Assets/_Project/Shaders/BirchfoldEastStreamClouds.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float _ValleyY;
             CBUFFER_END
+            float _EastStreamCloudVisibility;
             half4 Frag(Varyings i) : SV_Target
             {
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
@@ -32,6 +34,10 @@ Shader "Sin/Lookdev/Valley Mist"
                 float3 p = ComputeWorldSpacePosition(uv, d, UNITY_MATRIX_I_VP);
                 float3 eye = GetCameraPositionWS();
                 if (sky) {
+                    if (_EastStreamCloudVisibility>.5) {
+                        float3 ray=normalize(ComputeWorldSpacePosition(uv,.5,UNITY_MATRIX_I_VP)-eye);
+                        return half4(EastStreamCloudSky(ray,unity_FogColor.rgb),1);
+                    }
                     float elevation = saturate((IsPerspectiveProjection() ? normalize(p-eye) : GetViewForwardDir()).y);
                     return half4(unity_FogColor.rgb * lerp(half3(1.13,1.10,1.06),half3(.49,.64,.82),sqrt(elevation)),1);
                 }

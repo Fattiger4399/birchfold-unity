@@ -7,6 +7,7 @@ namespace Sin.BattleHud
     public enum HudPhase { Fast, Slow }
     public enum HudFaction { Player, Soul, Enemy, Neutral }
     public enum HudTrajectory { Line, Arc }
+    public enum HudActionKind { Unspecified, Primary, Secondary }
 
     public sealed class TurnUnitViewData
     {
@@ -40,8 +41,20 @@ namespace Sin.BattleHud
         public float RangeMeters { get; }
         public HudTrajectory Trajectory { get; }
         public bool Available { get; }
+        public HudActionKind ActionKind { get; }
+        public IReadOnlyList<string> SurfaceTags { get; }
 
         public SkillSlotViewData(string name, string description, int mpCost, float rangeMeters, HudTrajectory trajectory, bool available = true)
+            : this(name, description, mpCost, rangeMeters, trajectory, HudActionKind.Unspecified, available)
+        {
+            var known = OriginCatalog.FindSkill(name);
+            if (known == null) return;
+            ActionKind = known.ActionKind;
+            SurfaceTags = known.SurfaceTags;
+        }
+
+        public SkillSlotViewData(string name, string description, int mpCost, float rangeMeters, HudTrajectory trajectory,
+            HudActionKind actionKind, bool available = true, IEnumerable<string> surfaceTags = null)
         {
             if (mpCost < 0) throw new ArgumentOutOfRangeException(nameof(mpCost));
             if (!(rangeMeters >= 0) || float.IsInfinity(rangeMeters)) throw new ArgumentOutOfRangeException(nameof(rangeMeters));
@@ -51,6 +64,8 @@ namespace Sin.BattleHud
             RangeMeters = rangeMeters;
             Trajectory = trajectory;
             Available = available;
+            ActionKind = actionKind;
+            SurfaceTags = BattleHudSnapshot.Copy(surfaceTags);
         }
     }
 

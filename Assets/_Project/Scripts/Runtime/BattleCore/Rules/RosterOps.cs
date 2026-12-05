@@ -1,0 +1,156 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Newtonsoft.Json.Linq;
+
+namespace Sin.BattleCore
+{
+    public sealed partial class BattleEngine
+    {
+        public static double SkillRange(UnitState u,JToken s) => (double)s["range"]+
+            (s["rangeBonus"]==null?0:Expr.Number(s["rangeBonus"],UnitState.RankEnv(u.EffectiveLevel((JObject)s))));
+        public static int SkillCost(UnitState u,JToken s) {
+            if(s["mpPerLevel"]==null)return (int)s["mpCost"];
+            return Count((double)s["mpPerLevel"]*u.EffectiveLevel((JObject)s)+(int)s["mpCost"]-(s["tags"]?.Values<string>().Contains("magic")==true?u.Stat("SPELL_MP_DISCOUNT"):0));
+        }
+        public void SetSkillLevel(string unitId,string skillId,int level) {
+            var u=State.Unit(unitId);u.SetSkillLevel(skillId,level);RefreshCharges(u,false);
+        }
+        public void SetPracticeLevel(string id,int level) {
+            if(State.EncounterId!="encounter.battle_gym")throw new InvalidOperationException("Practice only");
+            var u=State.Unit(id);
+            foreach(string key in u.Def.Skills.Values<string>())u.SetSkillLevel(key,level);
+            RefreshCharges(u,false);
+        }
+        void RefreshCharges(UnitState u,bool refill) {
+            foreach(var (rule,level) in u.Modifiers) {
+                if(rule["chargeStatus"] is not JToken key)continue;
+                string id=(string)key;
+                var charge=u.Statuses.FirstOrDefault(s=>s.Id==id);
+                bool fresh=charge==null;
+                if(fresh){charge=new StatusInstance {Id=id,SourceId=u.Id};u.Statuses.Add(charge);}
+                charge.Level=level;
+                double cap=Math.Max(0,Expr.Number(rule["capacity"],UnitState.RankEnv(level))-charge.Value("penalty"));
+                charge.Values["capacity"]=cap;
+                charge.Values["strength"]=refill?cap:fresh?Math.Min(cap,4):Math.Min(charge.Value("strength"),cap);
+            }
+        }
+        IEnumerable<Vec3> Centers(JObject ins,CastPlan p,UnitState caster) {
+            if((string)ins["anchor"]=="caster"){yield return caster.Position;yield break;}
+            yield return p.Aim;
+            int extra=((int?)ins["positions"]??1)-1;
+            foreach(var at in p.Targets.Select(t=>t.Position).Where(pos=>Vec3.DistanceXZ(pos,p.Aim)>.1).Distinct().Take(extra))yield return at;
+        }
+        bool CanPlaceZones(CastPlan p,UnitState actor) => !p.Skill["steps"].OfType<JObject>().Any(i=>(string)i["op"]=="zone" &&
+            Centers(i,p,actor).Any(at=>!State.Surfaces.CanPlace(i,p.Level,at)));
+        void TickZones(bool start,List<BattleEvent> events) {
+            if(!start)return;
+            foreach(var z in State.Surfaces.zones.ToArray()) {
+                if(z.Created>=State.Round)continue;
+                var units=State.Units.Where(u=>Living(u) && z.Covers(u.Position)).ToList();
+                ZoneEffects(z,"onTick",units,events);
+                if(--z.Remaining>0)continue;
+                State.Surfaces.zones.Remove(z);
+                events.Add(new BattleEvent("ZoneExpired",z.Owner,detail:z.Id,position:z.Center,footprint:SpatialShape.Circle(z.Center,z.Radius),presentationId:(string)z.Skill["presentationId"]));
+                ZoneEffects(z,"onExpire",units,events);
+            }
+        }
+        void ZoneEffects(EnvironmentZone z,string key,List<UnitState> units,List<BattleEvent> events) {
+            if(z.Rule[key] is not JArray steps || steps.Count==0)return;
+            var creator=State.Unit(z.Owner);
+            var p=new CastPlan {Skill=z.Skill,Level=z.Level,Aim=z.Center,Shape=SpatialShape.Circle(z.Center,z.Radius),Targets=units};
+            var old=currentCast;currentCast=p;
+            try {Process("zone",Context(creator,null,p),f=>Steps(steps,creator,null,p,f,events,UnitState.RankEnv(z.Level,z.Strength)),events);}
+            finally {currentCast=old;}
+        }
+        bool BlockedBySummon(UnitState mover,Vec3 p)=>State.Units.Any(u=>u!=mover && u.HasTag("obstacle") && Living(u) &&
+            Vec3.DistanceXZ(p,u.Position)<mover.Radius+u.Radius);
+        double RollPercent(UnitState unit) {
+            double roll=rng.Next();
+            var luck=unit.Statuses.FirstOrDefault(s=>pack.Statuses[s.Id]["advantageCharges"]!=null && s.Value("strength")>=1);
+            if(luck==null)return roll;
+            ChangeValue(luck,"strength",-1);return Math.Min(roll,rng.Next());
+        }
+        bool InterceptAttack(UnitState unit,List<BattleEvent> events) {
+            var st=unit.Statuses.FirstOrDefault(s=>pack.Statuses[s.Id]["decoy"]!=null && s.Value("strength")>=1);
+            if(st==null)return false;
+            var rule=pack.Statuses[st.Id]["decoy"];double used=st.Value("spent");
+            if(rng.Next()>=Math.Max((double)rule["min"],(double)rule["chance"]-used*(double)rule["decay"]))return false;
+            st.Values["spent"]=used+1;ChangeValue(st,"strength",-1);if(st.Value("strength")<=0)Remove(unit,unit,st,events);
+            events.Add(new BattleEvent("Decoy",unit.Id,unit.Id));return true;
+        }
+        void RosterOp(JObject i,UnitState actor,UnitState target,JObject env,CastPlan plan,ProcessFrame frame,List<BattleEvent> events) {
+            double N(string k)=>Expr.Number(i[k],env);
+            switch((string)i["op"]) {
+                case "reactDefense":
+                    if(actor.Reaction<=0 || actor.HasFlag("noReacting") || actor.Dying || actor.Id!=(string)frame.Ctx["targetId"])break;
+                    if((string)i["mode"]=="dodge" && (bool?)frame.Ctx["autoHit"]==true)break;
+                    if(RollPercent(actor)>=N("chance"))break;
+                    actor.Reaction--;string mode=(string)i["mode"];var attacker=(string)frame.Ctx["sourceId"];
+                    events.Add(new BattleEvent("DefenseReaction",actor.Id,attacker,detail:mode,cause:plan?.Cause));
+                    if(mode=="dodge"){
+                        plan?.Missed.Add(actor.Id);frame.Cancelled=true;
+                        events.Add(new BattleEvent("Miss",attacker,actor.Id,detail:"battle.miss",cause:plan?.Cause));
+                    } else frame.Ctx["rawDamage"]=Math.Max(0,(double)frame.Ctx["rawDamage"]*(1-Math.Clamp(N("amount"),0,1)));
+                    break;
+                case "zone":
+                    var additions=new List<EnvironmentZone>();
+                    foreach(var at in Centers(i,plan,actor)) {
+                        if(!State.Surfaces.CanPlace(i,plan.Level,at)) continue;
+                        var z=new EnvironmentZone {Rule=i,Skill=plan.Skill,Owner=actor.Id,Faction=actor.FactionId,Created=State.Round,
+                            Level=plan.Level,Strength=N("strength"),Center=at,Radius=N("radius"),AnchorUnit=(string)i["anchor"]=="summoned"?(string)frame.Find("skill")?.Ctx["summonedId"]:null,Remaining=Math.Max(1,Count(N("duration")))};
+                        additions.Add(z);
+                        events.Add(new BattleEvent("ZoneCreated",actor.Id,detail:z.Id,amount:z.Remaining,position:at,footprint:SpatialShape.Circle(at,z.Radius)));
+                    }
+                    foreach(var z in additions)State.Surfaces.ReplaceCovered(z);
+                    State.Surfaces.zones.AddRange(additions);
+                    break;
+                case "repeat":
+                    for(int n=0;n<Math.Min(32,Count(N("count")));n++)Steps((JArray)i["steps"],actor,target,plan,frame,events);
+                    break;
+                case "revive":
+                    if(target.Dying && actor.FactionId==target.FactionId) {
+                        foreach(var st in target.Statuses.Where(s=>pack.Statuses[s.Id]["flags"]?.Values<string>().Contains("dying")==true).ToArray())Remove(actor,target,st,events);
+                        target.Damage=Math.Max(0,target.MaxHP-Math.Max(1,Count(N("amount"))));
+                        events.Add(new BattleEvent("Revive",actor.Id,target.Id,target.HP));
+                    }
+                    break;
+                case "teleport":
+                    var prior=actor.Position;
+                    actor.Position=(bool?)i["swap"]==true ? target.Position : plan.Aim;
+                    if((bool?)i["swap"]==true)target.Position=prior;
+                    events.Add(new BattleEvent("Teleport",actor.Id,actor.Id,position:actor.Position));
+                    if((bool?)i["swap"]==true)events.Add(new BattleEvent("Teleport",actor.Id,target.Id,position:target.Position));
+                    break;
+                case "declare":
+                    actor.Declaration=(string)plan.Skill["id"];
+                    events.Add(new BattleEvent("InitiativeDeclared",actor.Id,detail:actor.Declaration));
+                    break;
+                case "randomHeal":
+                    Resource(actor,target,"hp",Count(rng.Next()*N("amount")),true,null,events);
+                    break;
+                case "statusEdit":
+                    var eligible=target.Statuses.Where(s=>pack.Statuses[s.Id]["flags"]?.Values<string>().Contains("noCleanse")!=true &&
+                        (i["tag"]==null || pack.Statuses[s.Id]["tags"]?.Values<string>().Contains((string)i["tag"])==true)
+                        && (i["levelLimit"]==null || s.Level<=N("levelLimit"))).ToList();
+                    if(eligible.Count==0){if(i["otherwise"] is JArray alt)Steps(alt,actor,target,plan,frame,events);break;}
+                    var picked=(bool?)i["highest"]==true ? eligible.OrderByDescending(s=>s.Level).First() : eligible[rng.Int(eligible.Count)];
+                    if(i["chance"]!=null && RollPercent(actor)>=Math.Min(.95,N("chance")+(i["levelAdvantage"]==null?0:N("levelAdvantage")*Math.Max(0,plan.Level-picked.Level))))break;
+                    if(i["extend"]!=null){if(picked.Remaining.HasValue)picked.Remaining+=Count(N("extend"));break;}
+                    Remove(actor,target,picked,events);
+                    if((bool?)i["transfer"]==true) {
+                        var foes=State.Units.Where(u=>u!=target && Living(u) && State.Hostility.IsHostile(actor.FactionId,u.FactionId)).ToList();
+                        var receiver=foes.Count==0?null:foes[rng.Int(foes.Count)];
+                        if(receiver!=null && CanReceive(receiver,picked.Id)){
+                            var transferred=Apply(actor,receiver,picked.Id,picked.Level,picked.Remaining,events);
+                            if(transferred!=null){transferred.SourceId=picked.SourceId;transferred.Values=(JObject)picked.Values.DeepClone();}
+                        }
+                        else if(i["otherwise"] is JArray fallback)Steps(fallback,actor,target,plan,frame,events);
+                    }
+                    break;
+                default:throw new InvalidOperationException("Unknown instruction: "+i["op"]);
+            }
+        }
+    }
+}
+

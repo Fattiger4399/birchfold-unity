@@ -1,5 +1,7 @@
 # Terrain PBR sources
 
+The East Stream slice uses four additional Poly Haven CC0 scans at 4096 × 4096. The handoff includes the source asset IDs, physical tile sizes, authors, download URLs and file hashes. [East Stream manifest](EastStream/manifest.json) · [Licenses](EastStream/LICENSES.md)
+
 Three [Poly Haven photoscanned materials](https://polyhaven.com/), all under the [publisher's asset license](https://polyhaven.com/license): [CC0 1.0 Universal](https://creativecommons.org/publicdomain/zero/1.0/).
 
 | Local layer | Material | Artist | Scan width | Official API |

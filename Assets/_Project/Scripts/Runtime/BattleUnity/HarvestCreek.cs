@@ -76,7 +76,7 @@ namespace Sin.BattleUnity
             throw new InvalidDataException($"麦田遭遇没有连通的安全落点：{from} → ({x}, {z})");
         }
 
-        public BattleEngine Start(Vector3 hero)
+        public BattleEngine Start(Vector3 hero, string classId = StartingOrigins.Default)
         {
             if (!Open(hero)) return null;
             var placements = EncounterData["units"].ToArray();
@@ -93,7 +93,7 @@ namespace Sin.BattleUnity
             if (!BattleDeployPlanner.TryFind(nav, hero, center, Radius(spirit), taken,
                 SurfaceGraph.Load((JArray)EncounterData["surfaces"]), out var seat, Open)) return null;
             spirit["position"] = Point(seat);
-            return new BattleEngine(PackLoader.Parse(release.ToString()), Encounter, 0xC1EECu, nav);
+            return new BattleEngine(OriginSelection.Select(PackLoader.Parse(release.ToString()),Encounter,classId), Encounter, 0xC1EECu, nav);
         }
     }
 }

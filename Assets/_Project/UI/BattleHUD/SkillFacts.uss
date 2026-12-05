@@ -1,0 +1,15 @@
+.skill-facts { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.skill-fact {
+    align-self: center;
+    font-size: 13px;
+    margin: 2px 5px 2px 0;
+    padding: 2px 7px;
+    color: #eee3cc;
+    background-color: #44413a;
+    white-space: normal;
+}
+.fact-action { background-color: #6c5035; color: #fff0c9; }
+.fact-secondary { background-color: #375b54; color: #def4df; }
+.fact-cost, .fact-range { background-color: #374749; color: #dfedec; }
+.fact-surface { background-color: #4b4138; color: #f0d9af; }
+.fact-neutral { color: #e0d7c6; }

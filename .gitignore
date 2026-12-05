@@ -22,3 +22,8 @@
 /*.log
 __pycache__/
 /VerificationRenders/
+# Heavy synced external art libraries (synced locally via LAN / Editor sync menu)
+/Assets/_Project/Art/FoliageLibrary/
+/Assets/_Project/Art/FoliageLibrary.meta
+/Assets/_Project/Art/TerrainPBR/EastStream/
+/Assets/_Project/Art/TerrainPBR/EastStream.meta

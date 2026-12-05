@@ -1,5 +1,13 @@
 # 东溪浅滩 · Lookdev 样板
 
+## WO-005 四机位样板
+
+审片用 [EastStream_V2.unity](EastStream_V2.unity)。场景取自已验收村庄，地表覆盖和新增植被限定在 X 310–350、Z 17–57 米。Hierarchy 中的 `Lookdev_EastStream_Slice` 是总开关。四台禁用的书签相机在其 `Normalized woodland` 子节点内，可在 Inspector 预览。
+
+1. `Sin > Lookdev > 1. Sync Normalized Foliage Library` 校验移交清单中的 FBX 摘要，按文件 SHA-256 同步 FBX 和 PNG。84 款沿用原三级 LOD，27 款双级扫描模型由 LOD1 的短边折叠生成独立 LOD2。材质按 FBX 名称映射，草叶、针叶和实体表面分别处理。
+2. `Sin > Lookdev > 2. Build EastStream V2 Slice` 打开专用场景，从 [Woodland palette](<Generated/EastStream_V2/Woodland palette.asset>) 和实测地形重建。树冠由 LODGroup 切换，地被按种类和 10 米空间块实例化。四套 4K 地表按采集时的物理尺寸平铺。重新运行会保留调色板。请先保存正在编辑的场景。
+3. `Sin > Lookdev > 3. Capture Four V2 Views` 进入 Play Mode，依次启用四台书签相机，写入工程根 `VerificationRenders/EastStream_V2/`。每机位预热 32 帧、测量 60 帧。报告中的帧耗包含编辑器开销，Draw Calls 和 Batches 来自整帧渲染计数器。
+
 Unity 6000.0.84f1 / URP 17.0.4。世界 X/Z 中心 `(330,37)`，边界 `[310,350] × [17,57]` 米。此处同时包括麦田边缘、13 号木屋、栏柱和战斗浅滩。上游资产不改；当前边界内没有原生树干，所以用可替换的白桦补出林缘。
 
 ## 验收和换装

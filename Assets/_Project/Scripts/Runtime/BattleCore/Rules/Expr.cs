@@ -107,6 +107,7 @@ namespace Sin.BattleCore
             switch (Str(e["t"])) {
                 case "num":return Num(e["v"]); case "str":return Str(e["v"]); case "bool":return Truth(e["v"]);
                 case "var":return Field(env,Name(e["name"])); case "field":return Field(Eval(e["obj"],env),Name(e["name"]));
+                case "choose":return Eval(e[Bool(e["condition"],env)?"yes":"no"],env);
                 case "not":return !Bool(e["e"],env);
                 case "call":return Call(Name(e["fn"]), ArrayField(e,"args").Select(v=>Eval(v,env)).ToArray(),e);
                 case "bin": {
@@ -140,6 +141,7 @@ namespace Sin.BattleCore
                     case "str": Keys("v"); Str(e["v"]); return ("string",true);
                     case "var": Keys("name"); return (Resolve(Name(e["name"]),e),false);
                     case "field": Keys("obj","name"); return (Resolve(Infer(e["obj"]).type+"."+Name(e["name"]),e),false);
+                    case "choose": {Keys("condition","yes","no");Want(Infer(e["condition"]).type,"boolean",e);var left=Infer(e["yes"]);var right=Infer(e["no"]);Want(right.type,left.type,e);return(left.type,false);}
                     case "not": Keys("e"); var inner=Infer(e["e"]); Want(inner.type,"boolean",e); return ("boolean",inner.constant);
                     case "bin": {
                         Keys("op","l","r"); var l=Infer(e["l"]);var r=Infer(e["r"]);var op=Str(e["op"]); bool constant=l.constant && r.constant;

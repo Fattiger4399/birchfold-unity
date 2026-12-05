@@ -1,0 +1,66 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using Newtonsoft.Json.Linq;
+
+namespace Sin.BattleCore
+{
+    public sealed class EnvironmentZone
+    {
+        internal JObject Rule, Skill;
+        public Vec3 Center { get; internal set; }
+        public double Radius { get; internal set; }
+        public string Owner { get; internal set; }
+        public string Faction { get; internal set; }
+        public string PresentationId => (string)Skill["presentationId"];
+        public string Id => (string)Rule["zoneId"];
+        public int Remaining { get; internal set; }
+        public double Strength { get; internal set; }
+        public double Level { get; internal set; }
+        internal int Created;
+        internal string AnchorUnit;
+        internal EnvironmentZone Copy() => (EnvironmentZone)MemberwiseClone();
+        internal bool Covers(Vec3 point) => Vec3.DistanceXZ(Center,point)<=Radius;
+    }
+
+    public sealed partial class SurfaceGraph
+    {
+        internal List<EnvironmentZone> zones=new List<EnvironmentZone>();
+        public IReadOnlyList<EnvironmentZone> Zones => zones.AsReadOnly();
+        internal double AuraStat(UnitState unit,string stat)
+        {
+            double n=0;
+            foreach(var zone in zones) {
+                if(!zone.Covers(unit.Position))continue;
+                double Contribution(JToken rule) {
+                    if(rule["stats"]?[stat] is not JToken value)return 0;
+                    if((string)rule["side"]=="enemy" && zone.Faction==unit.FactionId || (string)rule["side"]=="ally" && zone.Faction!=unit.FactionId)return 0;
+                    if(rule["excludeTags"] is JArray exclude && exclude.Values<string>().Any(unit.HasTag))return 0;
+                    if(rule["includeTags"] is JArray include && !include.Values<string>().Any(unit.HasTag))return 0;
+                    var env=UnitState.RankEnv(zone.Level,zone.Strength);
+                    double bonus=rule["bonusFrom"] is JObject linked && stat==(string)linked["stat"] ?
+                        unit.ActiveStatuses.Where(s=>s.Id==(string)linked["statusId"]).Sum(s=>s.Value("strength")):0;
+                    return Expr.Number(value,env)+bonus;
+                }
+                n+=Contribution(zone.Rule);
+                if(zone.Rule["auras"] is JArray auras)foreach(var aura in auras)n+=Contribution(aura);
+            }
+            return n;
+        }
+        internal bool CanPlace(JObject rule,double level,Vec3 p)
+        {
+            if((bool?)rule["nonInteractive"]==true)return true;
+            if((string)rule["blockedBy"]=="fire" && At(p).Any(n=>n.Kind==SurfaceKind.Fire))return false;
+            return !zones.Any(z=>z.Covers(p) && (bool?)z.Rule["nonInteractive"]!=true &&
+                ((bool?)rule["emptyOnly"]==true || z.Level>level ||
+                 ((string)rule["blockedBy"]!=null && (string)rule["blockedBy"]==(string)z.Rule["element"]) || (z.Rule["resists"] as JArray)?.Values<string>().Contains((string)rule["element"])==true));
+        }
+        internal void ReplaceCovered(EnvironmentZone zone)
+        {
+            if((bool?)zone.Rule["nonInteractive"]!=true)
+                zones.RemoveAll(z=>z.Covers(zone.Center) && (bool?)z.Rule["nonInteractive"]!=true && z.Level<=zone.Level);
+            else zones.RemoveAll(z=>z.Owner==zone.Owner && z.Id==zone.Id && z.Covers(zone.Center));
+        }
+    }
+}
+

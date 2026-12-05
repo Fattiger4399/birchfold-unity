@@ -17,9 +17,17 @@ namespace Sin.BattleUnity
             public SpellVisual Spell;
             public SkillPresentationSO Skill;
             public bool[] Arrived;
+            public bool Optional;
+            public float Deadline;
+            public void ExpireOptional()
+            {
+                if(Optional && Spell && Time.unscaledTime > Deadline) UnityEngine.Object.Destroy(Spell.gameObject);
+            }
             public readonly Dictionary<int,int> HitSlots = new Dictionary<int,int>();
             public bool Reached(int slot)
             {
+                ExpireOptional();
+                if(Optional && !Spell) return true;
                 if (!Arrived[slot] && !Spell) throw new InvalidOperationException("Flight ended without impact: " + Skill.presentationId);
                 return Arrived[slot];
             }
@@ -30,6 +38,32 @@ namespace Sin.BattleUnity
         readonly List<SpellVisual> tails = new List<SpellVisual>();
         readonly Dictionary<string,(CoreSurface kind, GameObject root)> stamps = new Dictionary<string,(CoreSurface, GameObject)>();
         SkillPresentationSO strike;
+        readonly Dictionary<string,PresentationRecipe> recipes=new();
+        readonly Dictionary<EnvironmentZone,(GameObject rune,TextMesh count)> zoneViews=new();
+        Transform recipeRoot;
+        Material RecipeMaterial=>strike.prefab.effectMaterial;
+        internal void Audition(string id,string unit) {
+            if(!recipes.TryGetValue(id,out var recipe) || !recipeRoot || !strike)return;
+            var at=director.View(unit);if(!at)return;
+            StartCoroutine(recipe.Play(recipeRoot,RecipeMaterial,at.position+Vector3.up,at.position,new[]{at.position},1));
+        }
+        void SyncZones() {
+            var zones=director.Engine.State.Surfaces.Zones;
+            foreach(var z in zoneViews.Keys.Where(z=>!zones.Contains(z)).ToArray()) {
+                if(zoneViews[z].rune)Destroy(zoneViews[z].rune); zoneViews.Remove(z);
+            }
+            foreach(var z in zones) {
+                if(!zoneViews.TryGetValue(z,out var view)) {
+                    if(!recipes.TryGetValue(z.PresentationId,out var recipe))continue;
+                    var rune=recipe.Rune(recipeRoot,World(z.Center),(float)z.Radius,RecipeMaterial);
+                    var go=new GameObject("Countdown");go.transform.SetParent(rune.transform,false);go.transform.localPosition=Vector3.up*.47f;
+                    var label=go.AddComponent<TextMesh>();label.anchor=TextAnchor.MiddleCenter;label.characterSize=.17f;label.fontSize=52;label.color=recipe.Tint;
+                    if(Camera.main)go.transform.rotation=Camera.main.transform.rotation;
+                    zoneViews[z]=view=(rune,label);
+                }
+                view.count.text=z.Remaining.ToString();
+            }
+        }
         bool playing;
         float lightsDone;
         public event Action<BattleEvent> Presented;
@@ -37,6 +71,9 @@ namespace Sin.BattleUnity
         public void Bind(BattleDirector owner)
         {
             director = owner;
+            recipeRoot=new GameObject("Skill presentations").transform;recipeRoot.SetParent(transform,false);
+            foreach(var skill in ((Newtonsoft.Json.Linq.JObject)owner.Engine.State.Pack.ToJson()["skills"]).Properties())
+                if(skill.Value["recipe"] is Newtonsoft.Json.Linq.JObject r)recipes.Add(skill.Name,new PresentationRecipe(r));
             if (!owner.Vfx || !owner.Vfx.registry) throw new InvalidOperationException("Missing BattleVFX registry");
             foreach (var id in new[]{"vfx.fireball", "vfx.water_dragon", "vfx.chain_lightning", "vfx.purple_detonation"})
                 if (!Vfx.registry.Skill(id) || !Vfx.registry.Skill(id).prefab) throw new InvalidOperationException("Missing spell: " + id);
@@ -54,7 +91,18 @@ namespace Sin.BattleUnity
         static bool AttackRoll(BattleEvent e) => e.Kind == "Hit" || e.Kind == "Crit" || e.Kind == "Miss";
         Vector3 Chest(string id, Vector3 fallback) => director.View(id) is Transform t && t ? t.position + Vector3.up * 1.15f : fallback;
 
-        SkillPresentationSO Profile(string id) => id == "strike" ? strike : Vfx.registry.Skill("vfx." + (id == "purple_toss" ? "purple_detonation" : id));
+        SkillPresentationSO Profile(string id)
+        {
+            var dedicated = Vfx.registry.Skill("vfx." + id);
+            if (dedicated && dedicated.prefab) return dedicated;
+            return id switch {
+                "pitch_flask" or "pitch_arrow" => Vfx.registry.Skill("vfx.fireball"),
+                "quicklime_pouch" or "lustral_wash" => Vfx.registry.Skill("vfx.water_dragon"),
+                "tolling_bell" or "sin_transference" or "iron_seal" or "purple_toss" => Vfx.registry.Skill("vfx.purple_detonation"),
+                "hunting_shot" or "snare_bolas" => Vfx.registry.Skill("vfx.chain_lightning"),
+                _ => strike
+            };
+        }
 
         Flight Launch(IReadOnlyList<BattleEvent> batch, int index)
         {
@@ -66,7 +114,8 @@ namespace Sin.BattleUnity
             var caster = director.View(cast.SourceId);
             director.Focus(aim,cast.PresentationId != "strike");
             Face(caster, aim - from);
-            var cue = new Flight { Skill = skill };
+            var cue = new Flight { Skill = skill, Optional = cast.PresentationId != "strike" && cast.PresentationId != "purple_toss" &&
+                skill.presentationId != "vfx." + cast.PresentationId, Deadline = Time.unscaledTime + Mathf.Max(6f, skill.anticipationSeconds + skill.travelSeconds + 3f) };
             var points = new List<Vector3>();
             SpellKind? variant = null;
             float? reach = null;
@@ -78,7 +127,8 @@ namespace Sin.BattleUnity
             } else if (!chain) {
                 bool ground = cast.Footprint?.Kind == ShapeKind.Circle && cast.PresentationId != "strike";
                 points.Add(aim + Vector3.up * (ground ? .12f : 1.15f));
-                if (cast.PresentationId == "strike") variant = SpellKind.Strike;
+                if (skill == strike) variant = SpellKind.Strike;
+                if (skill.presentationId == "vfx.water_dragon") reach = Vector3.Distance(from,points[0]);
                 if (cast.PresentationId == "purple_toss") variant = ground ? SpellKind.PurpleToss : SpellKind.CorrosiveLash;
             }
             for (int j = index+1; j < batch.Count; j++) {
@@ -90,6 +140,7 @@ namespace Sin.BattleUnity
             if (points.Count == 0) points.Add(aim + Vector3.up * 1.15f);
             cue.Arrived = new bool[points.Count];
             cue.Spell = Vfx.Fly(skill,from,points.ToArray(),i => cue.Arrived[i] = true,variant,reach);
+            if (!cue.Spell && cue.Optional) return cue;
             if (!cue.Spell) throw new InvalidOperationException("Unable to play " + skill.presentationId);
             tails.Add(cue.Spell);
             return cue;
@@ -102,12 +153,23 @@ namespace Sin.BattleUnity
             try {
                 var events = batch.Events;
                 var casts = new Dictionary<int,Flight>();
+                var animatedMoves=new HashSet<BattleEvent>();
                 var shown = new float[events.Count];
                 for (int i = 0; i < events.Count; i++) {
                     var e = events[i];
                     var target = e.TargetId == null ? null : director.View(e.TargetId);
                     switch (e.Kind) {
                         case "SkillCast": {
+                            if(recipes.TryGetValue(e.Detail,out var recipe)) {
+                                var aim=World(e.Position.Value);var from=Chest(e.SourceId,aim);
+                                var recipients=events.Skip(i+1).Where(ev=>ev.Kind!="ItemUsed" && ev.TargetId!=null &&
+                                    (ev.Cause==i || AttackRoll(ev) && ev.SourceId==e.SourceId))
+                                    .Select(ev=>director.View(ev.TargetId)).Where(t=>t).Select(t=>t.position).Distinct().ToArray();
+                                var dash=recipe.Template=="DashStrike" ? events.Skip(i+1).FirstOrDefault(ev=>ev.Kind=="Move" && ev.TargetId==e.SourceId && ev.Path.Count>1):null;
+                                if(dash!=null)animatedMoves.Add(dash);
+                                yield return recipe.Play(recipeRoot,RecipeMaterial,from,aim,recipients,(float)(e.Footprint?.Radius??1.5),
+                                    dash==null?null:director.View(e.SourceId),dash?.Path.Select(World).ToArray());break;
+                            }
                             var cue = Launch(events,i); casts.Add(i,cue);
                             if (cue.HitSlots.Count == 0) {
                                 while (!cue.Reached(0)) yield return null;
@@ -129,8 +191,16 @@ namespace Sin.BattleUnity
                                 Impact(e.Detail == "lightning" ? Profile("chain_lightning") : e.Detail == "fire" ? Profile("fireball") : strike,target);
                             break;
                         case "Move": case "Displace":
-                            if (target && e.Path.Count > 1) yield return Move(target,e);
+                            if (target && e.Path.Count > 1 && !animatedMoves.Contains(e)) yield return Move(target,e);
                             break;
+                        case "Teleport":if(target && e.Position.HasValue)target.position=World(e.Position.Value);break;
+                        case "ZoneCreated": SyncZones();break;
+                        case "ZoneExpired":
+                            if(recipes.TryGetValue(e.PresentationId,out var expired)) {
+                                var p=World(e.Position.Value);yield return expired.Play(recipeRoot,RecipeMaterial,p,p,Array.Empty<Vector3>(),(float)e.Footprint.Value.Radius);
+                            }
+                            SyncZones();break;
+                        case "Summon":director.EnsureSummonView(e.TargetId);break;
                         case "Surface": SyncIds(e.SurfaceIds); break;
                         case "Reaction": {
                             // Surface.Cause points to the actual last main hit (or the cast for an empty footprint).
@@ -151,7 +221,11 @@ namespace Sin.BattleUnity
                     Presented?.Invoke(e);
                 }
                 SyncSurfaces(); // Round-end expiration, suppression recovery and static water restoration have no separate event.
-                while (tails.Exists(spell => spell) || HitstopController.IsHolding || Time.unscaledTime < lightsDone) yield return null;
+                while (tails.Exists(spell => spell) || HitstopController.IsHolding || Time.unscaledTime < lightsDone) {
+                    foreach (var flight in casts.Values) flight.ExpireOptional();
+                    yield return null;
+                }
+                tails.RemoveAll(spell => casts.Values.Any(f => f.Optional && ReferenceEquals(f.Spell,spell)));
                 // Unity defers Destroy; the managed completion flag survives the end of the visual's GameObject.
                 if (tails.Exists(spell => ReferenceEquals(spell,null) || !spell.Completed)) throw new InvalidOperationException("A spell ended before its final beat");
                 tails.Clear();
@@ -201,6 +275,7 @@ namespace Sin.BattleUnity
         }
         public void SyncSurfaces()
         {
+            SyncZones();
             var nodes = director.Engine.State.Surfaces.Nodes;
             foreach (var n in nodes) SyncNode(n.Id,n);
             foreach (var id in stamps.Keys.Where(id=>!nodes.Any(n=>n.Id==id)).ToArray()) SyncNode(id,null);
@@ -228,12 +303,13 @@ namespace Sin.BattleUnity
         }
         public void Clear()
         {
+            StopAllCoroutines();recipes.Clear();zoneViews.Clear();if(recipeRoot)Destroy(recipeRoot.gameObject);recipeRoot=null;
             foreach (var stamp in stamps.Values) if (stamp.root) Destroy(stamp.root);
             stamps.Clear();
             foreach (var spell in tails) if (spell) Destroy(spell.gameObject);
             tails.Clear();
             if (strike) Destroy(strike);
-            strike = null; lightsDone = 0;
+            strike = null; lightsDone = 0; playing = false;
         }
         void OnDestroy() => Clear();
     }

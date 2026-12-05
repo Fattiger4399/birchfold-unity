@@ -16,7 +16,10 @@ namespace Sin.BattleCore
             internal HashSet<string> Missed = new HashSet<string>(StringComparer.Ordinal);
             internal UnitState LastHit;
             internal int? Cause, LastImpact;
-            internal int Level=1;
+            internal double Level=1;
+            internal int ShadowCharge;
+            internal JObject Weapon;
+            internal readonly List<JObject> Invoked=new List<JObject>();
         }
         static readonly HashSet<string> DamageTypes=new HashSet<string>("slash pierce blunt fire cold lightning arcane shadow holy water".Split(' '),StringComparer.Ordinal);
         readonly ProcessStack processes=new ProcessStack();
@@ -34,27 +37,38 @@ namespace Sin.BattleCore
                 if(actor.HasFlag("noMoving")) return Invalid("move.disabled");
                 var path=spatial.CalculateMovePath(actor.Position,move.Destination);
                 if(path==null || !path.Complete || !path.Points[0].Equals(actor.Position) || path.Meters<=0 || Vec3.Distance(path.Points.Last(),move.Destination)>.01) return Invalid("move.unreachable");
+                if(path.Samples().Any(p=>BlockedBySummon(actor,p.Position)))return Invalid("move.obstacle");
                 if(path.Meters>actor.MoveMeters+1e-8) return new PreviewResult { Error="move.unreachable", Path=path.Points, MoveCost=path.Meters };
                 var terrain=new List<SurfaceNode>();var opponents=new HashSet<string>();var here=actor.Position;
                 foreach(var p in path.Samples()) {terrain.AddRange(State.Surfaces.At(p.Position));foreach(var enemy in Opportunities(actor,here,p.Position))opponents.Add(enemy.Id);here=p.Position;}
-                var effects=terrain.Select(n=>n.Kind.ToString()).Distinct().ToList();if(opponents.Count>0)effects.Add("opportunity");
+                var effects=terrain.Select(n=>n.Kind.ToString()).Distinct().ToList();if(opponents.Count>0 && !FreeDisengage(actor))effects.Add("opportunity");
                 return new PreviewResult {Path=path.Points,MoveCost=path.Meters,SurfaceIds=terrain.Select(n=>n.Id).Distinct().ToArray(),Reactions=effects,Targets=opponents.OrderBy(id=>id,StringComparer.Ordinal).ToArray()};
             }
             var cast=(CastSkillCommand)command;
             if(cast.SkillId==null || !(pack.Skills[cast.SkillId] is JObject s) || !actor.Def.Skills.Values<string>().Contains(cast.SkillId)) return Invalid("skill.unknown");
             string pool=(string)s["actionKind"];
             if(pool!="primary" && pool!="secondary" || !CanPay(actor,s,pool)) return Invalid("skill.resource");
-            var aim=cast.Aim; var to=ById(cast.TargetId); if(cast.TargetId!=null && !Living(to)) return Invalid("target.invalid");
-            double range=(double)s["range"]; string kind=(string)s["shape"]; var traj=(TrajectoryType)Enum.Parse(typeof(TrajectoryType),(string)s["trajectory"]);
-            var plan=new CastPlan { Skill=s,Aim=aim }; var from=actor.Position;
-            bool targeted=kind=="Melee" || kind=="Chain";
-            if(targeted && to==null) to=State.Units.Where(u=>Living(u) && u!=actor && Vec3.DistanceXZ(aim,u.Position)<=u.Radius+.01).OrderBy(u=>Vec3.DistanceXZ(aim,u.Position)).ThenBy(u=>u.Id,StringComparer.Ordinal).FirstOrDefault();
-            if(targeted && (to==null || to==actor)) return Invalid("target.required");
+            if(s["requires"] is JToken requirement && !Expr.Bool(requirement,EnvironmentFor(actor,actor,null,null)))return Invalid("skill.prerequisite");
+            bool self=(string)s["targetSide"]=="self";
+            bool Eligible(UnitState u)=>u!=null && u.Alive && ((bool?)s["dyingOnly"]==true ? u.Dying : !u.Dying);
+            var aim=self || (bool?)s["casterCentered"]==true ? actor.Position : cast.Aim; var to=self ? actor : ById(cast.TargetId); if(cast.TargetId!=null && !Eligible(to)) return Invalid("target.invalid");
+            double range=SkillRange(actor,s); string kind=(string)s["shape"]; var traj=(TrajectoryType)Enum.Parse(typeof(TrajectoryType),(string)s["trajectory"]);
+            var plan=new CastPlan { Skill=s,Aim=aim,Level=actor.EffectiveLevel(s) }; var from=actor.Position;
+            // Single resolves exactly one living unit using the same edge range as Melee.
+            bool targeted=kind=="Melee" || kind=="Chain" || kind=="Single";
+            bool CorrectSide(UnitState unit) => (string)s["targetSide"] switch {
+                "self" => unit==actor, "ally" => unit.FactionId == actor.FactionId,
+                "enemy" => State.Hostility.IsHostile(actor.FactionId, unit.FactionId), _ => true
+            };
+            if(targeted && to==null) to=State.Units.Where(u=>Eligible(u) && (u!=actor || s["skill_code"]!=null && (string)s["targetSide"]=="ally") && CorrectSide(u) && Vec3.DistanceXZ(aim,u.Position)<=u.Radius+.01).OrderBy(u=>Vec3.DistanceXZ(aim,u.Position)).ThenBy(u=>u.Id,StringComparer.Ordinal).FirstOrDefault();
+            if(targeted && (to==null || to==actor && !self && (s["skill_code"]==null || (string)s["targetSide"]!="ally"))) return Invalid("target.required");
+            if(targeted && to!=null && to!=actor && to.HasFlag("hidden") && s["tags"]?.Values<string>().Contains("reveal")!=true)return Invalid("target.hidden");
+            if(targeted && !CorrectSide(to)) return Invalid("target.side");
             if(targeted) aim=plan.Aim=to.Position;
             if((targeted ? Distance(actor,to) : Vec3.DistanceXZ(from,aim))>range+1e-8 || !Visible(from,aim,traj)) return Invalid("target.blocked");
-            var all=State.Units.Where(Living).Select(Spatial).ToArray();
+            var all=State.Units.Where(u=>Eligible(u) && (!u.HasFlag("hidden") || s["tags"]?.Values<string>().Contains("reveal")==true)).Select(Spatial).ToArray();
             switch(kind) {
-                case "Melee": plan.Shape=SpatialShape.Circle(aim,0); plan.Targets.Add(to); break;
+                case "Single": case "Melee": plan.Shape=SpatialShape.Circle(aim,0); plan.Targets.Add(to); break;
                 case "Chain":
                     plan.Shape=SpatialShape.Chain(from,range,(double)s["bounceRange"],(int)s["bounces"]); plan.Targets.Add(to);
                     for(int i=0;i<plan.Shape.Bounces;i++) {
@@ -67,16 +81,23 @@ namespace Sin.BattleCore
                         if(Vec3.DistanceXZ(from,aim)<=1e-8) return Invalid("target.direction");
                         if(kind=="Cone") plan.Shape=SpatialShape.Cone(from,aim,range,(double)s["angleDegrees"]);
                         else {
-                            double length=(double)s["length"]; var dir=Direction(from,aim); var end=from+dir*length;
+                            double length=(double)s["length"]+range-(double)s["range"]; var dir=Direction(from,aim); var end=from+dir*length;
                             if(!Visible(from,end,traj)) { double lo=0,hi=length; for(int j=0;j<32;j++){double mid=(lo+hi)/2;if(Visible(from,from+dir*mid,traj))lo=mid;else hi=mid;}end=from+dir*lo; }
                             plan.Shape=SpatialShape.Capsule(from,end,(double)s["width"]/2);
                         }
                     }
                     foreach(var id in spatial.QueryUnitsInShape(plan.Shape,all).Distinct().OrderBy(id=>id,StringComparer.Ordinal)) {
-                        var u=State.Unit(id); if(kind!="Circle" && (actor==u || !Visible(from,u.Position,traj))) continue; plan.Targets.Add(u);
+                        var u=State.Unit(id); if(!CorrectSide(u))continue; if(kind!="Circle" && (actor==u || !Visible(from,u.Position,traj))) continue; plan.Targets.Add(u);
                     } break;
             }
-            if(!CanInvoke(actor,(JArray)s["steps"],plan.Targets.Count))return Invalid("skill.item");
+            if(s["targetCapacity"]!=null)plan.Targets=plan.Targets.Take(Count(Expr.Number(s["targetCapacity"],EnvironmentFor(actor,to,null,plan)))).ToList();
+            if(s["maxTargets"]!=null && kind!="Chain") {
+                int cap=Count(Expr.Number(s["maxTargets"],UnitState.RankEnv(plan.Level)));
+                plan.Targets=plan.Targets.OrderBy(u=>Vec3.DistanceXZ(aim,u.Position)).ThenBy(u=>u.Id,StringComparer.Ordinal).Take(cap).ToList();
+            }
+            if(plan.Targets.Count==0 && s["skill_code"]!=null && s["targetSide"]!=null && kind!="Single")return Invalid("target.required");
+            if(!CanPlaceZones(plan,actor))return Invalid("zone.occupied");
+            if(!CanInvoke(actor,(JArray)s["steps"],plan.Targets.Count,plan))return Invalid("skill.item");
             var result=new PreviewResult { Cast=plan, DirectTargets=Array.AsReadOnly(plan.Targets.Select(u=>u.Id).ToArray()) }; var graph=State.Surfaces.Clone(); var projected=all.ToDictionary(u=>u.Id);
             var affected=new HashSet<string>(plan.Targets.Select(u=>u.Id)); var reactions=new List<string>(); var nodes=new List<string>();
             // Geometry preview deliberately assumes every primary hit; it never evaluates hit/crit rolls or fires gameplay triggers.
@@ -92,7 +113,7 @@ namespace Sin.BattleCore
             }
             result.Targets=affected.OrderBy(id=>id,StringComparer.Ordinal).ToArray(); result.Reactions=reactions.Distinct().ToArray(); result.SurfaceIds=nodes.Distinct().ToArray(); return result;
         }
-        bool CanPay(UnitState actor,JObject s,string pool) => (bool?)s["enabled"]!=false && actor.MP>=(int)s["mpCost"] && (pool=="primary" ? actor.Primary : pool=="secondary" ? actor.Secondary : actor.Reaction)>=(int)s["actionCost"];
+        bool CanPay(UnitState actor,JObject s,string pool) => (bool?)s["enabled"]!=false && actor.MP>=SkillCost(actor,s) && actor.Secondary>=((int?)s["secondaryCost"]??0) && (pool=="primary" ? actor.Primary : pool=="secondary" ? actor.Secondary : actor.Reaction)>=(int)s["actionCost"];
         void Execute(IBattleCommand command,UnitState actor,PreviewResult plan,List<BattleEvent> events)
         {
             if(command is MoveCommand) { Walk(actor,actor,new MovePath(plan.Path),false,true,events); return; }
@@ -103,11 +124,20 @@ namespace Sin.BattleCore
         {
             var before=currentCast; currentCast=plan;
             try { Process("action",Context(actor,plan.Targets.FirstOrDefault(),plan),f=> {
-                FireOn(f,events); if(!CanPay(actor,plan.Skill,pool) || !CanInvoke(actor,(JArray)plan.Skill["steps"],plan.Targets.Count) || !Living(actor)) { f.Cancelled=true;return; }
+                FireOn(f,events); if(!CanPay(actor,plan.Skill,pool) || !CanInvoke(actor,(JArray)plan.Skill["steps"],plan.Targets.Count,plan) || !Living(actor)) { f.Cancelled=true;return; }
                 int cost=(int)plan.Skill["actionCost"]; if(pool=="primary")actor.Primary-=cost;else if(pool=="secondary")actor.Secondary-=cost;else actor.Reaction-=cost;
-                actor.MpSpent+=(int)plan.Skill["mpCost"];
-                events.Add(new BattleEvent("SkillCast",actor.Id,amount:(int)plan.Skill["mpCost"],detail:(string)plan.Skill["id"],position:plan.Aim,presentationId:(string)plan.Skill["presentationId"],cause:plan.Cause,footprint:plan.Shape));plan.Cause=events.Count-1;
+                int mp=SkillCost(actor,plan.Skill); actor.MpSpent+=mp; actor.Secondary-=(int?)plan.Skill["secondaryCost"]??0;
+                events.Add(new BattleEvent("SkillCast",actor.Id,amount:mp,detail:(string)plan.Skill["id"],position:plan.Aim,presentationId:(string)plan.Skill["presentationId"],cause:plan.Cause,footprint:plan.Shape));plan.Cause=events.Count-1;
+                var charge=actor.Statuses.FirstOrDefault(s=>s.Id=="SinBurden");
+                if(charge!=null && plan.Skill["steps"].Any(step=>(string)step["attackKind"]=="magic")){
+                    plan.ShadowCharge=(int)charge.Value("shadow"); Remove(actor,actor,charge,events);
+                }
+                if((bool?)plan.Skill["randomSelection"]==true && plan.Targets.Count>1)
+                    plan.Targets=new List<UnitState>{plan.Targets[rng.Int(plan.Targets.Count)]};
+                var auras=State.Surfaces.zones.Where(z=>z.Covers(actor.Position) && z.Rule["onCast"]!=null &&
+                    plan.Skill["tags"]?.Values<string>().Contains((string)z.Rule["castTag"])==true).ToArray();
                 ExecuteStepsSkill((string)plan.Skill["id"],actor,plan.Targets.FirstOrDefault(),plan,events);
+                foreach(var aura in auras)Steps((JArray)aura.Rule["onCast"],actor,plan.Targets.FirstOrDefault(),plan,f,events,UnitState.RankEnv(aura.Level,aura.Strength));
             },events); } finally {currentCast=before;}
         }
         void ExecuteStepsSkill(string skillId,UnitState actor,UnitState target,CastPlan plan,List<BattleEvent> events)
@@ -126,6 +156,7 @@ namespace Sin.BattleCore
         {
             var self=State.Snapshot(actor);var other=target==null || target==actor ? self : State.Snapshot(target); var source=ById((string)frame?.Ctx["sourceId"]);
             var env=new JObject { ["self"]=self,["target"]=other,["source"]=source==null || source==actor ? self : State.Snapshot(source),["owner"]=self,["unit"]=other,["ctx"]=frame?.Ctx ?? new JObject(),["skill"]=new JObject { ["id"]=(string)plan?.Skill?["id"] ?? "",["tags"]=plan?.Skill?["tags"] ?? new JArray() },["round"]=State.Round,["skillLevel"]=plan?.Level ?? 0 };
+            env["typedDamage"]=0;env["SL"]=env["skillLevel"]; env["strength"]=0; env["weaponDamage"]=(double?)plan?.Weapon?["damage"]??0;
             foreach(var k in pack.StatNames) env[k]=actor.Stat(k); return env;
         }
         void Fire(string point,ProcessFrame frame,List<BattleEvent> events)
@@ -136,13 +167,23 @@ namespace Sin.BattleCore
             foreach(var u in State.Units.Where(x=>x.Alive)) {
                 foreach(var s in u.Statuses)Collect(u,s,pack.Statuses[s.Id]["triggers"]);
                 Collect(u,u,u.Def.Data["triggers"]);
+                foreach(var (rule,_) in u.Modifiers)Collect(u,rule,rule["triggers"]);
+                foreach(var item in u.Items)Collect(u,item,item["triggers"]);
             }
             for(var ancestor=frame;ancestor!=null;ancestor=ancestor.Parent) if(ancestor.Type=="skill") {var u=ById((string)ancestor.Ctx["sourceId"]);if(u!=null)Collect(u,ancestor.Holder,pack.Skills[(string)ancestor.Ctx["skillId"]]?["triggers"]);}
+            if(currentCast!=null)foreach(var item in currentCast.Invoked) {
+                var caster=ById((string)frame.Find("skill")?.Ctx["sourceId"]);
+                if(caster!=null)Collect(caster,item,item["useTriggers"]);
+            }
             foreach(var hit in hits) {
                 var t=hit.trigger; string w=(string)t["window"]; if(w!=null && !InSchedulerWindow(w) && frame.Find(w.Substring(3))==null)continue;
                 var target=ById((string)frame.Ctx["targetId"]) ?? hit.owner; var plan=currentCast;
-                if(t["condition"]!=null && !Expr.Bool(t["condition"],EnvironmentFor(hit.owner,target,frame,plan)))continue;
-                if(!processes.Trigger(hit.holder,t,()=>Steps((JArray)t["effects"],hit.owner,target,plan,frame,events))) events.Add(new BattleEvent("TriggerReentrant",hit.owner.Id,detail:(string)t["id"]));
+                var triggerEnv=EnvironmentFor(hit.owner,target,frame,plan);
+                if(hit.holder is StatusInstance st && pack.Statuses[st.Id]["values"]?["strength"]!=null) {triggerEnv["strength"]=hit.owner.Strength(st);triggerEnv["SL"]=triggerEnv["skillLevel"]=st.Level;}
+                if(hit.holder is JObject pr && pr.Parent?.Parent is JObject sk && sk["passiveRule"]==pr)
+                    triggerEnv["SL"]=triggerEnv["skillLevel"]=hit.owner.SkillLevel((string)sk["id"]);
+                if(t["condition"]!=null && !Expr.Bool(t["condition"],triggerEnv))continue;
+                if(!processes.Trigger(hit.holder,t,()=>Steps((JArray)t["effects"],hit.owner,target,plan,frame,events,triggerEnv))) events.Add(new BattleEvent("TriggerReentrant",hit.owner.Id,detail:(string)t["id"]));
                 if(point=="pre" && frame.Cancelled) return;
             }
         }
@@ -152,7 +193,7 @@ namespace Sin.BattleCore
             UnitState one=name=="source" ? ById((string)f.Ctx["sourceId"]) : name=="owner" ? ById(actor.OwnerUnitId) : name=="self" ? actor : name=="summoned" ? ById((string)f.Find("skill")?.Ctx["summonedId"]) : target;
             return one==null ? Array.Empty<UnitState>() : new[]{one};
         }
-        void Steps(JArray steps,UnitState actor,UnitState target,CastPlan plan,ProcessFrame frame,List<BattleEvent> events)
+        void Steps(JArray steps,UnitState actor,UnitState target,CastPlan plan,ProcessFrame frame,List<BattleEvent> events,JObject triggerEnv=null)
         {
             foreach(var ins in steps.Cast<JObject>()) {
                 if(frame.Cancelled || frame.Find("action")?.Interrupted==true) return;
@@ -160,14 +201,15 @@ namespace Sin.BattleCore
                 var targets=HasTarget ? Selected((string)ins["target"],actor,target,plan,frame).ToArray() : new[]{target ?? actor};
                 foreach(var u in targets) {
                     if(frame.Cancelled || frame.Find("action")?.Interrupted==true)return;
-                    if(u==null || !u.Alive || (HasTarget && op!="attack" && frame.Type=="skill" && plan?.Missed.Contains(u.Id)==true)) continue;
+                    if(u==null || !u.Alive || (HasTarget && op!="attack" && frame.Type=="skill" && plan?.Missed.Contains(u.Id)==true && (bool?)ins["independent"]!=true)) continue;
                     var env=EnvironmentFor(actor,u,frame,plan);
+                    if(triggerEnv!=null) foreach(string k in new[]{"SL","skillLevel","strength"})env[k]=triggerEnv[k];
                     if(ins["if"]!=null && !Expr.Bool(ins["if"],env))continue;
                     double Number(string key) => Expr.Number(ins[key],env);
                     switch(op) {
                         case "attack":
                             if(plan!=null && plan.Shape.Kind==ShapeKind.Chain && frame.Type=="skill" && (string)ins["target"]=="targets") {
-                                int i=plan.Targets.IndexOf(u); if(i>0 && plan.Missed.Contains(plan.Targets[i-1].Id)){plan.Missed.Add(u.Id);break;}
+                                int i=plan.Targets.IndexOf(u); if((bool?)ins["independent"]!=true && i>0 && plan.Missed.Contains(plan.Targets[i-1].Id)){plan.Missed.Add(u.Id);break;}
                             }
                             Attack(ins,actor,u,plan,frame,events); break;
                         case "damage": Damage(actor,u,Number("amount"),(string)ins["damageType"],plan?.Cause,events); break;
@@ -179,7 +221,10 @@ namespace Sin.BattleCore
                         case "ctx.addTerrain": ((JArray)frame.Ctx["terrainMarks"]).Add(new JObject { ["sourceId"]=actor.Id,["statusId"]=ins["statusId"] });break;
                         case "gainResource": case "loseResource": Resource(actor,u,(string)ins["resource"],Count(Number("amount")),op=="gainResource",(string)ins["overflowStatusId"],events);break;
                         case "removeStatus": foreach(var s in u.Statuses.ToArray()) { bool byId=(string)ins["statusId"]==s.Id, byTag=ins["tag"]!=null && (pack.Statuses[s.Id]["tags"] as JArray)?.Values<string>().Contains((string)ins["tag"])==true && (pack.Statuses[s.Id]["flags"] as JArray)?.Values<string>().Contains("noCleanse")!=true; if((byId || byTag) && (ins["belowLevel"]==null || s.Level<Number("belowLevel")))Remove(actor,u,s,events); }break;
-                        case "applyStatus": Apply(actor,u,(string)ins["statusId"],plan?.Level ?? 0,ins["duration"]==null ? (int?)null : Math.Max(1,(int)Number("duration")),events);break;
+                        case "applyStatus": var applied=Apply(actor,u,(string)ins["statusId"],(int)env["skillLevel"],ins["duration"]==null ? (int?)null : Math.Max(1,(int)Number("duration")),events);
+                            if(ins["strength"]!=null && applied!=null)
+                                applied.Values["strength"]=(bool?)ins["accumulate"]==true ? applied.Value("strength")+Number("strength") : Number("strength");
+                            break;
                         case "modifyStatusValue": {var s=u.Statuses.FirstOrDefault(v=>v.Id==(string)ins["statusId"]);if(s!=null)ChangeValue(s,(string)ins["name"],Number("delta"));break;}
                         case "modifyOrder": case "setOrder": Order(actor,u,op=="setOrder"?Number("value"):Number("delta"),op=="setOrder",events);break;
                         case "modifyInitiative": ShiftNextInitiative(u,Number("delta"));break;
@@ -188,11 +233,25 @@ namespace Sin.BattleCore
                             double d=Number("distance"); if(ins["distanceMax"]!=null){double max=Number("distanceMax");if(max<d)throw new InvalidOperationException("Inverted displacement range");if(max>d)d+=(max-d)*rng.Next();}
                             string dir=(string)ins["direction"]; if(dir=="random")dir=rng.Next()<.5 ? "toward":"away";
                             if(u.HasFlag("noMoving"))break;
-                            var end=PushPoint(actor,u,u.Position,d,dir,plan?.Aim); bool forced=op=="displace";
+                            if(op=="move" && u==actor && plan?.Targets.FirstOrDefault(x=>x!=actor && x.Position.Equals(plan.Aim)) is UnitState destination)
+                                d=Math.Min(d,Distance(actor,destination));
+                            var src=frame.Type=="damage" && actor==u ? ById((string)frame.Ctx["sourceId"])??actor : actor;
+                            var end=PushPoint(src,u,u.Position,d,frame.Type=="damage"&&dir=="back"?"away":dir,plan?.Aim);
+                            if(frame.Type=="zone" && plan!=null){
+                                var radial=Direction(plan.Aim,u.Position);
+                                if(radial.Equals(default(Vec3)))radial=Direction(actor.Position,u.Position);
+                                if(radial.Equals(default(Vec3)))radial=new Vec3(0,0,1);
+                                end=spatial.ClampDisplacement(u.Position,u.Position+radial*d,u.Radius);
+                            }
+                            bool forced=op=="displace";
                             var path=forced ? new MovePath(new[]{u.Position,end}) : spatial.CalculateMovePath(u.Position,end);
-                            if(path!=null && path.Complete)Walk(actor,u,path,forced,false,events,(bool?)ins["interruptible"]??true);break;}
+                            var before=u.Position;
+                            if(path!=null && path.Complete)Walk(actor,u,path,forced,false,events,(bool?)ins["interruptible"]??true);
+                            if(frame.Type=="damage")frame.Ctx["retreated"]=Vec3.DistanceXZ(before,u.Position)>=d-.01?1:0;
+                            break;}
                         case "castSkill": {var id=(string)ins["skillId"];var nested=OneTargetPlan(id,u,plan);nested.Level=ins["level"]!=null ? Count(Number("level")) : plan?.Level??1;ExecuteStepsSkill(id,actor,u,nested,events);break;}
                         case "react": {var enemy=ById((string)frame.Ctx["sourceId"]);if(actor==enemy)enemy=u; React(actor,enemy,(string)ins["skillId"],events,plan?.Cause);break;}
+                        case "sin_transference": Transfer(actor,u,ins,events);break;
                         case "surface": if(plan==null)throw new InvalidOperationException("Surface requires an aimed skill"); ApplyElement(ins,actor,plan,events);break;
                         default: ExtraOp(ins,actor,u,env,plan,frame,events);break;
                     }
@@ -204,7 +263,12 @@ namespace Sin.BattleCore
         {
             if(!Living(actor) || !Living(enemy) || actor.HasFlag("noReacting") || !State.Hostility.IsHostile(actor.FactionId,enemy.FactionId))return;
             var plan=OneTargetPlan(skillId,enemy,null); if(!CanPay(actor,plan.Skill,"reaction"))return;
-            events.Add(new BattleEvent("Opportunity",actor.Id,enemy.Id,detail:"battle.opportunity",cause:cause));plan.Cause=events.Count-1;CastAction(actor,plan,"reaction",events);
+            int opportunity=events.Count;
+            events.Add(new BattleEvent("Opportunity",actor.Id,enemy.Id,detail:"battle.opportunity",cause:cause));
+            plan.Cause=opportunity;
+            bool marked=enemy.HasStatus("MarkedDebt");
+            CastAction(actor,plan,"reaction",events);
+            if(plan.Cause!=opportunity && !(marked && enemy.Dying)) RewardDebt(actor,events);
         }
         double Calc(string proc,string formula,double fallback,JObject inputs,UnitState src,UnitState dst,List<BattleEvent> events)
         {
@@ -218,29 +282,43 @@ namespace Sin.BattleCore
         {
             if(!Living(target))return;
             var env=EnvironmentFor(actor,target,caller,plan); string type=(string)ins["damageType"];
-            if((bool?)ins["useWeaponType"]==true)type=(string)caller.Find("skill")?.Ctx["weaponType"] ?? type;
+            if((bool?)ins["useWeaponType"]==true)type=(string)plan?.Weapon?["damageType"] ?? (string)caller.Find("skill")?.Ctx["weaponType"] ?? type;
             double Input(string key,UnitState unit,double fallback) {
                 var inputs=(JObject)env.DeepClone();foreach(var k in pack.StatNames)inputs[k]=unit.Stat(k);
+                inputs["typedDamage"]=key=="damage"?unit.Stat(type.ToUpperInvariant()+"_DAMAGE"):0;
+                if(plan?.Skill?["recipe"]!=null) {
+                    string attribute=key=="damage"?type.ToUpperInvariant()+"_DAMAGE_PCT":((string)ins["attackKind"]).ToUpperInvariant()+(key=="evade"?"_EVADE_PCT":"_ACCURACY_PCT");
+                    inputs["panel"]=unit.PercentBucket(attribute,false);inputs["status"]=unit.PercentBucket(attribute,true);
+                }
                 if(ins[key+"Params"] is JObject pars)foreach(var p in pars.Properties())inputs[p.Name]=Expr.Number(p.Value,env);
                 double b=ins[key+"Base"]==null?fallback:Expr.Number(ins[key+"Base"],inputs);inputs["base"]=b;return Calc(key,(string)ins[key+"Formula"],b,inputs,actor,target,events);
             }
             double precision=Input("precision",actor,actor.Stat("HIT_CHANCE",1));double evade=Input("evade",target,0)+(State.Surfaces.InSteam(target.Position)?(double)pack.Rules["steamDodgeBonus"]:0);
-            var ctx=Context(actor,target,plan);ctx["chance"]=precision-evade;ctx["critChance"]=actor.Stat("CRIT_CHANCE");
+            if(actor.HasTag("evil") || actor.HasTag("undead"))evade+=target.Stat("EVIL_EVADE")/100;
+            var ctx=Context(actor,target,plan);ctx["autoHit"]=(bool?)ins["autoHit"]==true;ctx["chance"]=precision*(ins["accuracyScale"]==null?1:Expr.Number(ins["accuracyScale"],env))-evade;ctx["critChance"]=actor.Stat("CRIT_CHANCE")+actor.Stat(((string)ins["attackKind"]).ToUpperInvariant()+"_CRIT_BONUS") + ((double?)ins["critBonus"] ?? 0) + (State.Hostility.IsHostile(actor.FactionId,target.FactionId) ? target.Stat("INCOMING_CRIT_BONUS") : 0);
             Process("attack",ctx,f=> {
                 if(!echo)f.Echo=()=>{if(Living(actor)&&Living(target))Attack(ins,actor,target,plan,caller,events,true);};
                 FireOn(f,events);double chance=(double)ctx["chance"];
-                if(rng.Next()>=chance) {plan?.Missed.Add(target.Id);events.Add(new BattleEvent("Miss",actor.Id,target.Id,detail:"battle.miss",cause:plan?.Cause));return;}
+                if((bool?)ins["autoHit"]!=true && RollPercent(actor)>=chance) {plan?.Missed.Add(target.Id);events.Add(new BattleEvent("Miss",actor.Id,target.Id,detail:"battle.miss",cause:plan?.Cause));return;}
                 plan?.Missed.Remove(target.Id);if(plan!=null)plan.LastHit=target;
-                bool crit=rng.Next()<(double)ctx["critChance"];
+                if(InterceptAttack(target,events)){plan?.Missed.Add(target.Id);return;}
+                bool crit=RollPercent(actor)<(double)ctx["critChance"]+(ins["critScale"]==null?0:Expr.Number(ins["critScale"],env));
                 events.Add(new BattleEvent(crit?"Crit":"Hit",actor.Id,target.Id,detail:crit?"battle.crit":"battle.hit",cause:plan?.Cause));int impact=events.Count-1;if(plan!=null)plan.LastImpact=impact;
-                double raw=Input("damage",actor,0)*(crit ? actor.Stat("CRIT_MULTIPLIER",(double?)pack.Rules["critMultiplier"] ?? 1) : 1);
-                Damage(actor,target,raw,type,impact,events);
+                var exploit = ins["exploit"] as JObject;
+                bool enhanced = Exploits(exploit,target);
+                double raw=(Input("damage",actor,0)+(enhanced ? (double?)exploit["extra"] ?? 0 : 0))*(crit ? actor.Stat("CRIT_MULTIPLIER",(double?)pack.Rules["critMultiplier"] ?? 1) : 1);
+                if(ins["damageScale"]!=null)raw*=Expr.Number(ins["damageScale"],env);
+                if(crit && ins["critFactor"]!=null)raw*=Expr.Number(ins["critFactor"],env);
+                Damage(actor,target,raw,type,impact,events,enhanced ? (double?)exploit["ignoreDefense"] ?? 0 : 0);
+                if(enhanced && exploit["mpOnHit"]!=null) Resource(actor,actor,"mp",(int)exploit["mpOnHit"],true,null,events);
+                if((string)ins["attackKind"]=="magic" && plan != null && plan.ShadowCharge>0)
+                    Damage(actor,target,plan.ShadowCharge,"shadow",impact,events);
             },events);
         }
-        void Damage(UnitState actor,UnitState target,double raw,string type,int? cause,List<BattleEvent> events)
+        void Damage(UnitState actor,UnitState target,double raw,string type,int? cause,List<BattleEvent> events,double ignoreDefense=0)
         {
             if(!Living(target))return;
-            var ctx=Context(actor,target,currentCast);ctx["rawDamage"]=raw;ctx["damageType"]=type;
+            var ctx=Context(actor,target,currentCast);ctx["rawDamage"]=raw * Math.Max(0,1 + actor.Stat("OUTGOING_DAMAGE_PCT")/100)*Math.Max(0,1+actor.Stat(type.ToUpperInvariant()+"_DAMAGE_MULTIPLIER"));ctx["damageType"]=type;ctx["retreated"]=0;ctx["hpBefore"]=target.HP;
             Process("damage",ctx,f=> {
                 FireOn(f,events);raw=(double)ctx["rawDamage"];type=(string)ctx["damageType"];
                 if(type==null || !DamageTypes.Contains(type))throw new InvalidOperationException("Unknown damage type: "+type);
@@ -249,6 +327,7 @@ namespace Sin.BattleCore
                 if(raw>0) {
                     string d=attr+"_DEFENSE",r=attr+"_RESIST_PCT";double def=target.Stat(d);
                     def=Calc("defense","defense",def,new JObject{["base"]=def,["panel"]=target.PercentBucket(d+"_PCT",false),["status"]=target.PercentBucket(d+"_PCT",true),["skillLevel"]=0},actor,target,events);
+                    def*=1-ignoreDefense;
                     double reduction=Calc("reduction","reduction",def/raw,new JObject{["defense"]=def,["damage"]=raw,["resist"]=0,["panel"]=target.PercentBucket(r,false),["status"]=target.PercentBucket(r,true)},actor,target,events);
                     final=Math.Max(1,checked((int)(raw*(1-reduction)-target.Stat(attr+"_RESIST_FLAT"))));
                 }
@@ -262,24 +341,38 @@ namespace Sin.BattleCore
                 if(target.HP==0 && final>0)Defeat(actor,target,events);
             },events);
         }
-        void Defeat(UnitState src,UnitState target,List<BattleEvent> events) => Process("defeat",Context(src,target,currentCast),f=>{FireOn(f,events);events.Add(new BattleEvent("Defeat",src.Id,target.Id,cause:currentCast?.Cause));},events);
+        void Defeat(UnitState src,UnitState target,List<BattleEvent> events) => Process("defeat",Context(src,target,currentCast),f=>{FireOn(f,events);events.Add(new BattleEvent("Defeat",src.Id,target.Id,cause:currentCast?.Cause)); if(target.HasStatus("MarkedDebt"))RewardDebt(src,events);},events);
         void Order(UnitState src,UnitState target,double n,bool set,List<BattleEvent> events) {
             var ctx=Context(src,target,currentCast);ctx["delta"]=set?0:n;ctx["setTo"]=set ? new JValue(n) : JValue.CreateNull();
             Process("modifyOrder",ctx,f=>{FireOn(f,events);target.Order=Count((double?)ctx["setTo"]??target.Order+(double)ctx["delta"]);events.Add(new BattleEvent("Order",src.Id,target.Id,target.Order,cause:currentCast?.Cause));},events);
         }
-        void Apply(UnitState src,UnitState target,string id,int level,int? duration,List<BattleEvent> events) {
-            if(!Living(target))return;var ctx=Context(src,target,currentCast);ctx["statusId"]=id;
+        bool CanReceive(UnitState target,string id) => Living(target) && id!=(string)target.Def.Passive?["immune"] &&
+            !(pack.Statuses[id]?["blockedStat"] is JToken immune && target.Stat((string)immune)>0);
+        StatusInstance Apply(UnitState src,UnitState target,string id,int level,int? duration,List<BattleEvent> events) {
+            if(!CanReceive(target,id))return null;
+            StatusInstance applied=null;
+            var ctx=Context(src,target,currentCast);ctx["statusId"]=id;
             Process("applyStatus",ctx,f=>{FireOn(f,events);id=(string)ctx["statusId"];var def=pack.Statuses[id] ?? throw new InvalidOperationException("Unknown status: "+id);var s=(string)def["stacking"]=="refresh" ? target.Statuses.FirstOrDefault(v=>v.Id==id) : null;
+                bool first=s==null;
                 if(s==null){s=new StatusInstance { Id=id };if(def["values"] is JObject vals)foreach(var p in vals.Properties())s.Values[p.Name]=InstanceValue(p.Name,(double)p.Value["initial"]);target.Statuses.Add(s);}
-                s.SourceId=src.Id;s.Level=level;s.Remaining=duration ?? (int?)def["duration"];events.Add(new BattleEvent("StatusApplied",src.Id,target.Id,s.Level,id,cause:currentCast?.Cause));},events);
+                applied=s; s.SourceId=src.Id;s.Level=level;s.Remaining=duration ?? (int?)def["duration"];
+                if(first && id=="Shocked")target.MoveMeters*=(double)pack.Rules["shockMoveMultiplier"];
+                if(first && def["stats"]?["MOVE_MULTIPLIER_DELTA"] is JToken slow)target.MoveMeters*=Math.Max(0,1+(double)slow);
+                if(id=="OozeCoated" && target.Def.Passive?["shortenOoze"] is JToken less && s.Remaining.HasValue && State.Surfaces.At(target.Position).Any(n=>n.Kind==SurfaceKind.Water || n.Kind==SurfaceKind.SteamCloud))s.Remaining=Math.Max(0,s.Remaining.Value-(int)less);
+                events.Add(new BattleEvent("StatusApplied",src.Id,target.Id,s.Level,id,cause:currentCast?.Cause)); if(s.Remaining==0)Remove(src,target,s,events);},events);
+            return applied;
         }
         void Remove(UnitState src,UnitState target,StatusInstance s,List<BattleEvent> events) {
             var ctx=Context(src,target,currentCast);ctx["statusId"]=s.Id;Process("removeStatus",ctx,f=>{if(!target.Statuses.Remove(s))return;FireOn(f,events);events.Add(new BattleEvent("StatusRemoved",src.Id,target.Id,detail:s.Id,cause:currentCast?.Cause));},events);
         }
-        static double InstanceValue(string name,double value) => name=="volume" ? value : Math.Truncate(value);
+        static double InstanceValue(string name,double value) => name=="volume" || name=="strength" ? value : Math.Truncate(value);
         void ChangeValue(StatusInstance s,string key,double delta) {
             var def=pack.Statuses[s.Id]["values"][key];
-            s.Values[key]=InstanceValue(key,Math.Clamp(s.Value(key)+delta,(double?)def["min"]??double.NegativeInfinity,(double?)def["max"]??double.PositiveInfinity));
+            double upper=key=="strength" && s.Values["capacity"]!=null ? s.Value("capacity") : (double?)def["max"]??double.PositiveInfinity;
+            if(key=="strength" && pack.Statuses[s.Id]["capacityLock"] is JToken lockId && State.Units.Any(u=>u.HasStatus((string)lockId) && u.Statuses.Contains(s)))upper=0;
+            double min=(double?)def["min"]??double.NegativeInfinity;
+            s.Values[key]=InstanceValue(key,Math.Clamp(s.Value(key)+delta,min,Math.Max(min,upper)));
+            if(key=="capacity" && s.Values["strength"]!=null)s.Values["strength"]=Math.Min(s.Value("strength"),s.Value("capacity"));
         }
         void Resource(UnitState src,UnitState u,string key,int n,bool gain,string overflow,List<BattleEvent> events) {
             int amount=gain ? n : -n;
@@ -307,14 +400,17 @@ namespace Sin.BattleCore
             var ctx=Context(source,mover,currentCast);var start=mover.Position; ctx["distance"]=path.Meters;
             Process(forced?"displace":"move",ctx,f=> {
                 FireOn(f,events);double limit=Math.Clamp((double)ctx["distance"],0,path.Meters),moved=0;
-                var marks=new JArray();
+                var marks=new JArray(); double startBonus=mover.NextMoveBonus;
+                bool evadeDeparture=false;
                 foreach(var sample in Limit(path,limit).Samples()) {
-                    if(!Living(mover) || mover.HasFlag("noMoving") || !forced && mover.HasFlag("noActing"))break;
+                    if(BlockedBySummon(mover,sample.Position) || !Living(mover) || mover.HasFlag("noMoving") || !forced && mover.HasFlag("noActing"))break;
                     var from=mover.Position;var step=Context(source,mover,currentCast);step["terrainMarks"]=new JArray();
                     step["from"]=new JArray(from.X,from.Y,from.Z);step["to"]=new JArray(sample.Position.X,sample.Position.Y,sample.Position.Z);
                     bool ok=Process("pathStep",step,s=>{
                         FireOn(s,events);
                         if(!forced)foreach(var enemy in Opportunities(mover,from,sample.Position).ToArray()) {
+                            if(!evadeDeparture && FreeDisengage(mover)){evadeDeparture=true;mover.UsedDisengage=true;events.Add(new BattleEvent("Disengage",mover.Id));}
+                            if(evadeDeparture)break;
                             if(!Living(mover) || mover.HasFlag("noActing") || mover.HasFlag("noMoving") || !mover.Position.Equals(from))break;
                             React(enemy,mover,(string)enemy.Def.Data["reactionSkillId"],events,currentCast?.Cause);
                         }
@@ -324,18 +420,31 @@ namespace Sin.BattleCore
                         }
                     },events);
                     if(!ok || !mover.Position.Equals(from) || !Living(mover))break;
+                    var entered=State.Surfaces.zones.Where(z=>z.Rule["onEnter"]!=null && !z.Covers(mover.Position) && z.Covers(sample.Position)).ToArray();
                     mover.Position=sample.Position;
+                    foreach(var z in entered)ZoneEffects(z,"onEnter",new List<UnitState>{mover},events);
                     if(budget) mover.MoveMeters=Math.Max(0,mover.MoveMeters-(sample.Meters-moved)); moved=sample.Meters;
                     foreach(var mark in (JArray)step["terrainMarks"])marks.Add(mark);
                     if(interruptible && f.Find("action")?.Interrupted==true)break;
                 }
+                if(!forced && budget && moved>0 && startBonus>0) {
+                    mover.NextMoveBonus=0; mover.MoveMeters=Math.Max(0,mover.MoveMeters-Math.Max(0,startBonus-moved));
+                }
                 events.Add(new BattleEvent(forced?"Displace":"Move",source.Id,mover.Id,moved,position:mover.Position,cause:currentCast?.Cause,path:Limit(path,moved)));
                 if(!Living(mover))return;
                 var arr=Context(source,mover,currentCast);arr["terrainMarks"]=marks;
-                Process("arrive",arr,a=>{FireOn(a,events);foreach(var mark in arr["terrainMarks"]) {
+                Process("arrive",arr,a=>{FireOn(a,events);bool crossedOoze=false;foreach(var mark in arr["terrainMarks"]) {
                     if(!Living(mover))break;var owner=ById((string)mark["sourceId"]) ?? source;
                     if(mark["statusId"]!=null)Apply(owner,mover,(string)mark["statusId"],0,null,events);
-                    else switch((string)mark["kind"]){case "Fire":Damage(owner,mover,(double)pack.Rules["fireStepDamage"],"fire",currentCast?.Cause,events);Apply(owner,mover,"Burning",0,null,events);break;case "Water":Apply(owner,mover,"Wet",0,null,events);break;case "ElectrifiedWater":Apply(owner,mover,"Wet",0,null,events);Shock(owner,mover,events,currentCast?.Cause);break;}
+                    else switch((string)mark["kind"]){
+                        case "PurpleOoze":
+                            if(!crossedOoze && pack.Statuses["OozeFrenzy"]!=null){
+                                crossedOoze=true;
+                                if(mover.HasStatus("OozeCoated"))Apply(owner,mover,"OozeFrenzy",0,1,events);
+                                Apply(owner,mover,"OozeCoated",0,null,events);
+                            }
+                            break;
+                        case "Fire":Damage(owner,mover,(double)pack.Rules["fireStepDamage"],"fire",currentCast?.Cause,events);Apply(owner,mover,"Burning",0,null,events);break;case "Water":Apply(owner,mover,"Wet",0,null,events);break;case "ElectrifiedWater":Apply(owner,mover,"Wet",0,null,events);Shock(owner,mover,events,currentCast?.Cause);break;}
                 }},events);
             },events);
         }
@@ -347,6 +456,11 @@ namespace Sin.BattleCore
         }
         IEnumerable<SurfaceReaction> Element(SurfaceGraph graph,JObject ins,CastPlan plan,UnitState actor,IEnumerable<SpatialUnit> all,IEnumerable<UnitState> hits)
         {
+            if((string)ins["kind"]=="Quicklime") {
+                var result=graph.NeutralizeOoze(plan.Shape);
+                if(result!=null)yield return result;
+                yield break;
+            }
             var element=(SurfaceKind)Enum.Parse(typeof(SurfaceKind),(string)ins["kind"]);
             int turns=(int)pack.Rules[element==SurfaceKind.Fire?"fireTurns":element==SurfaceKind.Water?"waterTurns":element==SurfaceKind.PurpleOoze?"oozeTurns":"electrifiedTurns"];
             var units=all.ToList(); IEnumerable<SpatialShape> footprints;
@@ -361,9 +475,10 @@ namespace Sin.BattleCore
             var seen=new HashSet<(string,string)>();
             foreach(var r in Element(State.Surfaces,ins,plan,actor,State.Units.Where(Living).Select(Spatial),plan.Targets.Where(u=>!plan.Missed.Contains(u.Id)))) {
                 existing.UnionWith(r.NodeIds);
+                if(r.Kind!="ignite" && actor.Def.Passive?["reactionMp"] is JToken mp && actor.LastReactionRound!=State.Round){actor.LastReactionRound=State.Round;Resource(actor,actor,"mp",(int)mp,true,null,events);}
                 events.Add(new BattleEvent("Reaction",actor.Id,detail:r.Kind,position:r.Position,presentationId:"reaction."+r.Kind,cause:causal,surfaceIds:r.NodeIds));int cause=events.Count-1;
                 foreach(var id in r.UnitIds){if(!seen.Add((r.Kind,id)))continue;var u=State.Unit(id);
-                    switch(r.Kind){case "ignite":Apply(actor,u,"Burning",plan.Level,null,events);break;case "electrify":Shock(actor,u,events,cause);break;case "explode":Damage(actor,u,(double)pack.Rules["oozeExplosionDamage"],"fire",cause,events);break;
+                    switch(r.Kind){case "ignite":Apply(actor,u,"Burning",(int)plan.Level,null,events);break;case "electrify":Shock(actor,u,events,cause);break;case "explode":Damage(actor,u,(double)pack.Rules["oozeExplosionDamage"],"fire",cause,events);break;
                         case "extinguish":case "steam":foreach(var s in u.Statuses.Where(s=>s.Id=="Burning" || r.Kind=="steam" && s.Id=="Wet").ToArray())Remove(actor,u,s,events);break;}
                 }
             }
@@ -373,9 +488,9 @@ namespace Sin.BattleCore
                 surfaceIds:State.Surfaces.Nodes.Select(n=>n.Id).Where(id=>!existing.Contains(id)));
         }
         void Shock(UnitState src,UnitState u,List<BattleEvent> events,int? cause) {
-            Damage(src,u,(double)pack.Rules["electrifyDamage"],"lightning",cause,events);if(!Living(u))return;bool already=u.HasStatus("Shocked");
+            Damage(src,u,(double)pack.Rules["electrifyDamage"],"lightning",cause,events);if(!Living(u))return;
             Apply(src,u,"Shocked",0,null,events);if(!u.HasStatus("Shocked"))return;
-            Order(src,u,-1,false,events);if(!already)u.MoveMeters*=(double)pack.Rules["shockMoveMultiplier"];
+            Order(src,u,-1,false,events);
         }
         void RoundTick(bool start,List<BattleEvent> events)
         {
@@ -388,6 +503,7 @@ namespace Sin.BattleCore
                     }
                 },events);
             }
+            TickZones(start,events);
             if(!start)State.Surfaces.TickEnd();
         }
     }

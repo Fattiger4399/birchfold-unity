@@ -14,7 +14,7 @@ namespace Sin.BattleCore
             return actor.Equipment.Select(e=>(JObject)pack.Data["items"][(string)e["itemId"]]).FirstOrDefault(i=>(string)i["slot"]==(string)ins["slot"] &&
                 (tag==null || (i["tags"] as JArray)?.Values<string>().Contains(tag)==true) && (!counts.TryGetValue((string)i["id"],out int left) || left>=amount));
         }
-        bool CanInvoke(UnitState actor,JArray steps,int targets=1)
+        bool CanInvoke(UnitState actor,JArray steps,int targets=1,CastPlan plan=null)
         {
             int visits=0;
             var activeItems=new HashSet<string>(StringComparer.Ordinal);
@@ -25,6 +25,9 @@ namespace Sin.BattleCore
                 foreach(JObject i in list) {
                     if(i["if"]!=null)continue;
                     switch((string)i["op"]) {
+                        case "repeat":
+                            int repeats=Count(Expr.Number(i["count"],UnitState.RankEnv(plan?.Level??1)));for(int j=0;j<Math.Min(32,repeats);j++)if(!Walk((JArray)i["steps"],counts,count))return false;
+                            break;
                         case "save":
                             for(int k=0;k<((string)i["target"]=="targets" ? count : 1);k++) {
                                 var alt=new Dictionary<string,int>(counts); if(!Walk((JArray)i["onFail"],alt,count) || !Walk((JArray)i["onPass"],counts,count)) return false;
@@ -84,6 +87,14 @@ namespace Sin.BattleCore
                     Process("invokeItem",ctx,f=>{
                         FireOn(f,events); if(actor.ItemCounts.ContainsKey(itemId))actor.ItemCounts[itemId]-=amount;
                         events.Add(new BattleEvent("ItemUsed",actor.Id,target?.Id,amount,itemId,cause:plan?.Cause));
+                        if(plan!=null) {
+                            if(item["weapon"] is JObject weapon) {
+                                var value=weapon["damage"];plan.Weapon=new JObject {["damageType"]=weapon["damageType"],
+                                    ["damage"]=value is JObject?Expr.Number(value,env):(double)value};
+                                skillFrame.Ctx["weaponType"]=plan.Weapon["damageType"];skillFrame.Ctx["weaponDamage"]=plan.Weapon["damage"];
+                            }
+                            if(item["useTriggers"]!=null )plan.Invoked.Add(item);
+                        }
                         Steps((JArray)item["useSteps"],actor,target,plan,f,events);
                     },events); return;
                 case "save":
@@ -96,23 +107,25 @@ namespace Sin.BattleCore
                             ctx["saveValue"]=save; ctx["accuracy"]=accuracy;
                             chance=Expr.Number(pack.Formulas["saveChance"],new JObject { ["save"]=save,["accuracy"]=accuracy,["adjust"]=ctx["adjust"] });
                         }
-                        ctx["chance"]=chance=Math.Min(1,Math.Max(0,chance)); double roll=rng.Next();
+                        ctx["chance"]=chance=Math.Min(1,Math.Max(0,chance)); double roll=RollPercent(target);
                         int adv=Math.Sign((double)ctx["advantage"]-(double)ctx["disadvantage"]);
                         if(adv!=0) { double other=rng.Next(); roll=adv>0 ? Math.Min(roll,other) : Math.Max(roll,other); }
                         ctx["roll"]=roll;ctx["passed"]=roll<chance ? 1 : 0; FireOn(f,events);
-                        bool passed=(int)ctx["passed"]==1; events.Add(new BattleEvent("Save",actor.Id,target.Id,detail:passed?"pass":"fail",cause:plan?.Cause));
-                        if(ins[passed?"onPass":"onFail"] is JArray branch)Steps(branch,actor,target,plan,f,events);
+                        bool passed=(int)ctx["passed"]==1;
+                        if(ins["againstStatus"]!=null && pack.Statuses[(string)ins["againstStatus"]]["forcedFailStat"] is JToken penalty && target.Stat((string)penalty)>0)passed=false; events.Add(new BattleEvent("Save",actor.Id,target.Id,detail:passed?"pass":"fail",cause:plan?.Cause));
+                        if(ins[passed?"onPass":"onFail"] is JArray branch)Steps(branch,actor,target,plan,f,events,env);
                     },events); return;
-                default: throw new InvalidOperationException("Unknown instruction: "+op);
+                default: RosterOp(ins,actor,target,env,plan,frame,events);return;
             }
             double CheckValue(string key,UnitState unit)
             {
                 var inputs=(JObject)env.DeepClone(); foreach (var stat in pack.StatNames) inputs[stat]=unit.Stat(stat);
-                if(key=="save") inputs["skillLevel"]=0;
+                if(key=="save") inputs["SL"]=inputs["skillLevel"]=0;
                 string attr=(key=="save" ? "SAVE_" : "DEBUFF_")+((string)ins["kind"]).ToUpperInvariant()+(key=="save" ? "" : "_ACCURACY");
                 if(ins[key+"Params"] is JObject args)foreach(var p in args.Properties())inputs[p.Name]=Expr.Number(p.Value,env);
                 inputs["base"]=Expr.Number(ins[key+"Base"],inputs); inputs["panel"]=unit.PercentBucket(attr+"_PCT",false); inputs["status"]=unit.PercentBucket(attr+"_PCT",true);
-                inputs["item"]=0; inputs["flats"]=unit.Stat(attr); return Expr.Number(pack.Formulas[(string)ins[key+"Formula"]],inputs);
+                inputs["item"]=0; inputs["flats"]=unit.Stat(attr);
+                if(key=="debuffAccuracy" && ins["againstStatus"]!=null && pack.Statuses[(string)ins["againstStatus"]]["accuracyStat"] is JToken extra)inputs["flats"]=(double)inputs["flats"]+unit.Stat((string)extra); return Expr.Number(pack.Formulas[(string)ins[key+"Formula"]],inputs);
             }
         }
     }

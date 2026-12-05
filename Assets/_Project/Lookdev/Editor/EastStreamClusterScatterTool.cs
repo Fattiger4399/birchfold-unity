@@ -10,6 +10,7 @@ using Survey = EastStreamScatterSurvey;
 
 public static class EastStreamClusterScatterTool
 {
+    internal static void BuildNormalized(GameObject root, EastStreamScatterSurvey survey) => EastStreamWoodland.Build(root,survey);
     sealed class Prototype
     {
         internal Batch.Part[] parts;

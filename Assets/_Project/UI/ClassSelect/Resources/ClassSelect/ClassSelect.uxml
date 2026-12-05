@@ -1,0 +1,47 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <Style src="ClassSelect.uss" />
+    <Style src="../../../BattleHUD/SkillFacts.uss" />
+    <ui:VisualElement name="classSelect" class="origins">
+        <ui:VisualElement class="folio">
+            <ui:VisualElement class="index">
+                <ui:Label class="eyebrow" text="第一章　/　桦坡村" />
+                <ui:Label class="index-title" text="选择出身" />
+                <ui:VisualElement name="classCards" class="index-list" />
+            </ui:VisualElement>
+            <ui:ScrollView name="dossierScroll" class="dossier-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
+                <ui:VisualElement class="page">
+                    <ui:VisualElement class="profile">
+                        <ui:Image name="portrait" class="portrait" scale-mode="ScaleAndCrop" />
+                        <ui:VisualElement class="biography">
+                            <ui:Label name="englishName" class="roman" />
+                            <ui:Label name="className" class="name" />
+                            <ui:Label name="summary" class="summary" />
+                            <ui:Label name="background" class="body" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="traits">
+                        <ui:VisualElement class="stats-block">
+                            <ui:Label text="基础属性" class="section" />
+                            <ui:VisualElement name="stats" class="stats" />
+                        </ui:VisualElement>
+                        <ui:VisualElement class="passive-block">
+                            <ui:Label text="职业被动" class="section" />
+                            <ui:Label name="passiveName" class="passive-name" />
+                            <ui:Label name="passive" class="body" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label text="初始技能" class="skill-heading" />
+                    <ui:VisualElement name="skillCards" class="skill-cards" />
+                    <ui:VisualElement name="skillTooltip" class="inspector">
+                        <ui:Label name="skillName" class="tip-title" />
+                        <ui:VisualElement name="skillFacts" class="skill-facts" />
+                        <ui:Label name="skillDescription" class="tip-body" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="actions">
+                        <ui:Button name="confirmClass" text="以此职业开战" class="confirm" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:ScrollView>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

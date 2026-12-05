@@ -10,6 +10,11 @@ public sealed class EastStreamPreview : EditorWindow
     static void A() => Open(0);
     [MenuItem("Sin/Lookdev/View B - Creek Eye")]
     static void B() => Open(1);
+    [MenuItem("Sin/Lookdev/V2 Views/01 Autumn Path")] static void PathView()=>V2(0);
+    [MenuItem("Sin/Lookdev/V2 Views/02 Pine Creek")] static void CreekView()=>V2(1);
+    [MenuItem("Sin/Lookdev/V2 Views/03 Forest Floor")] static void FloorView()=>V2(2);
+    [MenuItem("Sin/Lookdev/V2 Views/04 Tactical 45")] static void TacticalView()=>V2(3);
+    static void V2(int index) {EastStreamV2.OpenReview();Open(index); }
     static void Open(int index) { var w = GetWindow<EastStreamPreview>("EastStream A/B"); w.view = index; w.Show(); w.Repaint(); }
     int view, primedViews, ownerID;
     RenderTexture target;
@@ -19,9 +24,13 @@ public sealed class EastStreamPreview : EditorWindow
     {
         var root = EastStreamSlice.Root();
         if (!root || EditorApplication.isPlayingOrWillChangePlaymode) { EditorGUILayout.HelpBox("请在 Edit Mode 打开已生成样板的 Birchfold_Main。", MessageType.Info); return; }
-        GUILayout.BeginHorizontal(); view = GUILayout.Toolbar(view, new[]{"A · 45° 战术", "B · 溪岸视线"});
+        bool v2=root.scene.path==EastStreamV2.ScenePath;
+        var labels=v2?new[]{"秋径","松溪","林下","战术"}:new[]{"A · 45° 战术", "B · 溪岸视线"};
+        GUILayout.BeginHorizontal(); view = GUILayout.Toolbar(Mathf.Clamp(view,0,labels.Length-1), labels);
         if (GUILayout.Button(root.activeSelf ? "对比：改造后 → 原场景" : "对比：原场景 → 改造后")) EastStreamSlice.Toggle(); GUILayout.EndHorizontal();
-        var cam = root.GetComponentsInChildren<Camera>(true).OrderBy(c => c.name).ElementAt(view);
+        var cams=root.GetComponentsInChildren<Camera>(true);
+        var cam = v2?cams.SingleOrDefault(c=>c.name==EastStreamV2.Names[view]):cams.OrderBy(c=>c.name).ElementAt(view);
+        if(!cam){EditorGUILayout.HelpBox("请先构建 V2 切片。",MessageType.Info);return;}
         var rect = GUILayoutUtility.GetAspectRect(16f/9);
         if (Event.current.type != EventType.Repaint) return;
         if (!target) { target = new RenderTexture(1280,720,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB) { hideFlags = HideFlags.HideAndDontSave }; target.Create(); }

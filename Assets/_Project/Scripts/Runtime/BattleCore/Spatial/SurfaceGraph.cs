@@ -41,7 +41,7 @@ namespace Sin.BattleCore
             UnitIds=Array.AsReadOnly(units.Distinct(StringComparer.Ordinal).OrderBy(id=>id,StringComparer.Ordinal).ToArray());
         }
     }
-    public sealed class SurfaceGraph
+    public sealed partial class SurfaceGraph
     {
         readonly SortedDictionary<string,SurfaceNode> nodes=new SortedDictionary<string,SurfaceNode>(StringComparer.Ordinal);
         int sequence;
@@ -49,16 +49,16 @@ namespace Sin.BattleCore
         public void Add(SurfaceNode node) => nodes.Add(node.Id,node.Copy());
         public SurfaceGraph Clone()
         {
-            var g=new SurfaceGraph { sequence=sequence };
+            var g=new SurfaceGraph { sequence=sequence, zones=zones.Select(z=>z.Copy()).ToList() };
             foreach (var n in nodes.Values) g.Add(n);
             return g;
         }
         internal Action CaptureRollback()
         {
-            int cursor=sequence;
+            int cursor=sequence; var savedZones=zones.Select(z=>z.Copy()).ToList();
             var before=nodes.Values.Select(n=>(original:n, saved:n.Copy())).ToArray();
             return ()=> {
-                sequence=cursor; nodes.Clear();
+                zones=savedZones; sequence=cursor; nodes.Clear();
                 foreach(var (n,s) in before) {
                     n.Kind=s.Kind; n.Owner=s.Owner; n.Remaining=s.Remaining; n.IsStatic=s.IsStatic;
                     n.SuppressedTurns=s.SuppressedTurns; n.WaterRemaining=s.WaterRemaining; n.WaterOwner=s.WaterOwner; n.RecoverySteam=s.RecoverySteam;
@@ -192,6 +192,12 @@ namespace Sin.BattleCore
             }
             if(!quenched) Spawn(element,footprint,owner,turns);
             return result;
+        }
+        internal SurfaceReaction NeutralizeOoze(SpatialShape footprint)
+        {
+            var ids=nodes.Values.Where(n=>n.Kind==SurfaceKind.PurpleOoze && footprint.Intersects(n.Shape)).Select(n=>n.Id).ToArray();
+            foreach(var id in ids)nodes.Remove(id);
+            return ids.Length==0 ? null : new SurfaceReaction("dilute",footprint.A,ids,Array.Empty<string>());
         }
         public void TickEnd()
         {

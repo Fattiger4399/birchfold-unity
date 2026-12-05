@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Scanned ground
+  m_Shader: {fileID: 4800000, guid: 9db0662eaf434de4890d2bbca6fe2d64, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _AO0:
+        m_Texture: {fileID: 2800000, guid: 99d40daef0536a24cb6cdde89c4862be, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AO1:
+        m_Texture: {fileID: 2800000, guid: af4b6962d969478499d9c0796b7b4064, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AO2:
+        m_Texture: {fileID: 2800000, guid: a6b1e721a74bb924dbc49645ff75d2ea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _AO3:
+        m_Texture: {fileID: 2800000, guid: 906307cee3ed5764197e923fcbe3a8e8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Color0:
+        m_Texture: {fileID: 2800000, guid: f3bbe5fcaa6bb784b8604b5b7e063dfa, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Color1:
+        m_Texture: {fileID: 2800000, guid: 34d2d13e7567c414f87a31ba2ec36541, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Color2:
+        m_Texture: {fileID: 2800000, guid: dfab6a70142d06e46a638fbfa9a0a1ac, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Color3:
+        m_Texture: {fileID: 2800000, guid: 96baebb19ea71ab4ab63bd9fd2bb5378, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalGL0:
+        m_Texture: {fileID: 2800000, guid: 892945da982852c41a5f42d6316a8030, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalGL1:
+        m_Texture: {fileID: 2800000, guid: 3897d3933f7875c49aa1c2ac1f579035, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalGL2:
+        m_Texture: {fileID: 2800000, guid: 84e783296153a7945bb37ffafe44c094, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalGL3:
+        m_Texture: {fileID: 2800000, guid: 94b4addeb8629cd44ad8e454551f8e4d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Roughness0:
+        m_Texture: {fileID: 2800000, guid: bad672bd2c7f23a45babbb4e4a1e8872, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Roughness1:
+        m_Texture: {fileID: 2800000, guid: 4da16a9d1689ffe4fb779c51b3df61fb, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Roughness2:
+        m_Texture: {fileID: 2800000, guid: ea9a302cd34996b41a20eb8e7c2df143, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Roughness3:
+        m_Texture: {fileID: 2800000, guid: 93c69eb9d37800e45a9b83d5a32ac4ba, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Scale0: 0.5
+    - _Scale1: 0.76923317
+    - _Scale2: 0.4608295
+    - _Scale3: 0.3332253
+    m_Colors: []
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

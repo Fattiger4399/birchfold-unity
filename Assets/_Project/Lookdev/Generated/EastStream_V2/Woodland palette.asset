@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 85a7f53e9417c634d9cb52c33983d759, type: 3}
+  m_Name: Woodland palette
+  m_EditorClassIdentifier: 
+  RiverbedPebbles:
+  - {fileID: 8123989256026984935, guid: e3ea4da5571be434691e3564da4f4a05, type: 3}
+  - {fileID: 7337134109501631403, guid: 4f6a2a749a01ed84286f76403e442fad, type: 3}
+  WetBankRocks:
+  - {fileID: 923158471402113993, guid: 16f58d3189080c444978922660897e28, type: 3}
+  - {fileID: 7252420809490817423, guid: 6313c7455dd9f8744969116eccd57393, type: 3}
+  - {fileID: 87500548356176459, guid: a1fd48b3da74b364e84ab8b597931211, type: 3}
+  - {fileID: 1494187753433035108, guid: db3bcd14d8e735a4ca9f75ebe17a4efa, type: 3}
+  BankReeds:
+  - {fileID: 8167227232808818022, guid: cc11d114da7b1c643970598a3613f077, type: 3}
+  - {fileID: 2536312542718274199, guid: cfe0a0ed6fd96274d8eb5ed64af42200, type: 3}
+  - {fileID: 4448132397390171064, guid: a257e4576284e9b469118794e7afdf52, type: 3}
+  UnderstoryFerns:
+  - {fileID: 4971534407187772820, guid: f7fc5a9b1586ae147ae1c7c875611156, type: 3}
+  - {fileID: 3996929049493970153, guid: f40a763bef424fa4aa053a1de2081bf1, type: 3}
+  - {fileID: 6201162612583094236, guid: e35187198795b774a90ceebe2adbf4b9, type: 3}
+  - {fileID: 1329989723640926553, guid: f016121f071fa8c4297a15030528c201, type: 3}
+  ClusterGrass:
+  - {fileID: 1075594880436392979, guid: 37bcb29d91f0b164cb004ccf59b0adf0, type: 3}
+  - {fileID: 7912965173901927445, guid: 0f27122f0644e9d4ebb2eb4604fa833b, type: 3}
+  - {fileID: 7234753410275401616, guid: ef2a424e7b0b1cd4483790bbd3c1a450, type: 3}
+  - {fileID: 3845490941426919734, guid: ae71c1ec220581f479f2dccf483309c9, type: 3}
+  - {fileID: 4398531412901250790, guid: 33f4e77d38ef5d24c8dcfe7e2a1096d6, type: 3}
+  FallenBranches:
+  - {fileID: 6699530943615609345, guid: 8a17f6fd0ae09c24197837d14c15a55b, type: 3}
+  - {fileID: 4400452953017850966, guid: cbb966da0c72c0647a9d1635ccce824d, type: 3}
+  - {fileID: 4319721940842474140, guid: b63cc4ee20ce97d4d84aa981cd2c4b7d, type: 3}
+  - {fileID: 7659203706633002313, guid: abed4e188259f8648b718f435f514664, type: 3}
+  - {fileID: 8882740094085310084, guid: a3ba448cb1d1af7479785fbfdf501a11, type: 3}
+  - {fileID: 5891048592646543000, guid: 903458c5e94a87e4ca6e87ff1ffa90de, type: 3}
+  - {fileID: 2091537581367627333, guid: 4a4ba5fa0e3f4a142907a7b86d67e79a, type: 3}
+  - {fileID: 6519311282847289907, guid: 23732978d1a28254b9c5d175dd736596, type: 3}
+  HeroTrees:
+  - {fileID: 6521760146228039764, guid: ba7d8455291fd4446bebaca76fbb4a6e, type: 3}
+  - {fileID: 1326978196347732850, guid: 41a725db7c83b964a8e8218776be67f9, type: 3}
+  - {fileID: 1754686966761726786, guid: db406162713d8df41a7615bc3f582e09, type: 3}
+  ShrubsAndSaplings:
+  - {fileID: 1288978992617327964, guid: 4f201a4d04788434faa5ebb080e71599, type: 3}
+  - {fileID: 8521563904786970736, guid: 96aef85f477f103469cffab92284d73a, type: 3}
+  - {fileID: 8406483335206663923, guid: beff38885f55e5e45bab8aa9a43ae6fe, type: 3}
+  - {fileID: 2536032021926876039, guid: d0d0a8fc37439c242a84ff9f79019119, type: 3}
+  - {fileID: 907195077617382258, guid: 993440ec0998fda49a5baf8877287fb1, type: 3}
+  - {fileID: 4067669374374823770, guid: 58c8aa6c8ac820e4382f9ce4e91108fb, type: 3}
+  AutumnBroadleaves:
+  - {fileID: 3544763629276368094, guid: d40293e3740503449a698457b0a05c4f, type: 3}
+  - {fileID: 5334091682000727674, guid: 7da689a5d4883a0488054ed8cd57e6d9, type: 3}
+  - {fileID: 7202356145220444342, guid: d7cbabce9ded5fd4080e96cef359ed34, type: 3}
+  - {fileID: 2293561934360586606, guid: 33d6855ba7b20884ab32bb2a0b72438a, type: 3}
+  - {fileID: 2366722531851640464, guid: 4f3b7b33f4cc825449037672d347dd46, type: 3}

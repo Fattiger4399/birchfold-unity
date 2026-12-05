@@ -9,6 +9,10 @@ using UnityEngine.SceneManagement;
 public sealed class EastStreamLook : MonoBehaviour
 {
     public EastStreamDaylight daylight;
+    public Material cloudSky;
+    Material previousSky;
+    static readonly int CloudVisibility=Shader.PropertyToID("_EastStreamCloudVisibility");
+    float previousVisibility;
     [HideInInspector] public Light sun;
     [HideInInspector] public UniversalRendererData sliceRenderer;
     [HideInInspector] public UniversalAdditionalCameraData[] cameras;
@@ -31,12 +35,21 @@ public sealed class EastStreamLook : MonoBehaviour
     {
         if (nesting++ != 0 || !sun || !daylight || !daylight.active || SceneManager.GetActiveScene() != gameObject.scene || !(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)) return;
         applied = true;
+        if (cloudSky) {
+            previousSky = RenderSettings.skybox; RenderSettings.skybox = cloudSky;
+            previousVisibility=Shader.GetGlobalFloat(CloudVisibility);Shader.SetGlobalFloat(CloudVisibility,1);
+        }
         rotation = sun.transform.rotation; lightBounds = sun.boundingSphereOverride; direct = sun.color; power = sun.intensity; shadows = sun.shadows; strength = sun.shadowStrength; temperature = sun.useColorTemperature;
         ambient = RenderSettings.ambientMode; s = RenderSettings.ambientSkyColor; h = RenderSettings.ambientEquatorColor; g = RenderSettings.ambientGroundColor;
         fogOn = RenderSettings.fog; fog = RenderSettings.fogColor; fogMode = RenderSettings.fogMode; near = RenderSettings.fogStartDistance; far = RenderSettings.fogEndDistance;
         sun.transform.rotation = Quaternion.Euler(daylight.elevation.value,daylight.azimuth.value,0); sun.color = daylight.sunlight.value; sun.useColorTemperature = false; sun.intensity = daylight.intensity.value; sun.shadows = LightShadows.Soft; sun.shadowStrength = daylight.shadowStrength.value;
         RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = daylight.sky.value; RenderSettings.ambientEquatorColor = daylight.horizon.value; RenderSettings.ambientGroundColor = daylight.ground.value;
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = daylight.fogNear.value; RenderSettings.fogEndDistance = Mathf.Max(daylight.fogNear.value+1,daylight.fogFar.value); RenderSettings.fogColor = daylight.mist.value;
+        if (cloudSky) {
+            RenderSettings.fogStartDistance = 75; RenderSettings.fogEndDistance = 680;
+            sun.transform.rotation = Quaternion.Euler(37,115,0);
+            sun.shadowStrength = .70f;
+        }
         var list = urp.rendererDataList;
         if (switched == null || switched.Length != cameras.Length) switched = new bool[cameras.Length];
         for (int i = 0; i < list.Length; i++) if (list[i] == sliceRenderer) {
@@ -53,6 +66,7 @@ public sealed class EastStreamLook : MonoBehaviour
     {
         if (!applied) return;
         applied = false;
+        if (cloudSky) { RenderSettings.skybox = previousSky; Shader.SetGlobalFloat(CloudVisibility,previousVisibility); }
         if (sun) { sun.transform.rotation = rotation; sun.color = direct; sun.intensity = power; sun.shadows = shadows; sun.shadowStrength = strength; sun.useColorTemperature = temperature; sun.boundingSphereOverride = lightBounds; }
         RenderSettings.ambientMode = ambient; RenderSettings.ambientSkyColor = s; RenderSettings.ambientEquatorColor = h; RenderSettings.ambientGroundColor = g;
         RenderSettings.fog = fogOn; RenderSettings.fogColor = fog; RenderSettings.fogMode = fogMode; RenderSettings.fogStartDistance = near; RenderSettings.fogEndDistance = far;

@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="BattleHud.uss" />
+    <Style src="SkillFacts.uss" />
     <ui:VisualElement name="battleHudRoot" picking-mode="Ignore">
         <ui:VisualElement class="top-bank" picking-mode="Ignore">
             <ui:VisualElement name="turnOrderBar" class="panel" picking-mode="Position">
@@ -20,6 +21,7 @@
         <ui:VisualElement class="dock-anchor" picking-mode="Ignore">
             <ui:VisualElement name="skillTooltip" class="panel is-hidden" picking-mode="Ignore">
                 <ui:Label name="tooltipName" picking-mode="Ignore" />
+                <ui:VisualElement name="tooltipFacts" class="skill-facts" picking-mode="Ignore" />
                 <ui:Label name="tooltipDescription" picking-mode="Ignore" />
                 <ui:Label name="tooltipStats" picking-mode="Ignore" />
             </ui:VisualElement>

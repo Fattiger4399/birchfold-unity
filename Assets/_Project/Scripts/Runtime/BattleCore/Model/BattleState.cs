@@ -18,7 +18,7 @@ namespace Sin.BattleCore
         internal StatusInstance Clone() => new StatusInstance { Id=Id, SourceId=SourceId, Remaining=Remaining, Level=Level, Values=(JObject)Values.DeepClone() };
     }
 
-    public sealed class UnitState
+    public sealed partial class UnitState
     {
         readonly ChapterPack pack;
         public UnitDef Def { get; }
@@ -53,7 +53,9 @@ namespace Sin.BattleCore
         public int Secondary { get; internal set; }
         public int Reaction { get; internal set; }
         public double MoveMeters { get; internal set; }
-        internal int PresetCursor, JoinedRound;
+        internal int PresetCursor, JoinedRound, LastReactionRound = -1;
+        internal double NextMoveBonus;
+        internal bool UsedDisengage;
         internal bool SummonActNow;
         internal int? SummonRemaining;
         internal Dictionary<string,int> ItemCounts = new Dictionary<string,int>(StringComparer.Ordinal);
@@ -73,16 +75,35 @@ namespace Sin.BattleCore
         public IReadOnlyList<StatusInstance> ActiveStatuses => Statuses.AsReadOnly();
         public bool HasStatus(string id) => Statuses.Any(s => s.Id == id);
         public bool HasFlag(string flag) => Statuses.Any(s => (pack.Statuses[s.Id]?["flags"] as JArray)?.Values<string>().Contains(flag) == true);
+        internal double Strength(StatusInstance s) {
+            double value=s.Value("strength");
+            if(pack.Statuses[s.Id]["strengthFrom"] is JObject rule && rule["minLevel"]!=null && s.Level>=(int)rule["minLevel"])
+                value+=Statuses.Where(other=>other.Id==(string)rule["statusId"]).Sum(other=>other.Value("strength"));
+            return value;
+        }
         double StatusStat(StatusInstance s,string name)
         {
             var v=pack.Statuses[s.Id]?["stats"]?[name];
-            return v == null ? 0 : v is JObject ? Expr.Number(v,new JObject { ["skillLevel"]=s.Level }) : (double)v;
+            if(v==null)return 0;
+            if(v is not JObject)return (double)v;
+            var env=RankEnv(s.Level,Strength(s));
+            if(pack.Statuses[s.Id]["strengthFrom"] is JObject source)
+                env["linkedStrength"]=Statuses.Where(other=>other.Id==(string)source["statusId"]).Sum(other=>other.Value("strength"));
+            else env["linkedStrength"]=0;
+            return Expr.Number(v,env);
         }
-        public double Stat(string name,double fallback=0) => Def.Stat(name,fallback) + Statuses.Sum(s=>StatusStat(s,name));
+        public double Stat(string name,double fallback=0)
+        {
+            double value = Def.Stat(name,fallback) + ExtraStat(name) + Statuses.Sum(s=>StatusStat(s,name));
+            var passive = Def.Passive;
+            if (name == "MAG" && passive?["burdens"] is JArray burdens)
+                value *= 1 + (double)passive["magPerKind"] * burdens.Values<string>().Count(HasStatus);
+            return value;
+        }
         internal double PercentBucket(string name,bool status)
         {
             double baseline=name.EndsWith("_RESIST_PCT",StringComparison.Ordinal) ? 0 : 100;
-            if (!status) return (Def.Stat(name,baseline)-baseline)/100;
+            if (!status) return (Def.Stat(name,baseline)+ExtraStat(name)-baseline)/100;
             if (Statuses.Count==0) return 0;
             var values=Statuses.Select(s=>StatusStat(s,name)/100).Where(v=>v!=0).OrderByDescending(Math.Abs);
             double decay=(double?)pack.Rules["statusDecay"] ?? 1, positive=1, negative=1, sum=0;
@@ -96,10 +117,16 @@ namespace Sin.BattleCore
         internal UnitState(ChapterPack pack, JObject placement)
         {
             this.pack=pack; Id=(string)placement["id"]; Def=pack.Units[(string)placement["unitId"]];
+            Learn(); Damage=(int?)placement["initialDamage"]??0;
             FactionId=(string)placement["factionId"]; ControlMode=(ControlMode)Enum.Parse(typeof(ControlMode),(string)placement["controlMode"]);
             OwnerUnitId=(string)placement["ownerUnitId"]; DespawnOnOwnerDeath=(bool?)placement["despawnOnOwnerDeath"] ?? false;
             NonCombatant=(bool?)placement["nonCombatant"] ?? false;
             var p=placement["position"]; Position=new Vec3((double)p[0],(double)p[1],(double)p[2]);
+            if(placement["startingStatuses"] is JArray initial) foreach(string id in initial.Values<string>()) {
+                var status=new StatusInstance { Id=id, SourceId=Id, Remaining=(int?)pack.Statuses[id]["duration"], Level=1 };
+                if(pack.Statuses[id]["values"] is JObject values)foreach(var entry in values.Properties())status.Values[entry.Name]=entry.Value["initial"];
+                Statuses.Add(status);
+            }
             foreach (var e in Equipment) {
                 string id=(string)e["itemId"]; var item=pack.Data["items"][id];
                 var count=(int?)e["count"] ?? (int?)item["battleUses"]; if (count.HasValue) ItemCounts.Add(id,count.Value);
@@ -107,7 +134,7 @@ namespace Sin.BattleCore
         }
         internal UnitState Clone()
         {
-            var copy=(UnitState)MemberwiseClone(); copy.Statuses=Statuses.Select(s=>s.Clone()).ToList(); copy.OnceUsed=new HashSet<int>(OnceUsed); copy.ItemCounts=new Dictionary<string,int>(ItemCounts,StringComparer.Ordinal); return copy;
+            var copy=(UnitState)MemberwiseClone(); copy.learned=new Dictionary<string,int>(learned); copy.Statuses=Statuses.Select(s=>s.Clone()).ToList(); copy.OnceUsed=new HashSet<int>(OnceUsed); copy.ItemCounts=new Dictionary<string,int>(ItemCounts,StringComparer.Ordinal); return copy;
         }
         internal void Restore(UnitState before, StatusInstance[] originalStatuses)
         {
@@ -116,6 +143,8 @@ namespace Sin.BattleCore
             Damage=before.Damage; MpSpent=before.MpSpent; Alive=before.Alive; Initiative=before.Initiative;
             Order=before.Order; Primary=before.Primary; Secondary=before.Secondary; Reaction=before.Reaction; MoveMeters=before.MoveMeters;
             PresetCursor=before.PresetCursor; JoinedRound=before.JoinedRound; SummonActNow=before.SummonActNow; SummonRemaining=before.SummonRemaining;
+            LastReactionRound=before.LastReactionRound; NextMoveBonus=before.NextMoveBonus; UsedDisengage=before.UsedDisengage;
+            learned=before.learned; Stance=before.Stance; Declaration=before.Declaration;
             ItemCounts=before.ItemCounts; OnceUsed=before.OnceUsed;
             Statuses.Clear();
             for (int i=0; i<originalStatuses.Length; i++) {
@@ -147,13 +176,13 @@ namespace Sin.BattleCore
             units=enc["units"].Cast<JObject>().Select(p=>new UnitState(pack,p)).ToList(); Units=units.AsReadOnly(); byId=units.ToDictionary(u=>u.Id,StringComparer.Ordinal);
             CoreUnitIds=Array.AsReadOnly(enc["coreUnitIds"].Values<string>().ToArray());
             Hostility=new HostilityMatrix(); foreach (var pair in enc["hostilities"]) Hostility.Set((string)pair[0],(string)pair[1],true);
-            Surfaces=SurfaceGraph.Load((JArray)enc["surfaces"]);
+            Surfaces=SurfaceGraph.Load((JArray)enc["surfaces"]); foreach(var u in units) BindZones(u);
         }
         BattleState(BattleState other)
         {
             Pack=other.Pack; EncounterId=other.EncounterId; CoreUnitIds=other.CoreUnitIds;
             units=other.units.Select(u=>u.Clone()).ToList(); Units=units.AsReadOnly(); byId=units.ToDictionary(u=>u.Id,StringComparer.Ordinal);
-            Hostility=other.Hostility.Clone(); Surfaces=other.Surfaces.Clone(); Round=other.Round; Phase=other.Phase; Winner=other.Winner;
+            Hostility=other.Hostility.Clone(); Surfaces=other.Surfaces.Clone(); foreach(var u in units) BindZones(u); Round=other.Round; Phase=other.Phase; Winner=other.Winner;
         }
         JObject Aggregate(IEnumerable<StatusInstance> instances)
         {
@@ -173,7 +202,7 @@ namespace Sin.BattleCore
         }
         internal JObject Snapshot(UnitState u)
         {
-            var skills=new JObject(); foreach(var id in u.Def.Skills.Values<string>()) skills[id]=1;
+            var skills=new JObject(); foreach(var id in u.Def.Skills.Values<string>()) skills[id]=u.SkillLevel(id);
             var templates=new JObject(); var tags=new JObject(); var positions=new JObject(); var values=new JObject();
             var children=Units.Where(c=>c.OwnerUnitId==u.Id && c.Alive && !c.Dying).ToList();
             var keyed=children.SelectMany(c=>new[]{c.Def.Id}.Concat(c.Def.Data["tags"]?.Values<string>() ?? Enumerable.Empty<string>())).Distinct(StringComparer.Ordinal);
@@ -208,6 +237,10 @@ namespace Sin.BattleCore
                 Hostility.Restore(hostility); restoreSurfaces();
             };
         }
-        internal UnitState Spawn(JObject placement) { var unit=new UnitState(Pack,placement); byId.Add(unit.Id,unit); units.Add(unit); return unit; }
+        void BindZones(UnitState u) {
+            u.ZoneStat=name=>Surfaces.AuraStat(u,name);
+            u.WoundedAllies=threshold=>units.Count(a=>a!=u && a.FactionId==u.FactionId && a.Alive && (a.Dying || a.HP<a.MaxHP*threshold));
+        }
+        internal UnitState Spawn(JObject placement) { var unit=new UnitState(Pack,placement); BindZones(unit); byId.Add(unit.Id,unit); units.Add(unit); return unit; }
     }
 }

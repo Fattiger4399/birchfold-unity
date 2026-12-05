@@ -1,0 +1,78 @@
+.origins {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    padding: 18px;
+    background-color: rgba(16, 25, 26, 0.96);
+    color: #eadfc9;
+}
+.folio {
+    flex-direction: row;
+    width: 100%;
+    max-width: 1320px;
+    height: 764px;
+    max-height: 100%;
+    background-color: #202724;
+    border-width: 1px;
+    border-color: #877551;
+}
+.index {
+    width: 21%; min-width: 170px; flex-shrink: 0;
+    padding: 32px 15px 24px;
+    border-right-width: 1px; border-right-color: #8d7956;
+    background-color: #222d2c;
+}
+.eyebrow, .index-title { margin-left: 10px; white-space: normal; }
+.eyebrow { color: #c5ad7c; font-size: 13px; }
+.index-title { margin-top: 7px; margin-bottom: 29px; color: #f4e4c2; font-size: 32px; }
+.origin-card, .ability, .confirm {
+    background-image: none; border-radius: 0; margin: 0;
+    border-width: 1px; border-color: #5e6253;
+}
+.origin-card {
+    flex-direction: row; align-items: center; justify-content: flex-start;
+    margin-bottom: 8px; padding: 9px 8px;
+    background-color: #293331;
+}
+.origin-card:hover, .origin-card:focus, .ability:hover, .ability:focus { border-color: #e3c88c; }
+.origin-card.current { background-color: #41473a; border-color: #c7a561; border-left-width: 4px; }
+.origin-icon { width: 42px; height: 48px; margin-right: 9px; }
+.origin-label { color: #f6e5c7; font-size: 18px; white-space: normal; }
+.dossier-scroll { flex-grow: 1; flex-basis: 0; min-width: 0; }
+.page { padding: 21px; }
+.profile { flex-direction: row; align-items: stretch; background-color: #e1cba3; }
+.portrait { width: 28%; height: 212px; flex-shrink: 0; background-color: #24251f; }
+.biography { flex-grow: 1; flex-basis: 0; justify-content: center; padding: 17px 20px; }
+.roman { color: #745337; font-size: 13px; letter-spacing: 1.5px; white-space: normal; }
+.name { margin: 3px 0 7px; font-size: 32px; color: #302a22; -unity-font-style: bold; white-space: normal; }
+.summary { font-size: 17px; color: #443724; white-space: normal; margin-bottom: 6px; }
+.body { font-size: 15px; color: #483e30; white-space: normal; }
+.traits { flex-direction: row; padding: 15px 19px; background-color: #d6c4a3; border-top-width: 2px; border-top-color: #ab936c; }
+.stats-block, .passive-block { flex-basis: 0; flex-grow: 1; min-width: 0; }
+.stats-block { margin-right: 17px; padding-right: 14px; border-right-width: 1px; border-right-color: #ac9470; }
+.section { color: #705336; font-size: 13px; -unity-font-style: bold; }
+.stats { flex-direction: row; flex-wrap: wrap; }
+.stat { width: 33%; padding-right: 7px; margin-top: 6px; }
+.stat-label { font-size: 14px; color: #3d3427; white-space: normal; }
+.stat-track { margin-top: 2px; height: 3px; background-color: #af9c79; }
+.stat-fill { height: 100%; background-color: #716039; }
+.passive-name { font-size: 19px; margin: 2px 0; color: #352c20; }
+.skill-heading { margin: 14px 0 6px; font-size: 16px; color: #e8d7b1; }
+.skill-cards { flex-direction: row; flex-wrap: wrap; }
+.ability { flex-grow: 1; flex-basis: 0; min-width: 95px; margin: 0 2px 4px; padding: 7px 5px; background-color: #2c3937; }
+.ability.current { background-color: #4b4938; border-color: #c7ac70; }
+.ability-name { font-size: 16px; color: #f2e4c6; white-space: normal; }
+.ability-action { font-size: 12px; color: #d2c8ae; }
+.inspector { margin-top: 4px; padding: 9px 14px 12px; border-left-width: 2px; border-left-color: #b39964; background-color: #303732; }
+.tip-title { color: #f0dbaf; font-size: 17px; }
+.tip-body { margin-top: 3px; color: #e6dfce; font-size: 15px; white-space: normal; }
+.actions { align-items: flex-end; margin-top: 13px; }
+.confirm { background-color: #cfb57a; color: #232820; font-size: 17px; padding: 7px 25px; }
+.confirm:hover, .confirm:focus { background-color: #ead19a; border-color: #fff0c5; }
+.small .page { padding: 10px; }
+.small .index { width: 160px; min-width: 0; padding: 15px 7px; }
+.small .origin-icon { width: 28px; height: 35px; }
+.small .traits { flex-direction: column; }
+.small .stats-block { margin: 0 0 10px; border-right-width: 0; }
+.small .stats-block, .small .passive-block { flex-basis: auto; }
+.small .biography { padding: 12px; }

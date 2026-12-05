@@ -30,6 +30,7 @@ namespace Sin.BattleCore
             this.spatial = spatial ?? throw new ArgumentNullException(nameof(spatial));
             rng = new BattleRng(seed);
             State = new BattleState(pack, encounterId);
+            foreach(var unit in State.Units)RefreshCharges(unit,false);
         }
 
         // Calling Advance acknowledges playback of the previous batch; no process stack spans two calls.
@@ -85,10 +86,11 @@ namespace Sin.BattleCore
         void Recover(UnitState u)
         {
             u.Primary=Count(u.Stat("MAIN_ACTION_COUNT")); u.Secondary=Count(u.Stat("SUB_ACTION_COUNT")); u.Reaction=Count(u.Stat("REACTION_COUNT"));
-            u.MoveMeters=Math.Max(0,u.Stat("MOVE_METERS"))*(u.HasStatus("Shocked") ? (double)pack.Rules["shockMoveMultiplier"] : 1);
+            u.MoveMeters=Math.Max(0,u.Stat("MOVE_METERS"))*(u.HasStatus("Shocked") ? (double)pack.Rules["shockMoveMultiplier"] : 1)*Math.Max(0,1+u.Stat("MOVE_MULTIPLIER_DELTA"))+u.NextMoveBonus;
         }
         internal void RegisterSummon(UnitState unit,bool actNow,List<BattleEvent> events)
         {
+            RefreshCharges(unit,false);
             unit.JoinedRound=State.Round; unit.SummonActNow=actNow; unit.Order=0;
             if (actNow && unit.CanAct) Recover(unit);
         }
@@ -109,9 +111,12 @@ namespace Sin.BattleCore
             foreach (var u in State.Units.Where(u => u.Alive && !u.NonCombatant && u.JoinedRound!=State.Round)) {
                 var env = new JObject();
                 foreach (var stat in pack.StatNames) env[stat]=u.Stat(stat);
-                env["base"]=u.Stat("INITIATIVE"); env["floatRoll"]=lo+(hi-lo)*rng.Next();
+                env["base"]=u.Stat("INITIATIVE");
+                if(u.Declaration!=null && pack.Skills[u.Declaration]["initiative"] is JToken option)env["base"]=Expr.Number(option,env)+u.Stat("INITIATIVE_BONUS"); env["floatRoll"]=lo+(hi-lo)*rng.Next();
                 nextInitiative.TryGetValue(u.Id,out double delta); nextInitiative.Remove(u.Id);
                 u.Initiative = u.Dying ? 1 : Expr.Number(pack.Formulas["initiative"], env)+delta;
+                if(!u.Dying && State.Round==1 && u.Def.Passive?["firstInitiative"] is JToken advantage)
+                    u.Initiative=Math.Max((double)pack.Rules["initiativeThreshold"],u.Initiative+(double)advantage);
                 ordered.Add((u, rng.Next()));
                 events.Add(new BattleEvent("Initiative",u.Id,amount:u.Initiative));
             }
@@ -237,6 +242,7 @@ namespace Sin.BattleCore
         {
             if (State.Winner!=null) return;
             DespawnOrphans(events);
+            State.Surfaces.zones.RemoveAll(z=>z.AnchorUnit!=null && !Living(ById(z.AnchorUnit)));
             if (Outcome()==null) return;
             if (ActiveUnitId!=null) { CloseWindow(State.Unit(ActiveUnitId),events,true); AwaitingCommand=false; }
             if (phaseOpen) { FireTurnPoint("post",PhaseProcess,null,events); phaseOpen=false; }

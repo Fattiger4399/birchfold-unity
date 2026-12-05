@@ -33,7 +33,14 @@ namespace Sin.BattleUnity
         Func<bool> journalOpen;
         BattleCombatInput controls;
         BattleEventSequencer sequence;
-        bool busy, resolved, locked;
+        bool busy, resolved, locked, practice;
+        public string StartingClassId { get; private set; } = StartingOrigins.Default;
+        public bool SelectStartingClass(string id)
+        {
+            if (Engine != null || !StartingOrigins.Ids.Contains(id)) return false;
+            StartingClassId=id;
+            return true;
+        }
         int readyFrame;
         float retryAt;
         Vector3 start;
@@ -42,12 +49,40 @@ namespace Sin.BattleUnity
             Action<bool> setLock, Action<Vector3,bool> autoFocus, Func<Vector2,bool> investigationBlocks, Func<bool> journal)
         {
             agent = player; cam = camera; lockExploration = setLock; focus = autoFocus; journalOpen = journal;
+            InitializeViews(roofs,panel,camera,investigationBlocks);
+            field = new HarvestCreek(terrain, Spatial, agent.transform.position);
+            SpawnSentries(); controls.Refresh();
+        }
+
+        internal void BindPractice(NavMeshAgent navigation, UIDocument panel, Camera camera, Func<Vector2,bool> toolbar)
+        {
+            practice=true; agent=navigation; cam=camera;
+            InitializeViews(Array.Empty<Collider>(),panel,camera,toolbar);
+        }
+
+        void InitializeViews(IEnumerable<Collider> roofs, UIDocument panel, Camera camera, Func<Vector2,bool> investigationBlocks)
+        {
             Vfx = GetComponent<BattleVfxPlayer>(); Vfx.groundMask = LayerMask.GetMask("Terrain", "WalkableFloor");
             Spatial = new UnitySpatialQuery(agent, roofs);
-            field = new HarvestCreek(terrain, Spatial, agent.transform.position);
             sequence = gameObject.AddComponent<BattleEventSequencer>();
             controls = gameObject.AddComponent<BattleCombatInput>(); controls.Bind(this,panel,hudLayout,cam,investigationBlocks);
-            SpawnSentries(); controls.Refresh();
+        }
+
+        internal void StartPractice(ChapterPack pack, string classId)
+        {
+            StopAllCoroutines(); busy=false;
+            ResetEncounter();
+            StartingClassId=classId;
+            Engine=new BattleEngine(pack,BattleGym.EncounterId,0xC1EECu,Spatial);
+            lastActor=null; LastOutcome=null;
+            foreach(var u in Engine.State.Units)
+                actors.Add(u.Id,BattleUnitView.Spawn(u.Id,transform,World(u.Position),u.Id=="warden"?spiritMaterial:actorMaterial));
+            Run(Deploy());
+        }
+        internal void EnsureSummonView(string id) {
+            if(actors.ContainsKey(id))return;
+            var u=Engine.State.Unit(id);
+            var v=BattleUnitView.Spawn(id,transform,World(u.Position),spiritMaterial,u.HasTag("obstacle"));actors.Add(id,v);v.Bind(u,cam);
         }
         void SpawnSentries()
         {
@@ -65,10 +100,10 @@ namespace Sin.BattleUnity
         }
         void Update()
         {
-            if (field == null || busy) return;
+            if ((!practice && field == null) || busy || (practice && Engine==null)) return;
             if (Mode == BattleMode.Exploring)
             {
-                if (journalOpen()) return;
+                if (practice || journalOpen()) return;
                 if (Input.GetKeyDown(KeyCode.F9)) { JumpToEncounter(); return; }
                 if (resolved || Time.unscaledTime < retryAt) return;
                 var p = Core(agent.transform.position);
@@ -87,7 +122,7 @@ namespace Sin.BattleUnity
         {
             retryAt = Time.unscaledTime + 1;
             if (!agent.isOnNavMesh || !Spatial.TrySnap(agent.transform.position,.6f,out start)) return false;
-            var battle = field.Start(start); if (battle == null) return false;
+            var battle = field.Start(start,StartingClassId); if (battle == null) return false;
             Engine = battle; lastActor = null; LastOutcome = null; locked = true; lockExploration(true);
             Run(Deploy()); return true;
         }
@@ -95,8 +130,10 @@ namespace Sin.BattleUnity
         {
             sequence.Bind(this);
             var spirit = Engine.State.Unit("warden");
-            actors.Add("protagonist", BattleUnitView.AttachHero(agent.transform,actorMaterial));
-            actors.Add(spirit.Id,BattleUnitView.Spawn(spirit.Id,transform,World(spirit.Position),spiritMaterial));
+            if (!practice) {
+                actors.Add("protagonist", BattleUnitView.AttachHero(agent.transform,actorMaterial));
+                actors.Add(spirit.Id,BattleUnitView.Spawn(spirit.Id,transform,World(spirit.Position),spiritMaterial));
+            }
             foreach (var u in Engine.State.Units) { actors[u.Id].transform.position = World(u.Position); actors[u.Id].Bind(u,cam); }
             Change(BattleMode.Deploying); sequence.SyncSurfaces(); actors[spirit.Id].Deploy(true);
             yield return new WaitForSecondsRealtime(.4f);
@@ -165,7 +202,7 @@ namespace Sin.BattleUnity
                 if (!warped) { Debug.LogWarning("战斗末点失去导航面，恢复进战点。",this); warped = agent.Warp(start); }
                 if (warped) { agent.transform.position = agent.nextPosition; Physics.SyncTransforms(); }
             }
-            foreach (var kv in actors) if (kv.Value) { if (kv.Key == "protagonist") kv.Value.ReleaseHero(); else Destroy(kv.Value.gameObject); }
+            foreach (var kv in actors) if (kv.Value) { if (!practice && kv.Key == "protagonist") kv.Value.ReleaseHero(); else Destroy(kv.Value.gameObject); }
             actors.Clear(); sequence?.Clear(); Engine = null; Mode = BattleMode.Exploring; resolved = true;
             if (locked) { locked = false; lockExploration(false); }
             if (controls) controls.Refresh();

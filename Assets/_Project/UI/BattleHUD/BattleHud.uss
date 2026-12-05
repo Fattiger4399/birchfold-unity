@@ -194,7 +194,7 @@
     border-left-width: 3px;
     border-left-color: var(--gold);
 }
-#tooltipName { font-size: 17px; -unity-font-style: bold; color: var(--gold); }
+#tooltipName { font-size: 17px; -unity-font-style: bold; color: var(--gold); white-space: normal; }
 #tooltipDescription { margin-top: 4px; white-space: normal; }
 #tooltipStats { margin-top: 5px; font-size: 12px; color: var(--mp); white-space: normal; }
 
@@ -251,7 +251,7 @@
     border-width: 1px;
     border-color: var(--line);
 }
-.status-detail { margin-left: 3px; color: var(--ink); font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+.status-detail { margin-left: 3px; color: var(--ink); font-size: 12px; flex-shrink: 1; white-space: normal; }
 
 .command-line { margin-bottom: 6px; }
 .action-token {
@@ -289,7 +289,7 @@
 #endAction:active { background-color: rgb(208, 177, 117); }
 #endAction:disabled { background-color: var(--line); border-color: var(--line); color: var(--muted); }
 #skillSlots { flex-direction: row; margin: -2px; }
-.skill-shell { flex-grow: 1; flex-basis: 0; min-width: 0; height: 68px; margin: 2px; }
+.skill-shell { flex-grow: 1; flex-basis: 0; min-width: 0; min-height: 68px; margin: 2px; }
 .skill-slot {
     flex-direction: column;
     flex-grow: 1;
@@ -310,8 +310,9 @@
     color: var(--muted);
     background-color: var(--well);
 }
-.slot-name, .slot-cost { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.slot-name { color: var(--ink); font-size: 14px; -unity-font-style: bold; }
+.slot-heading { flex-direction: row; justify-content: space-between; align-items: center; }
+.slot-action { font-size: 10px; padding: 0 4px; }
+.slot-name { color: var(--ink); font-size: 14px; -unity-font-style: bold; white-space: normal; }
 .slot-cost { color: var(--muted); font-size: 12px; }
 .skill-slot:hover, .skill-slot:focus { border-color: var(--ink); background-color: rgb(51, 65, 62); }
 .skill-slot.aiming { border-color: var(--gold); background-color: rgb(66, 61, 45); }
@@ -347,10 +348,8 @@
 .narrow .turn-card.acting { width: 68px; height: 58px; }
 .narrow .portrait-fallback { font-size: 18px; }
 .narrow #skillSlots { flex-wrap: wrap; }
-.narrow .skill-shell { flex-basis: 32%; height: 48px; }
+.narrow .skill-shell { flex-basis: 32%; min-height: 60px; }
 .narrow .skill-slot { padding: 4px 6px; justify-content: center; }
-.narrow .slot-key { position: absolute; right: 3px; top: 3px; }
-.narrow .slot-name { margin-right: 18px; }
 .narrow #endAction { padding: 3px 8px; }
 .narrow .action-token { padding: 3px 4px; }
 #aimReadout {

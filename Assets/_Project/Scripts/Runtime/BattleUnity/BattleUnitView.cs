@@ -14,13 +14,18 @@ namespace Sin.BattleUnity
         bool removed;
         readonly List<(MeshRenderer renderer, Material material, MaterialPropertyBlock block, HitFlashController flash)> restore = new();
 
-        internal static BattleUnitView Spawn(string id, Transform parent, Vector3 point, Material skin)
+        internal static BattleUnitView Spawn(string id, Transform parent, Vector3 point, Material skin,bool obstacle=false)
         {
             var go = new GameObject(id); go.transform.SetParent(parent, false); go.transform.position = point;
             var view = go.AddComponent<BattleUnitView>(); view.Id = id;
             var hit = go.AddComponent<CapsuleCollider>(); hit.isTrigger = true; hit.radius = .4f; hit.height = 1.8f; hit.center = Vector3.up * .9f;
-            Part(PrimitiveType.Capsule, .76f, new Vector3(.66f,.74f,.56f));
-            Part(PrimitiveType.Sphere, 1.60f, new Vector3(.44f,.47f,.43f));
+            if(obstacle) {
+                Part(PrimitiveType.Cube,.85f,new Vector3(1.35f,1.7f,.56f));
+                hit.radius=.75f;
+            } else {
+                Part(PrimitiveType.Capsule, .76f, new Vector3(.66f,.74f,.56f));
+                Part(PrimitiveType.Sphere, 1.60f, new Vector3(.44f,.47f,.43f));
+            }
             return view;
 
             void Part(PrimitiveType type, float y, Vector3 scale)
@@ -29,7 +34,7 @@ namespace Sin.BattleUnity
                 part.transform.SetParent(go.transform,false); part.transform.localPosition = Vector3.up*y; part.transform.localScale = scale;
                 var r = part.GetComponent<MeshRenderer>(); r.sharedMaterial = skin;
                 if (id == "warden") part.AddComponent<DeploySolver>().SetImmediate(false);
-                else if (id == "spitter") { var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", new Color(.46f,.1f,.54f)); r.SetPropertyBlock(block); }
+                else if (id == "spitter" || id=="protagonist") { var block = new MaterialPropertyBlock(); block.SetColor("_BaseColor", id=="spitter" ? new Color(.46f,.1f,.54f) : new Color(.12f,.45f,.41f)); r.SetPropertyBlock(block); }
                 part.AddComponent<HitFlashController>();
             }
         }

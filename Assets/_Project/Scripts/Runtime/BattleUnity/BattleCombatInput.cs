@@ -85,6 +85,12 @@ namespace Sin.BattleUnity
             Render();
         }
 
+        public int Page => data?.Page??0;
+        public int PageCount => data==null || actor==null?1:data.Pages(actor);
+        public void SetPage(int page) {
+            if(data==null || actor==null)return;
+            data.Page=Math.Clamp(page,0,PageCount-1);slot=0;ClearAim();Render();
+        }
         void Render()
         {
             hud.Render(data.Snapshot(engine, actor, slot, Waiting));
@@ -150,7 +156,7 @@ namespace Sin.BattleUnity
                 if (view != null)
                 {
                     var unit = engine.State.Units.FirstOrDefault(u => u.Id == view.Id);
-                    if (unit == null || !unit.Alive || unit.Dying) continue;
+                    if (unit == null || !unit.Alive || unit.Dying && (bool?)data.Skill(actor,slot)?["dyingOnly"]!=true) continue;
                     point = World(unit.Position); target = unit.Id; ground = slot != 0;
                     return true;
                 }
@@ -179,10 +185,10 @@ namespace Sin.BattleUnity
         {
             bool move = skill == null, legal = plan.Legal && ground;
             var origin = World(actor.Position);
-            double reach = move ? actor.MoveMeters : (double)skill["range"];
+            double reach = move ? actor.MoveMeters : BattleEngine.SkillRange(actor,skill);
             double distance = move && plan.Path.Count > 0 ? plan.MoveCost : Vec3.DistanceXZ(actor.Position, Core(point));
             string shape = (string)skill?["shape"];
-            if ((shape == "Melee" || shape == "Chain") && target != null) distance -= actor.Radius + engine.State.Unit(target).Radius;
+            if ((shape == "Melee" || shape == "Single" || shape == "Chain") && target != null) distance -= actor.Radius + engine.State.Unit(target).Radius;
             bool outside = ground && !legal && distance > reach + .0001;
             Color color = legal ? new Color(.35f, 1f, .72f) : outside ? new Color(1f, .67f, .13f) : new Color(1f, .22f, .2f);
             string hint = legal ? "" : !ground ? "不可落点" : outside ? "超出范围" : plan.Error == "skill.resource" ? "资源不足" : plan.Error == "target.required" ? "需要单位目标" : "不可达 / 被阻挡";
@@ -204,7 +210,7 @@ namespace Sin.BattleUnity
             }
             else if (shape == "Circle")
             {
-                line.Draw(AimShape.Arc, chest, point + Vector3.up * .12f, point, 0, material, color);
+                line.Draw((string)skill["trajectory"]=="Parabolic" ? AimShape.Arc : AimShape.Channel, chest, point + Vector3.up * .12f, point, 0, material, color);
                 ring.gameObject.SetActive(true);
                 ring.Draw(AimShape.Circle, origin, point, point, (float)skill["radius"], material, color, OnTerrain);
             }

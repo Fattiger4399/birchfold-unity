@@ -9,6 +9,7 @@ Shader "Sin/Lookdev/Realistic Stream Water"
         _NormalStrength ("Ripple normal strength", Range(0,1)) = .63
         _Refraction ("Refraction", Range(0,.03)) = .012
         _Foam ("Contact foam", Range(0,.4)) = .14
+        _Clarity ("Clear mountain stream", Range(0,1)) = 0
     }
     SubShader
     {
@@ -38,7 +39,7 @@ Shader "Sin/Lookdev/Realistic Stream Water"
             TEXTURE2D(_WaveNormal); SAMPLER(sampler_WaveNormal);
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Deep;
-                float _DepthRange, _NormalStrength, _Refraction, _Foam;
+                float _DepthRange, _NormalStrength, _Refraction, _Foam, _Clarity;
             CBUFFER_END
             struct A { float4 pos:POSITION; float3 normal:NORMAL; float2 flow:TEXCOORD0; float2 patch:TEXCOORD1; half4 dye:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct V { float4 pos:SV_POSITION; float3 ws:TEXCOORD0; half3 normal:TEXCOORD1; float2 flow:TEXCOORD2; float2 patch:TEXCOORD3; half2 dyeFog:TEXCOORD4; UNITY_VERTEX_OUTPUT_STEREO };
@@ -63,6 +64,8 @@ Shader "Sin/Lookdev/Realistic Stream Water"
                 float2 fineUV=uv*float2(-3.8,.96)+_Time.y*float2(-.047,-.29)+broad*.13;
                 half2 fine=SAMPLE_TEXTURE2D(_WaveNormal,sampler_WaveNormal,fineUV).rg*2-1;
                 float2 slopes=(broad+.48*float2(-fine.x,fine.y))*_NormalStrength;
+                float riffle=dot(i.ws.xz,float2(4.3,9.1))+1.1*sin(i.ws.x*3+i.ws.z*1.7)-_Time.y*2.6;
+                slopes+=_Clarity*.073*float2(cos(riffle),sin(riffle*.73+i.ws.z*2));
                 half3 baseN=normalize(i.normal), n=normalize(baseN+across*slopes.x+along*slopes.y);
                 half3 view=GetWorldSpaceNormalizeViewDir(i.ws);
                 float2 screen=GetNormalizedScreenSpaceUV(i.pos); float raw=SampleSceneDepth(screen);
@@ -87,6 +90,13 @@ Shader "Sin/Lookdev/Realistic Stream Water"
                 half foam=(1-smoothstep(.014,.075,gap))*smoothstep(.04,.22,broad.y+fine.x*.45)*(_Foam*.50h);
                 // The opaque copy is already fogged. Only fog light originating at the surface.
                 half3 surface=lerp(bed*(1-d*half3(.29,.14,.10)),MixFog(scatter,i.dyeFog.y),.045h+.30h*d);
+                surface=lerp(surface,lerp(bed*half3(.94,.985,.92),MixFog(scatter,i.dyeFog.y),.035h+.10h*d),_Clarity);
+                half3 greenBed=bed*half3(.73,.91,.80);
+                half caustic=pow(saturate(.54h+.46h*sin(riffle+3*slopes.x)*cos(riffle*.66+2*slopes.y)),5);
+                surface=lerp(surface,greenBed*(1+.19h*caustic*sun.shadowAttenuation)+half3(.018,.037,.029)*d,_Clarity*.88);
+                half3 reflectedSky=lerp(half3(.23,.31,.34),half3(.38,.53,.64),saturate(reflect(-view,n).y));
+                refl=lerp(refl,max(refl,reflectedSky),_Clarity*.64);
+                f=lerp(f,.063h+.69h*pow(1-saturate(dot(n,view)),3.5h),_Clarity);
                 surface=lerp(surface,MixFog(refl,i.dyeFog.y),f)+lit*spec*(.15h+.53h*f);
                 return half4(lerp(surface,MixFog(half3(.53,.59,.54),i.dyeFog.y),foam),edge*smoothstep(0,.032,gap));
             }

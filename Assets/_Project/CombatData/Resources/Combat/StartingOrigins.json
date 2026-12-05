@@ -1,0 +1,724 @@
+{
+  "units": {
+    "class.gatekeeper": {
+      "id": "class.gatekeeper",
+      "collisionRadius": 0.35,
+      "stats": {
+        "MAX_HP": 100,
+        "MAX_MP": 28,
+        "INITIATIVE": 19,
+        "AGI": 10,
+        "MAIN_ACTION_COUNT": 1,
+        "SUB_ACTION_COUNT": 1,
+        "REACTION_COUNT": 1,
+        "MOVE_METERS": 8,
+        "STR": 10,
+        "MAG": 15,
+        "HIT_CHANCE": 0.95,
+        "CRIT_CHANCE": 0.15,
+        "WATER_DEFENSE": 2,
+        "FIRE_DEFENSE": 2,
+        "LIGHTNING_DEFENSE": 1,
+        "SLASH_DEFENSE": 2
+      },
+      "skills": [
+        "skill.water_dragon",
+        "skill.fireball",
+        "skill.chain_lightning",
+        "skill.strike"
+      ],
+      "presets": [],
+      "passive": {
+        "id": "passive.lantern_boundary",
+        "reactionMp": 2,
+        "shortenOoze": 1
+      },
+      "reactionSkillId": "skill.strike"
+    },
+    "class.bailiff": {
+      "id": "class.bailiff",
+      "collisionRadius": 0.35,
+      "stats": {
+        "MAX_HP": 122,
+        "MAX_MP": 20,
+        "INITIATIVE": 15,
+        "AGI": 8,
+        "MAIN_ACTION_COUNT": 1,
+        "SUB_ACTION_COUNT": 1,
+        "REACTION_COUNT": 1,
+        "MOVE_METERS": 7,
+        "STR": 15,
+        "MAG": 8,
+        "HIT_CHANCE": 0.95,
+        "CRIT_CHANCE": 0.14,
+        "WATER_DEFENSE": 1,
+        "FIRE_DEFENSE": 2,
+        "LIGHTNING_DEFENSE": 1,
+        "SLASH_DEFENSE": 4
+      },
+      "skills": [
+        "skill.ledger_cleave",
+        "skill.chalk_line",
+        "skill.iron_seal",
+        "skill.pitch_flask"
+      ],
+      "presets": [],
+      "passive": {
+        "id": "passive.unforgiven_debt",
+        "heal": 8,
+        "nextMove": 2
+      },
+      "reactionSkillId": "skill.ledger_cleave"
+    },
+    "class.woodsman": {
+      "id": "class.woodsman",
+      "collisionRadius": 0.35,
+      "stats": {
+        "MAX_HP": 88,
+        "MAX_MP": 24,
+        "INITIATIVE": 25,
+        "AGI": 15,
+        "MAIN_ACTION_COUNT": 1,
+        "SUB_ACTION_COUNT": 1,
+        "REACTION_COUNT": 1,
+        "MOVE_METERS": 10,
+        "STR": 12,
+        "MAG": 9,
+        "HIT_CHANCE": 0.96,
+        "CRIT_CHANCE": 0.24,
+        "WATER_DEFENSE": 2,
+        "FIRE_DEFENSE": 1,
+        "LIGHTNING_DEFENSE": 2,
+        "SLASH_DEFENSE": 1
+      },
+      "skills": [
+        "skill.hunting_shot",
+        "skill.pitch_arrow",
+        "skill.quicklime_pouch",
+        "skill.snare_bolas"
+      ],
+      "presets": [],
+      "passive": {
+        "id": "passive.first_frost_instinct",
+        "firstInitiative": 10,
+        "freeDisengage": true
+      }
+    },
+    "class.ash_penitent": {
+      "id": "class.ash_penitent",
+      "collisionRadius": 0.35,
+      "stats": {
+        "MAX_HP": 96,
+        "MAX_MP": 32,
+        "INITIATIVE": 17,
+        "AGI": 9,
+        "MAIN_ACTION_COUNT": 1,
+        "SUB_ACTION_COUNT": 1,
+        "REACTION_COUNT": 1,
+        "MOVE_METERS": 8,
+        "STR": 8,
+        "MAG": 16,
+        "HIT_CHANCE": 0.95,
+        "CRIT_CHANCE": 0.12,
+        "WATER_DEFENSE": 3,
+        "FIRE_DEFENSE": 2,
+        "LIGHTNING_DEFENSE": 3,
+        "SLASH_DEFENSE": 1
+      },
+      "skills": [
+        "skill.ashen_staff",
+        "skill.lustral_wash",
+        "skill.sin_transference",
+        "skill.tolling_bell"
+      ],
+      "presets": [],
+      "passive": {
+        "id": "passive.vessel_of_burden",
+        "magPerKind": 0.15,
+        "burdens": [
+          "Burning",
+          "Shocked",
+          "OozeCoated"
+        ],
+        "immune": "OozeFrenzy"
+      },
+      "reactionSkillId": "skill.ashen_staff"
+    }
+  },
+  "skills": {
+    "skill.ledger_cleave": {
+      "id": "skill.ledger_cleave",
+      "textKey": "skill.ledger_cleave",
+      "presentationId": "ledger_cleave",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 0,
+      "range": 2,
+      "shape": "Melee",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "melee",
+          "damageType": "slash",
+          "damageFormula": "ledger_cleave",
+          "exploit": {
+            "statuses": [
+              "Shocked",
+              "Burning"
+            ],
+            "extra": 6,
+            "ignoreDefense": 0.5
+          }
+        }
+      ]
+    },
+    "skill.chalk_line": {
+      "id": "skill.chalk_line",
+      "textKey": "skill.chalk_line",
+      "presentationId": "chalk_line",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 3,
+      "range": 2,
+      "shape": "Melee",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "melee",
+          "damageType": "slash",
+          "damageFormula": "chalk_line"
+        },
+        {
+          "op": "displace",
+          "target": "targets",
+          "distance": {
+            "t": "num",
+            "v": 2
+          }
+        },
+        {
+          "op": "gainResource",
+          "target": "self",
+          "resource": "reaction",
+          "amount": {
+            "t": "num",
+            "v": 1
+          }
+        }
+      ]
+    },
+    "skill.iron_seal": {
+      "id": "skill.iron_seal",
+      "textKey": "skill.iron_seal",
+      "presentationId": "iron_seal",
+      "actionKind": "secondary",
+      "actionCost": 1,
+      "mpCost": 3,
+      "range": 8,
+      "shape": "Single",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "applyStatus",
+          "target": "targets",
+          "statusId": "MarkedDebt"
+        }
+      ]
+    },
+    "skill.pitch_flask": {
+      "id": "skill.pitch_flask",
+      "textKey": "skill.pitch_flask",
+      "presentationId": "pitch_flask",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 4,
+      "range": 10,
+      "shape": "Circle",
+      "trajectory": "Parabolic",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "ranged",
+          "damageType": "fire",
+          "damageFormula": "pitch_flask"
+        },
+        {
+          "op": "applyStatus",
+          "target": "targets",
+          "statusId": "Burning"
+        },
+        {
+          "op": "surface",
+          "kind": "Fire"
+        }
+      ],
+      "radius": 2.25
+    },
+    "skill.hunting_shot": {
+      "id": "skill.hunting_shot",
+      "textKey": "skill.hunting_shot",
+      "presentationId": "hunting_shot",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 0,
+      "range": 14,
+      "shape": "Single",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "ranged",
+          "damageType": "slash",
+          "damageFormula": "hunting_shot",
+          "critBonus": 0.1,
+          "exploit": {
+            "anyAilment": true,
+            "steamEdge": 1,
+            "extra": 5
+          }
+        }
+      ]
+    },
+    "skill.pitch_arrow": {
+      "id": "skill.pitch_arrow",
+      "textKey": "skill.pitch_arrow",
+      "presentationId": "pitch_arrow",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 3,
+      "range": 14,
+      "shape": "Circle",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "ranged",
+          "damageType": "fire",
+          "damageFormula": "pitch_arrow"
+        },
+        {
+          "op": "applyStatus",
+          "target": "targets",
+          "statusId": "Burning"
+        },
+        {
+          "op": "surface",
+          "kind": "Fire"
+        }
+      ],
+      "radius": 1.8
+    },
+    "skill.quicklime_pouch": {
+      "id": "skill.quicklime_pouch",
+      "textKey": "skill.quicklime_pouch",
+      "presentationId": "quicklime_pouch",
+      "actionKind": "secondary",
+      "actionCost": 1,
+      "mpCost": 3,
+      "range": 6,
+      "shape": "Circle",
+      "trajectory": "Parabolic",
+      "targetSide": "ally",
+      "steps": [
+        {
+          "op": "removeStatus",
+          "target": "targets",
+          "statusId": "OozeCoated"
+        },
+        {
+          "op": "removeStatus",
+          "target": "targets",
+          "statusId": "Wet"
+        },
+        {
+          "op": "surface",
+          "kind": "Quicklime"
+        }
+      ],
+      "radius": 2
+    },
+    "skill.snare_bolas": {
+      "id": "skill.snare_bolas",
+      "textKey": "skill.snare_bolas",
+      "presentationId": "snare_bolas",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 4,
+      "range": 10,
+      "shape": "Single",
+      "trajectory": "Parabolic",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "ranged",
+          "damageType": "slash",
+          "damageFormula": "snare_bolas"
+        },
+        {
+          "op": "applyStatus",
+          "target": "targets",
+          "statusId": "Snared"
+        }
+      ]
+    },
+    "skill.ashen_staff": {
+      "id": "skill.ashen_staff",
+      "textKey": "skill.ashen_staff",
+      "presentationId": "ashen_staff",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 0,
+      "range": 2,
+      "shape": "Melee",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "melee",
+          "damageType": "slash",
+          "damageFormula": "strike",
+          "exploit": {
+            "statuses": [
+              "OozeCoated"
+            ],
+            "mpOnHit": 3
+          }
+        }
+      ]
+    },
+    "skill.lustral_wash": {
+      "id": "skill.lustral_wash",
+      "textKey": "skill.lustral_wash",
+      "presentationId": "lustral_wash",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 4,
+      "range": 10,
+      "shape": "Circle",
+      "trajectory": "Parabolic",
+      "targetSide": "ally",
+      "steps": [
+        {
+          "op": "gainResource",
+          "target": "targets",
+          "resource": "hp",
+          "amount": {
+            "t": "bin",
+            "op": "+",
+            "l": {
+              "t": "num",
+              "v": 5
+            },
+            "r": {
+              "t": "var",
+              "name": "MAG"
+            }
+          }
+        },
+        {
+          "op": "removeStatus",
+          "target": "targets",
+          "statusId": "Burning"
+        },
+        {
+          "op": "removeStatus",
+          "target": "targets",
+          "statusId": "OozeCoated"
+        },
+        {
+          "op": "applyStatus",
+          "target": "targets",
+          "statusId": "Wet"
+        },
+        {
+          "op": "surface",
+          "kind": "Water"
+        }
+      ],
+      "radius": 2.5
+    },
+    "skill.sin_transference": {
+      "id": "skill.sin_transference",
+      "textKey": "skill.sin_transference",
+      "presentationId": "sin_transference",
+      "actionKind": "secondary",
+      "actionCost": 1,
+      "mpCost": 3,
+      "range": 10,
+      "shape": "Single",
+      "trajectory": "Linear",
+      "targetSide": "ally",
+      "steps": [
+        {
+          "op": "sin_transference",
+          "target": "target",
+          "statuses": [
+            "OozeCoated",
+            "Burning",
+            "Shocked"
+          ],
+          "bonusStatus": "SinBurden",
+          "perKind": 8
+        }
+      ]
+    },
+    "skill.tolling_bell": {
+      "id": "skill.tolling_bell",
+      "textKey": "skill.tolling_bell",
+      "presentationId": "tolling_bell",
+      "actionKind": "primary",
+      "actionCost": 1,
+      "mpCost": 5,
+      "range": 11,
+      "shape": "Single",
+      "trajectory": "Linear",
+      "targetSide": "enemy",
+      "steps": [
+        {
+          "op": "attack",
+          "target": "targets",
+          "attackKind": "magic",
+          "damageType": "shadow",
+          "damageFormula": "tolling_bell",
+          "exploit": {
+            "statuses": [
+              "Wet",
+              "OozeCoated"
+            ],
+            "extra": 7
+          }
+        },
+        {
+          "op": "save",
+          "target": "targets",
+          "if": {
+            "t": "bin",
+            "op": "||",
+            "l": {
+              "t": "call",
+              "fn": "hasStatus",
+              "args": [
+                {
+                  "t": "var",
+                  "name": "target"
+                },
+                {
+                  "t": "str",
+                  "v": "Wet"
+                }
+              ]
+            },
+            "r": {
+              "t": "call",
+              "fn": "hasStatus",
+              "args": [
+                {
+                  "t": "var",
+                  "name": "target"
+                },
+                {
+                  "t": "str",
+                  "v": "OozeCoated"
+                }
+              ]
+            }
+          },
+          "chance": {
+            "t": "num",
+            "v": 0.65
+          },
+          "onFail": [
+            {
+              "op": "applyStatus",
+              "target": "target",
+              "statusId": "Shocked"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "statuses": {
+    "MarkedDebt": {
+      "id": "MarkedDebt",
+      "stacking": "refresh",
+      "duration": 2,
+      "textKey": "status.MarkedDebt",
+      "stats": {
+        "OUTGOING_DAMAGE_PCT": -20,
+        "INCOMING_CRIT_BONUS": 0.2
+      }
+    },
+    "Snared": {
+      "id": "Snared",
+      "stacking": "refresh",
+      "duration": 2,
+      "textKey": "status.Snared",
+      "stats": {
+        "MOVE_MULTIPLIER_DELTA": -0.6
+      }
+    },
+    "OozeFrenzy": {
+      "id": "OozeFrenzy",
+      "stacking": "refresh",
+      "duration": 2,
+      "textKey": "status.OozeFrenzy",
+      "flags": [
+        "noActing"
+      ]
+    },
+    "SinBurden": {
+      "id": "SinBurden",
+      "stacking": "refresh",
+      "duration": null,
+      "textKey": "status.SinBurden",
+      "values": {
+        "shadow": {
+          "initial": 0,
+          "min": 0
+        }
+      }
+    }
+  },
+  "texts": {
+    "class.gatekeeper": "守门人",
+    "passive.lantern_boundary": "风灯定界",
+    "class.bailiff": "裁债审计",
+    "passive.unforgiven_debt": "不赊旧账",
+    "skill.ledger_cleave": "重杖劈击",
+    "skill.ledger_cleave.description": "沉重的近战物理劈击；若目标处于「麻痹」或「灼烧」状态，无视一半斩击防御并追加额外伤害。",
+    "skill.chalk_line": "画地为牢",
+    "skill.chalk_line.description": "以铁杖横扫重击并将目标强制撞退 2 米（可精准推入火海、感电水泊或阻断包抄），同时使自身本回合反应行动次数 +1。",
+    "skill.iron_seal": "铁印定罪",
+    "skill.iron_seal.description": "消耗副行动，为一名敌人盖上 2 回合「定罪」印记：降低其造成伤害，并令所有友军攻击该目标时暴击率提升。",
+    "skill.pitch_flask": "封蜡油瓶",
+    "skill.pitch_flask.description": "抛掷封蜡松脂油火瓶，在小范围点燃地面并挂「灼烧」，无需高魔力即可引燃干枯麦茬或引爆暗紫污液。",
+    "class.woodsman": "巡林猎户",
+    "passive.first_frost_instinct": "头霜先觉",
+    "skill.hunting_shot": "猎弓点射",
+    "skill.hunting_shot.description": "零消耗中远程精准射击，高暴击率；若目标位于蒸汽云外缘或处于异常状态，追加精准穿刺伤害。",
+    "skill.pitch_arrow": "松明火箭",
+    "skill.pitch_arrow.description": "射出裹着引火松明的箭矢，在小半径（1.8m）内精准引燃干枯麦茬或点爆暗紫污液，低蓝耗且不易误伤友军。",
+    "skill.quicklime_pouch": "生石灰粉",
+    "skill.quicklime_pouch.description": "消耗副行动泼撒干燥生石灰，立即清除范围内友军的「污痕」与「湿透」，并使落点小片暗紫污液固化中和（专克污液喷吐者）。",
+    "skill.snare_bolas": "断筋猎索",
+    "skill.snare_bolas.description": "抛掷沉重猎索缠住敌方双腿，造成物理伤害并大幅削减其移动力 2 回合，完美风筝高先攻失心农夫。",
+    "class.ash_penitent": "解秽祝史",
+    "passive.vessel_of_burden": "承负之器",
+    "skill.ashen_staff": "盐杖敲击",
+    "skill.ashen_staff.description": "以裹着粗盐布条的木杖近身敲击；若命中带「污痕」的目标，抽取一缕污气为自身回复 3 点 MP。",
+    "skill.lustral_wash": "净水洒扫",
+    "skill.lustral_wash.description": "洒出祝祷寒水，回复小范围友军生命并洗去「灼烧」与「污痕」，同时铺设洁净水洼冲淡地表暗紫污液。",
+    "skill.sin_transference": "代受其咎",
+    "skill.sin_transference.description": "招牌副行动技能：将一名友军身上的「污痕/灼烧/麻痹」全部转移至自身，每承接 1 种状态便使自己下一次法术附加高额暗影原始伤害。",
+    "skill.tolling_bell": "灰铜丧钟",
+    "skill.tolling_bell.description": "摇响灰铜丧钟造成中远程暗影震击；若目标处于「湿透」或带「污痕」，追加额外暗影痛击并有几率令其陷入「麻痹」。",
+    "status.MarkedDebt": "定罪",
+    "status.Snared": "缠足",
+    "status.OozeFrenzy": "失心狂乱",
+    "status.SinBurden": "承罪蓄势"
+  },
+  "formulas": {
+    "ledger_cleave": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 7
+      },
+      "r": {
+        "t": "var",
+        "name": "STR"
+      }
+    },
+    "chalk_line": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 3
+      },
+      "r": {
+        "t": "var",
+        "name": "STR"
+      }
+    },
+    "pitch_flask": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 12
+      },
+      "r": {
+        "t": "var",
+        "name": "STR"
+      }
+    },
+    "hunting_shot": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 5
+      },
+      "r": {
+        "t": "var",
+        "name": "STR"
+      }
+    },
+    "pitch_arrow": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 6
+      },
+      "r": {
+        "t": "var",
+        "name": "STR"
+      }
+    },
+    "snare_bolas": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 2
+      },
+      "r": {
+        "t": "var",
+        "name": "STR"
+      }
+    },
+    "tolling_bell": {
+      "t": "bin",
+      "op": "+",
+      "l": {
+        "t": "num",
+        "v": 6
+      },
+      "r": {
+        "t": "var",
+        "name": "MAG"
+      }
+    }
+  }
+}

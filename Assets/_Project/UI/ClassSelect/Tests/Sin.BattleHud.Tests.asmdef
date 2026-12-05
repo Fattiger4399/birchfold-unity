@@ -1,0 +1,7 @@
+{
+    "name": "Sin.BattleHud.Tests",
+    "references": ["Sin.BattleHud"],
+    "optionalUnityReferences": ["TestAssemblies"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

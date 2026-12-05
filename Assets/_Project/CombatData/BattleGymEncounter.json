@@ -1,0 +1,109 @@
+{
+  "id": "encounter.battle_gym",
+  "coreUnitIds": [
+    "protagonist",
+    "warden"
+  ],
+  "hostilities": [
+    [
+      "Player",
+      "Corrupted"
+    ]
+  ],
+  "units": [
+    {
+      "id": "protagonist",
+      "unitId": "hero.protagonist",
+      "factionId": "Player",
+      "controlMode": "Manual",
+      "position": [
+        -1.8,
+        0.08,
+        0
+      ]
+    },
+    {
+      "id": "warden",
+      "unitId": "ally.spirit_warden",
+      "factionId": "Player",
+      "controlMode": "AIPreset",
+      "position": [
+        -3,
+        0.08,
+        2
+      ],
+      "startingStatuses": [
+        "OozeCoated",
+        "Shocked"
+      ]
+    },
+    {
+      "id": "farmer_a",
+      "unitId": "practice.target",
+      "factionId": "Corrupted",
+      "controlMode": "AIPreset",
+      "position": [
+        0.35,
+        0.08,
+        0
+      ]
+    },
+    {
+      "id": "farmer_b",
+      "unitId": "practice.target",
+      "factionId": "Corrupted",
+      "controlMode": "AIPreset",
+      "position": [
+        3.7,
+        0.08,
+        2.4
+      ]
+    },
+    {
+      "id": "spitter",
+      "unitId": "practice.target",
+      "factionId": "Corrupted",
+      "controlMode": "AIPreset",
+      "position": [
+        5,
+        0.08,
+        -2.5
+      ]
+    }
+  ],
+  "surfaces": [
+    {
+      "id": "gym.shallows",
+      "kind": "Water",
+      "a": [
+        -2.5,
+        0.03,
+        2.8
+      ],
+      "radius": 1.75,
+      "isStatic": true
+    },
+    {
+      "id": "gym.stubble",
+      "kind": "DryWheat",
+      "a": [
+        3.7,
+        0.03,
+        2.4
+      ],
+      "radius": 1.35,
+      "isStatic": true
+    },
+    {
+      "id": "gym.ooze",
+      "kind": "PurpleOoze",
+      "a": [
+        5,
+        0.03,
+        -2.5
+      ],
+      "radius": 1.5,
+      "remaining": 99
+    }
+  ]
+}
