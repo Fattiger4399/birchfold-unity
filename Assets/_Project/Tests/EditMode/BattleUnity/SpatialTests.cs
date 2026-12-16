@@ -86,7 +86,7 @@ namespace Sin.BattleUnity.Tests
 
         [Test] public void ChurchPreviewCutsTheRealMeshColliderButNeverCombatSight()
         {
-            const string path = "Assets/_Project/Prefabs/Environment/Asset_Timber_Church_Enterable.prefab";
+            const string path = "Assets/_Project/Prefabs/architecture/Asset_Timber_Church_Enterable.prefab";
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(path);
             Assert.That(prefab, Is.Not.Null);
             var church = Object.Instantiate(prefab, Origin, Quaternion.identity, root.transform);

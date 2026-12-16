@@ -7,8 +7,15 @@ import sys
 import types
 import numpy as np
 
-ART = Path(__file__).resolve().parents[1] / 'Assets/_Project/Art/Birchfold'
-BUNDLE = ART / 'EnterableVista'
+ART = Path(__file__).resolve().parents[1] / 'Assets/_Project/Art'
+BUNDLE = ART / 'architecture/EnterableVista'
+VISTA = ART / 'worlds/birchfold/EnterableVista'
+
+
+def installed(relative):
+    folder = VISTA if relative in ('Vista_Surround_Mountains.fbx', 'vista_surround_albedo.png') else BUNDLE
+    return folder / relative
+
 # Blender ships a pure-Python binary FBX reader. Load it without importing bpy or starting the editor.
 parser = types.ModuleType('offline_fbx')
 parser.__path__ = [r'C:\Program Files\Blender Foundation\Blender 5.2\5.2\scripts\addons_core\io_scene_fbx']
@@ -37,7 +44,7 @@ def surface_height(triangles, xz):
 
 
 def inspect(row, building):
-    tree, _ = parse(str(BUNDLE / row['fbx']))
+    tree, _ = parse(str(installed(row['fbx'])))
     objs = child(tree, b'Objects').elems
     src = {n.props[0]: n for n in objs}
     links = [(n.props[1], n.props[2]) for n in child(tree, b'Connections').elems if n.props[0] == b'OO']
@@ -117,13 +124,13 @@ def inspect(row, building):
 
 if __name__ == '__main__':
     receipt=json.loads((BUNDLE/'stage8_generated.json').read_bytes()); data=json.loads((BUNDLE/'enterable_manifest.json').read_bytes())
-    for k,d in receipt.items(): assert digest(BUNDLE/k)==d, k
+    for k,d in receipt.items(): assert digest(installed(k))==d, k
     assert len([k for k in receipt if k.endswith('.fbx')])==3
     for b in data['buildings'].values():
         for s in b['materials']:
             for k in ('base_color','normal','roughness','emission','metallic_map'):
                 if k not in s: continue
                 rel=s[k]; assert rel in receipt
-                if s['name'].startswith('BF7_'): assert digest(ART/rel)==receipt[rel]
+                if s['name'].startswith('BF7_'): assert digest(ART/'architecture'/rel)==receipt[rel]
         inspect(b,True)
     inspect(data['vista'],False); print(f'PASS: {len(receipt)} SHA-256 records; staged meshes, material names, metric anchors and ramp separation.')

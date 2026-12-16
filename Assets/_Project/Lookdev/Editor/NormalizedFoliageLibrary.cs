@@ -12,7 +12,7 @@ internal sealed class NormalizedFoliageImports : AssetPostprocessor
 {
     void OnPreprocessTexture()
     {
-        if (!assetPath.StartsWith(NormalizedFoliageLibrary.Art + "/", StringComparison.Ordinal)) return;
+        if (!NormalizedFoliageLibrary.IsLibraryAsset(assetPath)) return;
         var t = (TextureImporter)assetImporter;
         string file = Path.GetFileNameWithoutExtension(assetPath).ToLowerInvariant();
         bool normal = file.EndsWith("_normal"), linear = normal || file.EndsWith("_roughness") || file.EndsWith("_metallicgloss");
@@ -26,7 +26,7 @@ internal sealed class NormalizedFoliageImports : AssetPostprocessor
     }
     void OnPreprocessModel()
     {
-        if (!assetPath.StartsWith(NormalizedFoliageLibrary.Art + "/", StringComparison.Ordinal)) return;
+        if (!NormalizedFoliageLibrary.IsLibraryAsset(assetPath)) return;
         var m = (ModelImporter)assetImporter;
         m.bakeAxisConversion = true; m.useFileUnits = true; m.globalScale = 1;
         m.importAnimation = false; m.importCameras = false; m.importLights = false;
@@ -38,8 +38,8 @@ internal sealed class NormalizedFoliageImports : AssetPostprocessor
 
 public static class NormalizedFoliageLibrary
 {
-    internal const string Art = "Assets/_Project/Art/FoliageLibrary", Prefabs = "Assets/_Project/Prefabs/FoliageLibrary";
-    internal const string Source = "../02_assets/external_foliage_library/normalized";
+    internal const string Art = "Assets/_Project/Art/foliage", Prefabs = "Assets/_Project/Prefabs/foliage";
+    internal const string Source = "../02_assets/foliage/external_foliage_library/normalized";
     const string Owner = "NormalizedFoliage";
     [Serializable] internal class Slot {
         public string slot_name, alpha_mode, basecolor, normal, roughness;
@@ -50,13 +50,33 @@ public static class NormalizedFoliageLibrary
         public string asset_id, category, fbx, fbx_sha256;
         public string[] lod_objects;
         public Dictionary<string,Slot> slots;
-        internal string Folder => Art + "/" + category + "/" + asset_id;
-        internal string PathToPrefab => Prefabs + "/" + category + "/" + asset_id + ".prefab";
+        // Only the unchanged donor manifest carries the original numbered folder names.
+        internal string Type => category.Length > 3 && char.IsDigit(category[0]) && char.IsDigit(category[1]) && category[2]=='_'
+            ? category.Substring(3) : category;
+        internal string Folder => Art + "/" + Type + "/" + asset_id;
+        internal string ModelPath => Folder + "/" + asset_id + ".fbx";
+        internal string PathToPrefab => Prefabs + "/" + Type + "/" + asset_id + ".prefab";
     }
     [Serializable] class Manifest { public Entry[] assets; }
+    const string ManifestFile = "/normalized_manifest.json";
+    static (string path, DateTime modified) importManifest;
+    static HashSet<string> importFolders;
+    internal static bool IsLibraryAsset(string path)
+    {
+        if (!path.StartsWith(Art + "/", StringComparison.Ordinal)) return false;
+        string manifest = File.Exists(Art + ManifestFile) ? Art + ManifestFile : Source + ManifestFile;
+        if (!File.Exists(manifest)) return false;
+        var version = (manifest, File.GetLastWriteTimeUtc(manifest));
+        if (importFolders == null || version != importManifest)
+        {
+            importFolders = Entries().Select(e => e.Folder).ToHashSet(StringComparer.Ordinal);
+            importManifest = version;
+        }
+        return importFolders.Contains(path.Substring(0,path.LastIndexOf('/')));
+    }
     internal static Entry[] Entries(bool upstream=false) {
-        string folder=upstream||!File.Exists(Art+"/normalized_manifest.json")?Source:Art;
-        return JsonConvert.DeserializeObject<Manifest>(File.ReadAllText(folder+"/normalized_manifest.json")).assets.Where(e=>!string.IsNullOrEmpty(e.fbx)).ToArray();
+        string folder=upstream||!File.Exists(Art+ManifestFile)?Source:Art;
+        return JsonConvert.DeserializeObject<Manifest>(File.ReadAllText(folder+ManifestFile)).assets.Where(e=>!string.IsNullOrEmpty(e.fbx)).ToArray();
     }
     internal static void Require(bool ok, string message) { if (!ok) throw new InvalidDataException(message); }
     internal static string Hash(string file) {
@@ -99,15 +119,14 @@ public static class NormalizedFoliageLibrary
                 }
             }
         }
+        string manifest=Art+ManifestFile;
+        if(!File.Exists(manifest)||Hash(manifest)!=Hash(Source+ManifestFile))
+            File.Copy(Source+ManifestFile,manifest,true);
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         foreach(var pair in packedSources) {
             var settings=AssetImporter.GetAtPath(pair.Key); settings.userData=pair.Value;AssetDatabase.WriteImportSettingsIfDirty(pair.Key);
         }
         foreach (var e in entries) MakePrefab(e);
-        string manifest=Art+"/normalized_manifest.json";
-        if(!File.Exists(manifest)||Hash(manifest)!=Hash(Source+"/normalized_manifest.json")) {
-            File.Copy(Source+"/normalized_manifest.json",manifest,true);AssetDatabase.ImportAsset(manifest);
-        }
         Debug.Log($"Normalized foliage: {entries.Length} verified prefabs, {changed.Count} changed source files, {packed} gloss maps packed.");
     }
 
@@ -134,9 +153,9 @@ public static class NormalizedFoliageLibrary
             var factor=slot.base_color_factor; mat.SetColor("_BaseColor",new Color(factor[0],factor[1],factor[2],1));
             if (!string.IsNullOrEmpty(slot.normal)) { mat.SetTexture("_BumpMap",Map(slot.normal)); mat.EnableKeyword("_NORMALMAP"); }
             if (leaf) {
-                bool needles=e.category.StartsWith("01") || e.asset_id.Contains("juniper");
+                bool needles=e.Type=="conifer_trees" || e.asset_id.Contains("juniper");
                 mat.SetFloat("_Cutoff",needles?.52f:.45f);
-                float season=e.category.StartsWith("02")?.86f:e.category.StartsWith("04")?.58f:e.category.StartsWith("03")?.47f:.13f;
+                float season=e.Type=="broadleaf_trees"?.86f:e.Type=="grass_sedges"?.58f:e.Type=="shrubs_bushes"?.47f:.13f;
                 if(e.asset_id.Contains("sedge")||e.asset_id.Contains("reed")||e.asset_id.Contains("cattail"))season=.12f;
                 mat.SetFloat("_Autumn",needles?.035f:season); mat.SetVector("_HeightPlane",height);
                 mat.SetFloat("_Wind",needles?.032f:.047f);
@@ -155,7 +174,7 @@ public static class NormalizedFoliageLibrary
 
     static void MakePrefab(Entry e)
     {
-        string modelPath=Art+"/"+e.fbx;
+        string modelPath=e.ModelPath;
         var importer=(ModelImporter)AssetImporter.GetAtPath(modelPath);
         var model=AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
         var meshRenderers=model.GetComponentsInChildren<MeshRenderer>(true);
@@ -209,7 +228,7 @@ public static class NormalizedFoliageLibrary
         } finally {Object.DestroyImmediate(root);}
     }
     internal static void Validate(Entry entry, GameObject prefab) {
-        var settings=(ModelImporter)AssetImporter.GetAtPath(Art+"/"+entry.fbx);
+        var settings=(ModelImporter)AssetImporter.GetAtPath(entry.ModelPath);
         Require(settings.bakeAxisConversion && settings.useFileUnits && Mathf.Approximately(settings.globalScale,1),entry.asset_id+" import scale/axis");
         var groups=prefab.GetComponentsInChildren<LODGroup>(true);
         Require(groups.Length==1 && groups[0].fadeMode==LODFadeMode.None,entry.asset_id);

@@ -7,17 +7,17 @@ using UnityEngine.UIElements;
 namespace Sin.BattleHud
 {
     /// <summary>Mount in a dedicated, sized host. Render snapshots on change, not from Update.</summary>
-    public sealed class BattleHudView : IDisposable
+    public sealed partial class BattleHudView : IDisposable
     {
         const string Hidden = "is-hidden";
-        readonly VisualElement host, tree, root, turnBar, dock, tooltip, banner;
-        readonly ScrollView turnCards;
+        readonly VisualElement host, tree, root, turnBar, tooltip, banner;
+        readonly HudArt art;
+        Origin origin;
         readonly PickingMode originalPicking;
         readonly Button endAction;
-        readonly Button[] buttons = new Button[BattleHudSnapshot.SlotCount];
         readonly HashSet<KeyCode> heldKeys = new HashSet<KeyCode>();
         BattleHudSnapshot state;
-        int hovered, focused;
+        Cell hovered, focused;
         bool disposed;
 
         public event Action<int> SkillRequested;
@@ -33,14 +33,36 @@ namespace Sin.BattleHud
             tree.StretchToParentSize();
             root = tree.Q("battleHudRoot") ?? throw new ArgumentException("Missing #battleHudRoot.", nameof(layout));
             turnBar = Get<VisualElement>("turnOrderBar");
-            turnCards = Get<ScrollView>("turnCards");
-            dock = Get<VisualElement>("tacticalDock");
+            art = Resources.Load<HudArt>("VellumArt");
+            if (!art) throw new InvalidOperationException("Missing VellumArt. Run Sin/UI/Build Vellum Assets.");
             tooltip = Get<VisualElement>("skillTooltip");
             banner = Get<VisualElement>("reactionBanner");
             endAction = Get<Button>("endAction");
             endAction.clicked += () => EndRequested?.Invoke();
-            var slots = Get<VisualElement>("skillSlots");
-            for (int i = 0; i < buttons.Length; i++) AddSlot(slots, i + 1);
+            BuildGrid();
+            for (int i = 1; i < 8; i++)
+            {
+                var mark = Element("segment");
+                mark.style.left = Length.Percent(12.5f * i);
+                root.Q(className: "stride").Add(mark);
+            }
+            foreach (string id in new[] { "hero", "actions", "map", "endAction", "skillTooltip" })
+            {
+                var frame = root.Q(id);
+                var shadow = Element("shadow");
+                frame.parent.Insert(frame.parent.IndexOf(frame), shadow);
+                frame.RegisterCallback<GeometryChangedEvent>(e =>
+                {
+                    shadow.style.left = e.newRect.x - 23;
+                    shadow.style.top = e.newRect.y - 17;
+                    shadow.style.width = e.newRect.width + 46;
+                    shadow.style.height = e.newRect.height + 46;
+                    shadow.style.display = e.newRect.width > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+                });
+                shadow.style.display = DisplayStyle.None;
+            }
+            tooltip.Query<VisualElement>().ForEach(e => e.pickingMode = PickingMode.Ignore);
+            root.Query<Label>().ForEach(e => e.enableRichText = false);
             root.focusable = true;
             if (!useGlobalHotkeys) root.RegisterCallback<KeyDownEvent>(OnKey, TrickleDown.TrickleDown);
             else
@@ -54,10 +76,13 @@ namespace Sin.BattleHud
             {
                 if (!(e.relatedTarget is VisualElement next) || (next != root && !root.Contains(next))) heldKeys.Clear();
             });
-            root.RegisterCallback<GeometryChangedEvent>(e =>
+            tree.RegisterCallback<GeometryChangedEvent>(e =>
             {
-                root.EnableInClassList("compact", e.newRect.width < 960);
-                root.EnableInClassList("narrow", e.newRect.width < 660);
+                float scale = Mathf.Min(e.newRect.width / 1920, e.newRect.height / 1080);
+                if (scale <= 0) return;
+                root.style.scale = new Scale(new Vector3(scale, scale, 1));
+                root.style.left = (e.newRect.width - 1920 * scale) / 2;
+                root.style.height = e.newRect.height / scale;
             });
             root.AddToClassList(Hidden);
             host.pickingMode = PickingMode.Ignore;
@@ -81,25 +106,23 @@ namespace Sin.BattleHud
         public bool IsPointerOverHud(Vector2 panelPos)
         {
             var hit = root.panel?.Pick(panelPos);
-            return hit != null && (hit == dock || dock.Contains(hit) || hit == turnBar || turnBar.Contains(hit));
+            return hit != null && hit != root && root.Contains(hit);
         }
 
         public void Render(BattleHudSnapshot snapshot)
         {
             if (disposed) throw new ObjectDisposedException(nameof(BattleHudView));
             if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
-            bool revealActor = state == null || state.ActingUnitId != snapshot.ActingUnitId;
             state = snapshot;
             root.RemoveFromClassList(Hidden);
             bool fast = state.Phase == HudPhase.Fast;
-            Text("roundNumber", $"回合 {state.Round:00}");
-            Text("phaseTag", fast ? "[快速阶段]" : "[慢速阶段]");
-            Get<Label>("phaseTag").EnableInClassList("slow", !fast);
-            endAction.text = fast ? "结束本次顺位 [Space]" : "结束回合 [Space]";
-            RenderTurns(revealActor);
+            Text("roundNumber", state.Round.ToString("00"));
+            turnBar.EnableInClassList("slow", !fast);
+            Text("endText", fast ? "结束本次顺位" : "结束回合");
+            origin = Identify(state.ControlledUnit);
+            RenderTurns();
             RenderUnit();
             RenderActions();
-            RenderTooltip();
             RenderPreview(state.Preview);
         }
 
@@ -111,153 +134,177 @@ namespace Sin.BattleHud
             banner.EnableInClassList(Hidden, !showPreview);
             if (showPreview)
             {
-                Text("hitChance", $"预计命中 {preview.HitPercent}%");
-                foreach (var tag in preview.ReactionTags) tags.Add(Caption($"[{tag}]", "reaction-tag"));
+                Text("hitChance", $"{preview.HitPercent}%");
+                foreach (var tag in preview.ReactionTags)
+                {
+                    tags.Add(Element("star"));
+                    tags.Add(Caption(tag, "reaction-tag"));
+                }
             }
         }
 
-        void RenderTurns(bool revealActor)
+        Origin Identify(TurnUnitViewData unit)
         {
-            turnCards.Clear();
+            foreach (var item in OriginCatalog.All)
+                if (item.Id == unit.Id || item.Name == unit.Name || item.EnglishName == unit.Name) return item;
+            if (unit.Faction == HudFaction.Player && unit.Id == state.ControlledUnit.Id)
+                foreach (var skill in state.Skills)
+                    foreach (var item in OriginCatalog.All)
+                        if (art.Find(skill.Name)?.class_id == item.Id) return item;
+            return null;
+        }
+
+        void RenderTurns()
+        {
+            var fast = root.Q("fastUnits");
+            var slow = root.Q("slowUnits");
+            var allies = root.Q("party");
+            var others = root.Q("enemies");
+            fast.Clear(); slow.Clear(); allies.Clear(); others.Clear();
+            int fastCount = 0;
+            foreach (var unit in state.TurnOrder)
+                if (state.Phase == HudPhase.Fast && unit.Order > 0) fastCount++;
             foreach (var unit in state.TurnOrder)
             {
-                var card = Element("turn-card");
-                card.AddToClassList(FactionClass(unit.Faction));
+                bool quick = state.Phase == HudPhase.Fast && unit.Order > 0;
                 bool acting = unit.Id == state.ActingUnitId;
-                card.EnableInClassList("acting", acting);
-                var portrait = new Image { pickingMode = PickingMode.Ignore };
-                portrait.AddToClassList("turn-portrait");
-                var fallback = Caption("", "portrait-fallback");
-                SetPortrait(unit, portrait, fallback);
-                card.Add(portrait);
-                card.Add(fallback);
-                card.Add(Caption(unit.Order.ToString(), "order-badge"));
-                card.Add(Caption(unit.Name, "card-name"));
-                var track = Element("track");
-                var hp = Element("hp-fill");
-                Fill(hp, unit.Hp, unit.MaxHp);
-                track.Add(hp);
-                card.Add(track);
-                if (acting && revealActor) card.RegisterCallback<GeometryChangedEvent>(RevealCard);
-                turnCards.Add(card);
+                var wing = quick ? fast : slow;
+                int count = quick ? fastCount : state.TurnOrder.Count - fastCount;
+                float step = Mathf.Min(74, 228f / count);
+                var holder = Element("turn-card");
+                holder.style.width = step;
+                holder.style.alignItems = Align.Center;
+                var medal = Medal(unit, acting);
+                medal.style.height = medal.style.width = Mathf.Min(acting ? 72 : 52, step - 2);
+                holder.Add(medal);
+                if (acting) holder.Add(Element("diamond"));
+                wing.Add(holder);
+
+                var flank = unit.Faction == HudFaction.Player || unit.Faction == HudFaction.Soul ? allies : others;
+                var row = Element("unit");
+                row.pickingMode = PickingMode.Position;
+                row.AddToClassList("row");
+                row.Add(Medal(unit, acting));
+                var info = Element("readout");
+                var name = Element("row");
+                var title = Caption(unit.Name, "title");
+                title.AddToClassList("unit-name");
+                name.Add(title);
+                name.Add(Caption($"{unit.Hp}/{unit.MaxHp}", "number"));
+                info.Add(name);
+                info.Add(ThinBar("life", unit.Hp, unit.MaxHp));
+                var mana = ThinBar("mana", state.Mp, state.MaxMp);
+                mana.AddToClassList("blue");
+                mana.EnableInClassList(Hidden, unit.Id != state.ControlledUnit.Id);
+                info.Add(mana);
+                row.Add(info);
+                if (acting) row.Add(Element("diamond"));
+                row.userData = unit.Id;
+                flank.Add(row);
+            }
+            foreach (var flank in new[] { allies, others })
+            {
+                if (flank.childCount <= 4) continue;
+                float size = 440f / flank.childCount;
+                foreach (var row in flank.Children())
+                {
+                    row.style.height = size - 4;
+                    row.style.marginBottom = 4;
+                    row.Q(className: "medal").style.height = row.Q(className: "medal").style.width = Mathf.Min(70, size - 4);
+                }
             }
         }
 
-        void RevealCard(GeometryChangedEvent evt)
+        static VisualElement ThinBar(string css, int value, int max)
         {
-            var card = (VisualElement)evt.currentTarget;
-            card.UnregisterCallback<GeometryChangedEvent>(RevealCard);
-            if (card.parent == turnCards.contentContainer) turnCards.ScrollTo(card);
+            var track = Element("thin");
+            var fill = Element(css);
+            Fill(fill, value, max);
+            track.Add(fill);
+            return track;
+        }
+
+        VisualElement Medal(TurnUnitViewData unit, bool acting)
+        {
+            var medal = Element("medal");
+            medal.EnableInClassList("acting", acting);
+            var face = new Image { pickingMode = PickingMode.Ignore };
+            face.AddToClassList("face");
+            var initial = Caption("", "initial");
+            medal.Add(face);
+            medal.Add(initial);
+            SetPortrait(unit, face, initial);
+            return medal;
         }
 
         void RenderUnit()
         {
             var unit = state.ControlledUnit;
             Text("unitName", unit.Name);
-            Text("factionName", unit.Faction switch
+            Text("factionName", origin?.EnglishName.Split('/')[^1].Trim().ToUpperInvariant() ?? unit.Faction.ToString().ToUpperInvariant());
+            Text("passiveName", origin?.PassiveName ?? "—");
+            var stats = root.Q("attributes");
+            stats.Clear();
+            void Attribute(string name, int index)
             {
-                HudFaction.Player => "玩家本尊", HudFaction.Soul => "灵魂队友", HudFaction.Enemy => "腐化敌方", _ => "中立单位"
-            });
-            var frame = Get<VisualElement>("portraitFrame");
-            foreach (HudFaction faction in Enum.GetValues(typeof(HudFaction)))
-                frame.EnableInClassList(FactionClass(faction), unit.Faction == faction);
+                var field = Element("attribute");
+                field.AddToClassList("row");
+                field.Add(Caption(name, "title"));
+                field.Add(Caption(origin?.Stats[index].ToString() ?? "—", "roman"));
+                stats.Add(field);
+            }
+            Attribute("力量", 4); Attribute("法强", 5); Attribute("敏捷", 3); Attribute("先攻", 2);
             SetPortrait(unit, Get<Image>("unitPortrait"), Get<Label>("portraitFallback"));
-            string shield = state.TempHp > 0 ? $"  +{state.TempHp} 盾" : "";
-            Text("hpValue", $"{unit.Hp}/{unit.MaxHp}{shield}");
-            Text("mpValue", $"{state.Mp}/{state.MaxMp}");
-            // Keep the entire shield visible even when base HP is full.
+            string shield = state.TempHp > 0 ? $"    +{state.TempHp}" : "";
+            Text("hpValue", $"{unit.Hp} / {unit.MaxHp}{shield}");
+            Text("mpValue", $"{state.Mp} / {state.MaxMp}");
             float capacity = Mathf.Max(unit.MaxHp, (float)unit.Hp + state.TempHp);
-            Fill(Get<VisualElement>("hpFill"), unit.Hp, capacity);
-            Fill(Get<VisualElement>("shieldFill"), state.TempHp, capacity);
-            Fill(Get<VisualElement>("mpFill"), state.Mp, state.MaxMp);
-            var statuses = Get<VisualElement>("statuses");
+            Fill(root.Q("hpFill"), unit.Hp, capacity);
+            Fill(root.Q("shieldFill"), state.TempHp, capacity);
+            Fill(root.Q("mpFill"), state.Mp, state.MaxMp);
+            var statuses = root.Q("statuses");
             statuses.Clear();
-            foreach (var status in state.Statuses)
+            statuses.EnableInClassList(Hidden, state.Statuses.Count == 0);
+            int visible = Mathf.Min(state.Statuses.Count, 5);
+            for (int i = 0; i < visible; i++)
             {
+                var status = state.Statuses[i];
+                if (i > 0) statuses.Add(Element("star"));
                 var chip = Element("status-chip");
-                chip.Add(Caption(status.Icon, "status-icon"));
-                chip.Add(Caption($"{status.Name} ×{status.Stacks} · {status.RemainingTurns}回合", "status-detail"));
+                chip.AddToClassList("row");
+                bool image = status.Icon == "lantern" || status.Icon == "guard" || status.Icon == "dash";
+                var icon = Caption(image ? "" : status.Icon, "status-icon");
+                if (image) icon.AddToClassList(status.Icon);
+                chip.Add(icon);
+                string stacks = status.Stacks > 1 ? $" ×{status.Stacks}" : "";
+                string turns = status.RemainingTurns > 0 ? $" · {status.RemainingTurns}回合" : "";
+                var label = Caption(status.Name + stacks + turns, "status-detail");
+                label.AddToClassList("title");
+                chip.Add(label);
                 statuses.Add(chip);
             }
-        }
-
-        void RenderActions()
-        {
-            Points("primaryValue", "主要", state.Primary);
-            Points("secondaryValue", "次要", state.Secondary);
-            Points("reactionValue", "反应", state.Reaction);
-            Text("moveValue", $"移动 {state.MoveMeters:0.0#}/{state.MaxMoveMeters:0.0#} m");
-            Fill(Get<VisualElement>("moveFill"), state.MoveMeters, state.MaxMoveMeters);
-            for (int i = 0; i < buttons.Length; i++)
-            {
-                int slot = i + 1;
-                var skill = Skill(slot);
-                var button = buttons[i];
-                bool enabled = CanRequest(slot);
-                button.SetEnabled(enabled);
-                button.parent.focusable = !enabled && skill != null;
-                button.EnableInClassList("unavailable", !enabled);
-                button.EnableInClassList("aiming", enabled && slot == state.AimingSlot);
-                button.Q<Label>(className: "slot-name").text = skill?.Name ?? "空槽";
-                button.Q<Label>(className: "slot-cost").text = skill == null ? "—" : $"{skill.MpCost} MP";
-                var badge = button.Q<Label>(className: "slot-action");
-                bool known = skill != null && skill.ActionKind != HudActionKind.Unspecified;
-                badge.EnableInClassList(Hidden, !known);
-                badge.EnableInClassList("fact-secondary", known && skill.ActionKind == HudActionKind.Secondary);
-                badge.text = known ? SkillFacts.ActionName(skill.ActionKind) : "";
-            }
+            if (state.Statuses.Count > visible) statuses.Add(Caption("+" + (state.Statuses.Count - visible), "number"));
+            Points("primaryValue", "主", state.Primary);
+            Points("secondaryValue", "副", state.Secondary);
+            Points("reactionValue", "反", state.Reaction);
+            Text("moveValue", $"移动力    {state.MoveMeters:0.##}  /  {state.MaxMoveMeters:0.##}  m");
+            Fill(root.Q("moveFill"), state.MoveMeters, state.MaxMoveMeters);
         }
 
         void Points(string id, string label, int value)
         {
             var field = Get<Label>(id);
-            field.text = $"{label}  {value}";
-            field.EnableInClassList("spent", value == 0);
-        }
-
-        void AddSlot(VisualElement row, int slot)
-        {
-            // The enabled shell still receives hover/focus when a skill is unaffordable.
-            var shell = new VisualElement { pickingMode = PickingMode.Position };
-            shell.AddToClassList("skill-shell");
-            var button = new Button(() => Request(slot)) { pickingMode = PickingMode.Position };
-            button.AddToClassList("skill-slot");
-            var heading = Element("slot-heading");
-            heading.Add(Caption(slot.ToString(), "slot-key"));
-            var badge = Caption("", "slot-action");
-            badge.AddToClassList("fact-action");
-            heading.Add(badge);
-            button.Add(heading);
-            button.Add(Caption("", "slot-name"));
-            button.Add(Caption("", "slot-cost"));
-            shell.RegisterCallback<PointerEnterEvent>(_ => { hovered = slot; RenderTooltip(); });
-            shell.RegisterCallback<PointerLeaveEvent>(_ => { if (hovered == slot) hovered = 0; RenderTooltip(); });
-            shell.RegisterCallback<FocusInEvent>(_ => { focused = slot; RenderTooltip(); });
-            shell.RegisterCallback<FocusOutEvent>(_ => { if (focused == slot) focused = 0; RenderTooltip(); });
-            shell.Add(button);
-            row.Add(shell);
-            buttons[slot - 1] = button;
-        }
-
-        void RenderTooltip()
-        {
-            var skill = Skill(hovered != 0 ? hovered : focused);
-            tooltip.EnableInClassList(Hidden, skill == null);
-            if (skill == null) return;
-            string reason = !skill.Available ? " · 不可用" : skill.MpCost > state.Mp ? " · 蓝量不足" : "";
-            Text("tooltipName", skill.Name + reason);
-            Text("tooltipDescription", skill.Description);
-            SkillFacts.Render(Get<VisualElement>("tooltipFacts"), skill);
-            Text("tooltipStats", skill.Trajectory == HudTrajectory.Line ? "直线轨迹" : "抛物线轨迹");
+            field.text = value == 1 ? label : label + value;
+            field.parent.EnableInClassList("spent", value == 0);
         }
 
         void OnKey(KeyDownEvent evt)
         {
             if (state == null || evt.altKey || evt.ctrlKey || evt.commandKey || evt.shiftKey) return;
             int slot = (int)evt.keyCode - (int)KeyCode.Alpha0;
-            if (slot < 1 || slot > buttons.Length) slot = (int)evt.keyCode - (int)KeyCode.Keypad0;
+            if (slot < 1 || slot > BattleHudSnapshot.SlotCount) slot = (int)evt.keyCode - (int)KeyCode.Keypad0;
             bool end = evt.keyCode == KeyCode.Space;
-            if (!end && (slot < 1 || slot > buttons.Length)) return;
+            if (!end && (slot < 1 || slot > BattleHudSnapshot.SlotCount)) return;
             evt.StopImmediatePropagation();
             if (!heldKeys.Add(evt.keyCode)) return;
             if (end) EndRequested?.Invoke(); else Request(slot);
@@ -270,17 +317,17 @@ namespace Sin.BattleHud
         T Get<T>(string id) where T : VisualElement => root.Q<T>(id) ?? throw new InvalidOperationException($"Missing HUD {typeof(T).Name}: #{id}");
         void Text(string id, string value) => Get<Label>(id).text = value;
         static void Fill(VisualElement bar, float value, float max) => bar.style.width = Length.Percent(max > 0 ? 100f * (value / max) : 0f);
-        static string FactionClass(HudFaction faction) => faction switch
+        void SetPortrait(TurnUnitViewData unit, Image image, Label fallback)
         {
-            HudFaction.Player => "faction-player", HudFaction.Soul => "faction-soul", HudFaction.Enemy => "faction-enemy", _ => "faction-neutral"
-        };
-        static void SetPortrait(TurnUnitViewData unit, Image image, Label fallback)
-        {
-            image.image = unit.Portrait;
-            image.scaleMode = ScaleMode.ScaleToFit;
-            fallback.text = unit.Portrait || unit.Name.Length == 0 ? "" : StringInfo.GetNextTextElement(unit.Name);
-            fallback.EnableInClassList(Hidden, unit.Portrait != null);
+            var known = unit.Id == state.ControlledUnit.Id ? origin : Identify(unit);
+            image.image = unit.Portrait ? unit.Portrait : known != null ? Resources.Load<Texture2D>("ClassSelect/Portraits/" + known.PortraitKey) : null;
+            image.scaleMode = ScaleMode.ScaleAndCrop;
+            // ClassSelect portraits are already cropped to the medal.
+            image.EnableInClassList("hero-face", known != null && image.image && image.image.name != known.PortraitKey);
+            fallback.text = image.image || unit.Name.Length == 0 ? "" : StringInfo.GetNextTextElement(unit.Name);
+            fallback.EnableInClassList(Hidden, image.image != null);
         }
+
         static VisualElement Element(string css)
         {
             var element = new VisualElement { pickingMode = PickingMode.Ignore };

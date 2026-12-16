@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 internal static class EastStreamScatterAssets
 {
     internal const string Folder = "Assets/_Project/Lookdev/Generated/Scatter";
-    const string Owner = "EastStreamScatterOwned", Source = "Assets/_Project/Prefabs/Environment/";
+    const string Owner = "EastStreamScatterOwned";
     internal static T Require<T>(string path) where T : Object => AssetDatabase.LoadAssetAtPath<T>(path) ?? throw new FileNotFoundException(path);
     static void MakeFolder(string path) {
         if (AssetDatabase.IsValidFolder(path)) return;
@@ -34,7 +34,7 @@ internal static class EastStreamScatterAssets
         MakeFolder(Folder);
         var palette = Owned<LookdevBiomePaletteSO>("Palette.asset");
         if (!palette) {
-            GameObject[] Sources(params string[] ids) => ids.Select(id=>Require<GameObject>(Source+id+".prefab")).ToArray();
+            GameObject[] Sources(params string[] ids) => ids.Select(id=>Require<GameObject>(Birchfold.BirchfoldLibraryPaths.Prefab(id))).ToArray();
             palette = ScriptableObject.CreateInstance<LookdevBiomePaletteSO>();
             palette.RiverbedPebbles = Sources("Asset_Stream_Pebbles"); palette.WetBankRocks = Sources("Asset_Wet_Boulder_A","Asset_Wet_Boulder_B");
             palette.BankReeds = new[]{EastStreamScatterReed.Build(),Sources("Asset_Curled_Sedge")[0]}; palette.UnderstoryFerns = Sources("Asset_Fern_Cluster"); palette.ClusterGrass = Sources("Asset_Forest_Grass");
@@ -96,7 +96,7 @@ internal static class EastStreamScatterAssets
         else if (source.mainTexture) mat.SetTexture("_BaseMap",source.mainTexture);
         if (source.HasProperty("_BumpMap")) mat.SetTexture("_BumpMap",source.GetTexture("_BumpMap"));
         Color32[] cool={new(109,117,66,255),new(94,119,65,255),new(125,130,66,255)}, dry={new(172,153,91,255),new(149,142,78,255),new(188,165,90,255)};
-        mat.SetFloat("_AtlasLift",AssetDatabase.GetAssetPath(source).StartsWith("Assets/_Project/Art/Birchfold/Generated/Materials/",StringComparison.Ordinal)?1:0);
+        mat.SetFloat("_AtlasLift",Birchfold.BirchfoldLibraryPaths.IsSurveyMaterial(AssetDatabase.GetAssetPath(source))?1:0);
         mat.SetColor("_Tint",cool[role-2]); mat.SetColor("_DryTint",dry[role-2]); mat.SetVector("_HeightPlane",height); mat.SetFloat("_Wind",role==2?.042f:.025f);
         return Store(key+".mat",mat);
     }

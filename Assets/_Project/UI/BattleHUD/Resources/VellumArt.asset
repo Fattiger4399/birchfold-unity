@@ -1,0 +1,204 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b1d072d3e7142e4d994b709657949d2, type: 3}
+  m_Name: VellumArt
+  m_EditorClassIdentifier: 
+  icons:
+  - id: skill.strike
+    name_zh: "\u6325\u51FB"
+    name_en: Strike
+    category: skill
+    path: Textures/Icons/Skills/skill.strike.png
+    class_id: class.gatekeeper
+    texture: {fileID: 2800000, guid: 89654ac37d44dd440a88fea0ab670bb1, type: 3}
+  - id: skill.water_dragon
+    name_zh: "\u6C34\u9F99"
+    name_en: Water Dragon
+    category: skill
+    path: Textures/Icons/Skills/skill.water_dragon.png
+    class_id: class.gatekeeper
+    texture: {fileID: 2800000, guid: a798ef6ad8feaf34d9404df3ecd01719, type: 3}
+  - id: skill.fireball
+    name_zh: "\u706B\u7403"
+    name_en: Fireball
+    category: skill
+    path: Textures/Icons/Skills/skill.fireball.png
+    class_id: class.gatekeeper
+    texture: {fileID: 2800000, guid: 40bb0e68db120124eab4954392dcb43d, type: 3}
+  - id: skill.chain_lightning
+    name_zh: "\u8FDE\u9501\u95EA\u7535"
+    name_en: Chain Lightning
+    category: skill
+    path: Textures/Icons/Skills/skill.chain_lightning.png
+    class_id: class.gatekeeper
+    texture: {fileID: 2800000, guid: 5c86c7417f2f2a044adfa4fb25118983, type: 3}
+  - id: skill.ledger_cleave
+    name_zh: "\u91CD\u6756\u5288\u51FB"
+    name_en: Ledger Cleave
+    category: skill
+    path: Textures/Icons/Skills/skill.ledger_cleave.png
+    class_id: class.bailiff
+    texture: {fileID: 2800000, guid: caa955e6d7c9aa7499df571d444fd387, type: 3}
+  - id: skill.chalk_line
+    name_zh: "\u753B\u5730\u4E3A\u7262"
+    name_en: Chalk Line
+    category: skill
+    path: Textures/Icons/Skills/skill.chalk_line.png
+    class_id: class.bailiff
+    texture: {fileID: 2800000, guid: fee21c7d03dc7134a8490fa46fef46d1, type: 3}
+  - id: skill.iron_seal
+    name_zh: "\u94C1\u5370\u5B9A\u7F6A"
+    name_en: Iron Seal
+    category: skill
+    path: Textures/Icons/Skills/skill.iron_seal.png
+    class_id: class.bailiff
+    texture: {fileID: 2800000, guid: 00feb8b20d62e154da79a59db2f310dd, type: 3}
+  - id: skill.pitch_flask
+    name_zh: "\u5C01\u8721\u6CB9\u74F6"
+    name_en: Pitch Flask
+    category: skill
+    path: Textures/Icons/Skills/skill.pitch_flask.png
+    class_id: class.bailiff
+    texture: {fileID: 2800000, guid: aad86acc18963eb42991b70e73aa9349, type: 3}
+  - id: skill.hunting_shot
+    name_zh: "\u730E\u5F13\u70B9\u5C04"
+    name_en: Hunting Shot
+    category: skill
+    path: Textures/Icons/Skills/skill.hunting_shot.png
+    class_id: class.woodsman
+    texture: {fileID: 2800000, guid: 5c0bc0567c1d29144b6e485dd0c18b4e, type: 3}
+  - id: skill.pitch_arrow
+    name_zh: "\u677E\u660E\u706B\u7BAD"
+    name_en: Pitch Arrow
+    category: skill
+    path: Textures/Icons/Skills/skill.pitch_arrow.png
+    class_id: class.woodsman
+    texture: {fileID: 2800000, guid: 9b1a0b03064e9f14db452e735f45904c, type: 3}
+  - id: skill.quicklime_pouch
+    name_zh: "\u751F\u77F3\u7070\u7C89"
+    name_en: Quicklime Pouch
+    category: skill
+    path: Textures/Icons/Skills/skill.quicklime_pouch.png
+    class_id: class.woodsman
+    texture: {fileID: 2800000, guid: 7a00d336aa30c5e49a79aabaa0e05dab, type: 3}
+  - id: skill.snare_bolas
+    name_zh: "\u65AD\u7B4B\u730E\u7D22"
+    name_en: Snare Bolas
+    category: skill
+    path: Textures/Icons/Skills/skill.snare_bolas.png
+    class_id: class.woodsman
+    texture: {fileID: 2800000, guid: e630bd14986869046b61d4c15b4b5065, type: 3}
+  - id: skill.ashen_staff
+    name_zh: "\u76D0\u6756\u6572\u51FB"
+    name_en: Ashen Staff
+    category: skill
+    path: Textures/Icons/Skills/skill.ashen_staff.png
+    class_id: class.ash_penitent
+    texture: {fileID: 2800000, guid: a45f7f4f7e5fc62498ba3f83e870eb73, type: 3}
+  - id: skill.lustral_wash
+    name_zh: "\u51C0\u6C34\u6D12\u626B"
+    name_en: Lustral Wash
+    category: skill
+    path: Textures/Icons/Skills/skill.lustral_wash.png
+    class_id: class.ash_penitent
+    texture: {fileID: 2800000, guid: 654def91e45e63248b6a8a3392621088, type: 3}
+  - id: skill.sin_transference
+    name_zh: "\u4EE3\u53D7\u5176\u548E"
+    name_en: Sin Transference
+    category: skill
+    path: Textures/Icons/Skills/skill.sin_transference.png
+    class_id: class.ash_penitent
+    texture: {fileID: 2800000, guid: 256233f6a09ffbd46b47a5789896722d, type: 3}
+  - id: skill.tolling_bell
+    name_zh: "\u7070\u94DC\u4E27\u949F"
+    name_en: Tolling Bell
+    category: skill
+    path: Textures/Icons/Skills/skill.tolling_bell.png
+    class_id: class.ash_penitent
+    texture: {fileID: 2800000, guid: f9b1886ee00979b41accbfd2fd7202c6, type: 3}
+  - id: Act_Guard
+    name_zh: "\u4E3E\u76FE\u6212\u5907"
+    name_en: Guard
+    category: tactical
+    path: Textures/Icons/Skills/Act_Guard.png
+    class_id: 
+    texture: {fileID: 2800000, guid: cb35ee250637b4b498a7d2f51931d10f, type: 3}
+  - id: Act_Dash
+    name_zh: "\u75BE\u6B65\u7A81\u8FDB"
+    name_en: Dash
+    category: tactical
+    path: Textures/Icons/Skills/Act_Dash.png
+    class_id: 
+    texture: {fileID: 2800000, guid: 0029f4c417d144547a44476c8e294280, type: 3}
+  - id: Act_Interact
+    name_zh: "\u8C03\u67E5\u62E8\u706F"
+    name_en: Interact
+    category: tactical
+    path: Textures/Icons/Skills/Act_Interact.png
+    class_id: 
+    texture: {fileID: 2800000, guid: 4ebc81c87b9df664fba141d09273b56a, type: 3}
+  - id: Act_Hide
+    name_zh: "\u533F\u5F71\u6F5C\u884C"
+    name_en: Hide
+    category: tactical
+    path: Textures/Icons/Skills/Act_Hide.png
+    class_id: 
+    texture: {fileID: 2800000, guid: ea23345517685fe40b2c53aed7b70d72, type: 3}
+  - id: Item_HerbPoultice
+    name_zh: "\u6B62\u8840\u8349\u836F\u6577\u5305"
+    name_en: Herb Poultice
+    category: item
+    path: Textures/Icons/Items/Item_HerbPoultice.png
+    class_id: 
+    texture: {fileID: 2800000, guid: d82f378002e87634d926447e769a5e82, type: 3}
+  - id: Item_ManaPhial
+    name_zh: "\u661F\u84DD\u6CD5\u529B\u836F\u74F6"
+    name_en: Mana Phial
+    category: item
+    path: Textures/Icons/Items/Item_ManaPhial.png
+    class_id: 
+    texture: {fileID: 2800000, guid: 974a5fddce293d548966cf4cfc43eaf4, type: 3}
+  - id: Item_LanternOil
+    name_zh: "\u7425\u73C0\u706B\u6CB9\u74F6"
+    name_en: Lantern Oil
+    category: item
+    path: Textures/Icons/Items/Item_LanternOil.png
+    class_id: 
+    texture: {fileID: 2800000, guid: 666f2f17165c38c42a0dda9451afbac8, type: 3}
+  - id: Item_PurifyingSalt
+    name_zh: "\u89E3\u79FD\u5723\u76D0\u888B"
+    name_en: Purifying Salt
+    category: item
+    path: Textures/Icons/Items/Item_PurifyingSalt.png
+    class_id: 
+    texture: {fileID: 2800000, guid: 166bea2e8fcdf814eb603a8075b89de2, type: 3}
+  - id: Item_IronCaltrops
+    name_zh: "\u94C1\u84BA\u85DC"
+    name_en: Iron Caltrops
+    category: item
+    path: Textures/Icons/Items/Item_IronCaltrops.png
+    class_id: 
+    texture: {fileID: 2800000, guid: ea551cf614db34846a50db90ea6a270c, type: 3}
+  - id: Item_AntidoteTonic
+    name_zh: "\u6E05\u6BD2\u8349\u5242\u74F6"
+    name_en: Antidote Tonic
+    category: item
+    path: Textures/Icons/Items/Item_AntidoteTonic.png
+    class_id: 
+    texture: {fileID: 2800000, guid: 56c5fc4c9ff89d842b7429c1c2c58549, type: 3}
+  - id: Skill_Fireball
+    name_zh: "\u706B\u7403"
+    name_en: Fireball
+    category: skill
+    path: Textures/Icons/Skills/Skill_Fireball.png
+    class_id: class.gatekeeper
+    texture: {fileID: 2800000, guid: fe8e45b0d1addec4c954fab379e2ac01, type: 3}

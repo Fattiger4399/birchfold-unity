@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = ROOT / 'Assets/_Project/Art/Birchfold'
+ART = ROOT / 'Assets/_Project/Art'
 EXPORT = ROOT.parent / '05_unity_export'
 UNITY = Path('D:/Unity/Editors/6000.0.84f1/Editor/Data')
 FBX_READER = 'C:/Program Files/Blender Foundation/Blender 5.2/5.2/scripts/addons_core/io_scene_fbx/fbx2json.py'
@@ -54,7 +54,7 @@ def leaf_uvs(fbx, material):
 
 
 def run():
-    assert filecmp.cmp(EXPORT/'material_manifest.json', ART/'material_manifest.json', shallow=False)
+    assert filecmp.cmp(EXPORT/'material_manifest.json', ART/'worlds/birchfold/material_manifest.json', shallow=False)
     models = [m for m in json.loads((EXPORT/'material_manifest.json').read_text(encoding='utf-8'))['models']
               if m['name'].startswith(('Asset_Birch_', 'Asset_Spruce_'))]
     assert len(models) == 9
@@ -63,12 +63,12 @@ def run():
         # Reuse Unity's resolved references, never its output paths or response-file build options.
         rsp = next((ROOT/'Library/Bee/artifacts').glob('*/Assembly-CSharp-Editor.rsp'))
         refs = [s for s in rsp.read_text(encoding='utf-8-sig').splitlines() if s.startswith('-r:')]
-        refs.append('-r:"Library/ScriptAssemblies/Assembly-CSharp-Editor.dll"')
         (tmp/'refs.rsp').write_text('\n'.join(refs), encoding='utf-8')
         exe = tmp/'Check.exe'
         subprocess.run([UNITY/'NetCoreRuntime/dotnet.exe', UNITY/'DotNetSdkRoslyn/csc.dll', '-nologo', '-nostdlib+',
                         '-optimize+', '-langversion:9', '-out:'+str(exe), '@'+str(tmp/'refs.rsp'), src,
-                        'Assets/_Project/Scripts/Editor/BirchfoldTreeAlpha.cs'], cwd=ROOT, check=True)
+                        'Assets/_Project/Scripts/Editor/BirchfoldTreeAlpha.cs',
+                        'Assets/_Project/Scripts/Editor/BirchfoldLibraryPaths.cs'], cwd=ROOT, check=True)
         cases = []; expected = []; faces = []
         def case(name, below, tris, counts):
             path = tmp/name
@@ -76,8 +76,9 @@ def run():
             cases.append(path); expected.append(counts); faces.append(len(tris))
         for model in models:
             slot, = (s for s in model['materials'] if s['alpha_clip'])
+            kind = 'conifer_trees' if model['name'].startswith('Asset_Spruce_') else 'broadleaf_trees'
             for rel in (model['fbx'], slot['base_color'], slot['alpha']):
-                assert filecmp.cmp(EXPORT/rel, ART/rel, shallow=False), rel
+                assert filecmp.cmp(EXPORT/rel, ART/'foliage'/kind/rel, shallow=False), rel
             triangles = leaf_uvs(EXPORT/model['fbx'], slot['name'])
             assert len(triangles) > 1000 and len(np.unique(triangles.reshape(-1, 6), axis=0)) == 12
             alpha = np.asarray(Image.open(EXPORT/slot['base_color']))[:, :, 3]

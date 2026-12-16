@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桦坡村 · 战斗舆图 — Birchfold</title>
+<link rel="stylesheet" href="vellum/hud.css">
+</head><body>
+<main id="stage" style='--heading:"EB Garamond"'>
+<div id="land"></div><div id="shade"></div>
+<header id="review">
+<strong><i>✧</i> BIRCHFOLD</strong>
+<div id="theme"><button class="on">A1+A2 双轨（默认）</button><button>A3+A2 华丽档</button></div>
+<button id="pin" aria-pressed="true"><i></i>常驻火球提示</button>
+<div id="font" aria-label="英文标题字体"><button class="on">EB Garamond</button><button>Cormorant Garamond</button></div>
+<div id="classes"><button class="on">守门人</button><button>裁债审计</button><button>巡林猎户</button><button>解秽祝史</button></div>
+<div id="size"><button class="on">1080p</button><button>2K</button></div>
+<button id="scene">桦坡村　⇄</button>
+</header>
+<section id="order" aria-label="先攻顺位"></section>
+<div id="forecast"></div>
+<aside id="party"></aside><aside id="enemies"></aside>
+<section id="field"><svg id="path" viewBox="0 0 1920 1080"></svg><div id="actors"></div></section>
+<section id="hero" class="frame"></section>
+<div id="status"></div>
+<section id="actions" class="frame">
+<nav><strong>ACTIONS</strong><div id="tabs"><button class="on">全部</button><button>职业</button><button>战术</button><button>秘法</button></div><span></span><b>随身行囊　<strong>SATCHEL</strong></b></nav>
+<div id="slots"></div>
+</section>
+<button id="end"><i>✦</i>结束本次顺位 <kbd>Space</kbd><i>✦</i></button>
+<section id="map" class="frame ivory"></section>
+<article id="tip" class="frame ivory" aria-live="polite"></article>
+<div id="notice" role="status"></div>
+</main>
+<script src="battle/battle_hud_data.js"></script>
+<script src="vellum/art.js"></script><script src="vellum/field.js"></script><script src="vellum/hud.js"></script>
+</body></html>

@@ -61,7 +61,7 @@ namespace Sin.BattleUnity.Tests
             var gpu = world.Find("04_Foliage/Groundcover_GPU").GetComponent("BirchfoldFoliageRenderer");
             var binary = (TextAsset)new SerializedObject(gpu).FindProperty("instances").objectReferenceValue;
             var stubble = Stubble(binary);
-            var farmland = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Birchfold/terrain/farmland_mask.png");
+            var farmland = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/worlds/birchfold/terrain/farmland_mask.png");
             var wheat = state.Surfaces.Nodes.Where(n => n.IsStatic && n.Kind == SurfaceKind.DryWheat).ToArray();
             Assert.That(wheat.Length, Is.EqualTo(2));
             foreach (var n in wheat) foreach (var p in new[] { World(n.Shape.A), World(n.Shape.B) }) {

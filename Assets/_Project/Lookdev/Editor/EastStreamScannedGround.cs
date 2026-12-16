@@ -18,8 +18,8 @@ internal sealed class EastStreamTerrainImports : AssetPostprocessor
 }
 public static class EastStreamScannedGround
 {
-    internal const string Art="Assets/_Project/Art/TerrainPBR/EastStream";
-    const string Source="../02_assets/external_terrain_pbr";
+    internal const string Art="Assets/_Project/Art/materials_pbr/EastStream";
+    const string Source="../02_assets/materials_pbr/external_terrain_pbr";
     internal static readonly string[] Sets={"pine_needles_floor","muddy_gravel_path","wet_river_pebbles","mossy_woodland_soil"};
     public static void Sync()
     {

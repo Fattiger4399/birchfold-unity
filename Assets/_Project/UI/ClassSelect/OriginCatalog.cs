@@ -17,13 +17,28 @@ namespace Sin.BattleHud
         public IReadOnlyList<int> Stats { get; }
         public IReadOnlyList<SkillSlotViewData> Skills { get; }
 
-        internal Origin(string id, string name, string english, string portrait, string summary, string background,
+        internal string HeroKey { get; }
+        internal string Role { get; }
+        internal string Epigraph { get; }
+        internal string ShortBackground { get; }
+        internal int MoveMeters { get; }
+        internal int FeaturedSkill { get; }
+
+        internal Origin(string id, string name, string english, string portrait, string heroKey,
+            string role, string epigraph, string shortBackground, int moveMeters, int featuredSkill,
+            string summary, string background,
             string passiveName, string passive, int[] stats, params SkillSlotViewData[] skills)
         {
             Id = id;
             Name = name;
             EnglishName = english;
             PortraitKey = portrait;
+            HeroKey = heroKey;
+            Role = role;
+            Epigraph = epigraph;
+            ShortBackground = shortBackground;
+            MoveMeters = moveMeters;
+            FeaturedSkill = featuredSkill;
             Summary = summary;
             Background = background;
             PassiveName = passiveName;
@@ -36,7 +51,8 @@ namespace Sin.BattleHud
     public static class OriginCatalog
     {
         public static IReadOnlyList<Origin> All { get; } = Array.AsReadOnly(new[] {
-            new Origin("class.gatekeeper", "守门人", "Gatekeeper", "Gatekeeper",
+            new Origin("class.gatekeeper", "守门人", "Gatekeeper", "Gatekeeper", "Hero_Gatekeeper",
+                "风灯控场", "风灯未熄，旧誓犹在。", "背负北境旧誓的巡境人。封雪前，他要提灯走遍边村，查明异象，封住渗漏的水脉。", 8, 2,
                 "元素控场与封口行者，借水/火/雷与暗紫污液的连锁地表反应掌控全局。",
                 "背负北境旧誓、提暖油风灯巡境的行者。负责在封雪前替边陲村庄核查异象、断水脉并封堵渗漏。",
                 "风灯定界", "每回合首次主动触发元素地表反应（水面传电、火水相消、暗紫爆燃或冲刷稀释）时，回复 2 点 MP；且自身站在水洼或蒸汽云中时，暗紫污痕持续回合 -1。",
@@ -49,7 +65,8 @@ namespace Sin.BattleHud
                     HudTrajectory.Arc, HudActionKind.Primary, surfaceTags: new[] { "火焰地表", "引燃麦茬", "暗紫爆燃" }),
                 new SkillSlotViewData("连锁闪电", "消耗副行动施放，击中后向 5 米内另一目标弹射 1 次，并令相连水域瞬间传电。", 5, 12,
                     HudTrajectory.Line, HudActionKind.Secondary, surfaceTags: new[] { "雷击", "感电水泊", "水面传电" })),
-            new Origin("class.bailiff", "裁债审计", "Sin-Auditor / Bailiff", "Class_Bailiff",
+            new Origin("class.bailiff", "裁债审计", "Sin-Auditor / Bailiff", "Class_Bailiff", "Hero_Bailiff",
+                "铁印判罪", "纸上有名，铁上有债。", "从领主账房走出的行脚审计。他背着铁皮账匣，沿村收取冬税，查扣违禁品。", 7, 1,
                 "重装近战与强制位移专家，擅长卡位、将敌人撞进危险地表并吃满借机挥砍。",
                 "原属领地教会或封君账房的行脚审计，背铁皮账匣、持断罪铁杖收冬税与查扣违禁物；习惯用实物账本说话。",
                 "不赊旧账", "每当成功触发「借机挥砍」或击倒带有「定罪」标记的目标时，回复 8 点生命，并使下一次移动距离 +2 米。",
@@ -62,7 +79,8 @@ namespace Sin.BattleHud
                     HudTrajectory.Line, HudActionKind.Secondary),
                 new SkillSlotViewData("封蜡油瓶", "抛掷封蜡松脂油火瓶，在小范围点燃地面并挂「灼烧」，无需高魔力即可引燃干枯麦茬或引爆暗紫污液。", 4, 10,
                     HudTrajectory.Arc, HudActionKind.Primary, surfaceTags: new[] { "火焰地表", "引燃麦茬", "暗紫爆燃" })),
-            new Origin("class.woodsman", "巡林猎户", "Apothecary-Hunter / Woodsman", "Class_Woodsman",
+            new Origin("class.woodsman", "巡林猎户", "Apothecary-Hunter / Woodsman", "Class_Woodsman", "Hero_Woodsman",
+                "林间狙杀", "叶落有声，林中无影。", "她常年在东北云杉林采药、设伏。蹄印的深浅、草叶的卷边，都能告诉她祸从何来。", 10, 1,
                 "高先攻远程游击与乡土解秽专家，抢占快速阶段先手、精准点爆地表并清污解毒。",
                 "常年钻东北云杉林采止血草、下猎夹防狼的北境巡林人；凭蹄印、卷边草叶与风向即可断定林地祸源。",
                 "头霜先觉", "首回合额外获得先攻优势（稳入快速阶段），且每场战斗首次脱离敌人近战范围时不触发借机挥砍。",
@@ -75,7 +93,8 @@ namespace Sin.BattleHud
                     HudTrajectory.Arc, HudActionKind.Secondary, surfaceTags: new[] { "暗紫污液", "冲刷稀释" }),
                 new SkillSlotViewData("断筋猎索", "抛掷沉重猎索缠住敌方双腿，造成物理伤害并大幅削减其移动力 2 回合，完美风筝高先攻失心农夫。", 4, 10,
                     HudTrajectory.Arc, HudActionKind.Primary)),
-            new Origin("class.ash_penitent", "解秽祝史", "Ash-Penitent / Exorcist-Clerk", "Class_AshPenitent",
+            new Origin("class.ash_penitent", "解秽祝史", "Ash-Penitent / Exorcist-Clerk", "Class_AshPenitent", "Hero_AshPenitent",
+                "净秽转嫁", "丧钟为谁而鸣，我便替谁受苦。", "不受教区待见的乡间记丧祝史。她以灶灰、冷水和一口灰铜丧钟，为生者偿还阴债。", 8, 1,
                 "净水续航与「以身承罪」转伤专家，吸走队友负面状态反哺自身暗影法术。",
                 "被正统教区边缘化的乡土记丧司铎与祝史，不懂高阶圣光奇迹，只凭灶灰、冷水与灰铜丧钟替活人过阴债、替村庄压余煞。",
                 "承负之器", "自身每背负 1 种负面状态（污痕/灼烧/麻痹），法术强度（MAG）临时提升 15%，且免疫暗紫污液引发的失心狂乱。",

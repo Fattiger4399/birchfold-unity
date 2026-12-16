@@ -18,7 +18,7 @@ namespace Birchfold
             if (!source || leafSlots == null || leafSlots.Length != source.subMeshCount)
                 throw new ArgumentException("Expected one canopy flag per source submesh.");
             string path = AssetDatabase.GetAssetPath(source);
-            if (!string.IsNullOrEmpty(path) && !(AssetImporter.GetAtPath(path) is ModelImporter) && (!crownBounds.HasValue || path.StartsWith(BirchfoldWorldImporter.Art+"/Generated/",StringComparison.Ordinal) || path.StartsWith(BirchfoldWorldImporter.Art+"/SmoothedMeshes/",StringComparison.Ordinal)))
+            if (!string.IsNullOrEmpty(path) && !(AssetImporter.GetAtPath(path) is ModelImporter) && (!crownBounds.HasValue || BirchfoldLibraryPaths.IsHandoffPath(path,"SmoothedMeshes") || BirchfoldExternalTreePrefabs.IsVisualPath(path, BirchfoldLibraryPaths.ArtRoot)))
                 throw new InvalidDataException("Expected an original model mesh, not a derived mesh: " + path);
             if (source.blendShapeCount != 0 || source.HasVertexAttribute(VertexAttribute.BlendWeight))
                 throw new InvalidDataException("Expected a static tree mesh: " + source.name);

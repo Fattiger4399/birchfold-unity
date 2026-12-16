@@ -23,6 +23,7 @@ namespace Birchfold
         static string Destination(string root,string name)
         {
             if(!Allowed(name) || name.Split('/').Any(p=>p=="."||p==".."||p.Length==0||p.IndexOfAny(Path.GetInvalidFileNameChars())>=0)||name.Contains("\\"))throw new InvalidDataException("Invalid export path: "+name);
+            if (root == null) return BirchfoldLibraryPaths.Art(name);
             string dest=Path.GetFullPath(Path.Combine(root,name)); if(!dest.StartsWith(Path.GetFullPath(root)+Path.DirectorySeparatorChar,StringComparison.OrdinalIgnoreCase))throw new InvalidDataException(name);return dest;
         }
         internal static void Run()
@@ -42,13 +43,13 @@ namespace Birchfold
                     }
                 }
                 foreach(string n in new[]{"material_manifest.json","terrain/terrain_meta.json","terrain/terrain_carved_513.raw","models/Stream_Water.fbx","data/unity_placements.json","data/unity_scatter_instances.json"})if(!next.ContainsKey(n))throw new InvalidDataException(n);
-                var updates=new List<string>();var removes=new List<string>();string art=BirchfoldWorldImporter.Art;
+                var updates=new List<string>();var removes=new List<string>();
                 foreach(var pair in next) {
-                    string dest=Destination(art,pair.Key);if(File.Exists(dest)){string hash=Hash(dest);if(hash==pair.Value)continue;if(!old.TryGetValue(pair.Key,out string prior)||prior!=hash)throw new IOException("同步将覆盖本地改动，请先备份: "+dest);}updates.Add(pair.Key);
+                    string dest=Destination(null,pair.Key);if(File.Exists(dest)){string hash=Hash(dest);if(hash==pair.Value)continue;if(!old.TryGetValue(pair.Key,out string prior)||prior!=hash)throw new IOException("同步将覆盖本地改动，请先备份: "+dest);}updates.Add(pair.Key);
                 }
-                foreach(var p in old.Where(p=>!next.ContainsKey(p.Key))) {string dest=Destination(art,p.Key);if(!File.Exists(dest))continue;if(Hash(dest)!=p.Value)throw new IOException("不删除本地已编辑源文件: "+dest);removes.Add(p.Key);}
-                foreach(var n in updates){string dest=Destination(art,n);Directory.CreateDirectory(Path.GetDirectoryName(dest));File.Copy(Destination(temp,n),dest,true);}
-                foreach(var n in removes)if(!AssetDatabase.DeleteAsset(art+"/"+n))throw new IOException(n);
+                foreach(var p in old.Where(p=>!next.ContainsKey(p.Key))) {string dest=Destination(null,p.Key);if(!File.Exists(dest))continue;if(Hash(dest)!=p.Value)throw new IOException("不删除本地已编辑源文件: "+dest);removes.Add(p.Key);}
+                foreach(var n in updates){string dest=Destination(null,n);Directory.CreateDirectory(Path.GetDirectoryName(dest));File.Copy(Destination(temp,n),dest,true);}
+                foreach(var n in removes)if(!AssetDatabase.DeleteAsset(Destination(null,n)))throw new IOException(n);
                 File.WriteAllText(History,JsonConvert.SerializeObject(next));AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
                 Debug.Log($"Birchfold sync: {next.Count} files, {updates.Count} changed, {removes.Count} removed.");
             } finally {Directory.Delete(temp,true);}

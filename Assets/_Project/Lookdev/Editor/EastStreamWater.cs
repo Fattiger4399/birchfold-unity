@@ -108,7 +108,7 @@ public static class EastStreamWater
         Check(root && root.scene.IsValid() && !EditorApplication.isPlayingOrWillChangePlaymode && float.IsFinite(center.x) && float.IsFinite(center.y), "Expected an Edit Mode scene root and finite world X/Z");
         Check(!root.transform.Find("Water"),"Build water into a fresh staging root, not an occupied Water node");
         var terrainRoot=root.scene.GetRootGameObjects().Single(x=>x.name=="Birchfold_Generated").transform.Find("01_Terrain");
-        var r=terrainRoot.Find("Stream_Water").GetComponentsInChildren<MeshRenderer>(true).Single(x=>AssetDatabase.GetAssetPath(x.GetComponent<MeshFilter>()?.sharedMesh)=="Assets/_Project/Art/Birchfold/models/Stream_Water.fbx");
+        var r=terrainRoot.Find("Stream_Water").GetComponentsInChildren<MeshRenderer>(true).Single(x=>AssetDatabase.GetAssetPath(x.GetComponent<MeshFilter>()?.sharedMesh)==Birchfold.BirchfoldLibraryPaths.Art("models/Stream_Water.fbx"));
         var src=r.GetComponent<MeshFilter>().sharedMesh; var land=terrainRoot.Find("Terrain_Surface").GetComponent<TerrainCollider>();
         Check(land && r.enabled && r.sharedMaterials.Length==1 && r.sharedMaterial && r.sharedMaterial.shader.name=="Birchfold/StreamWater" && src.isReadable && src.subMeshCount==1, "Expected original readable stream and surveyed land");
         foreach (string dir in new[]{Base+"/Generated",Folder}) if (!AssetDatabase.IsValidFolder(dir)) Check(!string.IsNullOrEmpty(AssetDatabase.CreateFolder(dir.Substring(0,dir.LastIndexOf('/')),Path.GetFileName(dir))),"Cannot create "+dir);

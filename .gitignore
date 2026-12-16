@@ -23,7 +23,11 @@
 __pycache__/
 /VerificationRenders/
 # Heavy synced external art libraries (synced locally via LAN / Editor sync menu)
-/Assets/_Project/Art/FoliageLibrary/
-/Assets/_Project/Art/FoliageLibrary.meta
-/Assets/_Project/Art/TerrainPBR/EastStream/
-/Assets/_Project/Art/TerrainPBR/EastStream.meta
+/Assets/_Project/Art/foliage/*/tv_*/
+/Assets/_Project/Art/foliage/*/tv_*.meta
+/Assets/_Project/Art/foliage/*/ph_*/
+/Assets/_Project/Art/foliage/*/ph_*.meta
+/Assets/_Project/Art/foliage/normalized_manifest.json
+/Assets/_Project/Art/foliage/normalized_manifest.json.meta
+/Assets/_Project/Art/materials_pbr/EastStream/
+/Assets/_Project/Art/materials_pbr/EastStream.meta

@@ -1,7 +1,7 @@
 {
   "name": "Sin.BattleUnity",
   "rootNamespace": "Sin.BattleUnity",
-  "references": ["Sin.BattleCore", "Sin.BattleHud", "Sin.BattleVfx"],
+  "references": ["Sin.BattleCore", "Sin.BattleHud", "Sin.BattleVfx", "Unity.RenderPipelines.Universal.Runtime"],
   "overrideReferences": true,
   "precompiledReferences": ["Newtonsoft.Json.dll"]
 }

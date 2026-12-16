@@ -1,0 +1,71 @@
+{
+  "files": [
+    "starting_classes.json",
+    "BattleHudActions.cs",
+    "BattleHudSnapshot.cs",
+    "BattleHudView.cs",
+    "HudArt.cs",
+    "SkillFacts.cs",
+    "BattleHud.uxml",
+    "ClassSelectView.cs",
+    "OriginCatalog.cs",
+    "ClassSelect.uss",
+    "ClassSelect.uxml",
+    "ClassSelectTests.cs",
+    "HudEditModeRunner.cs",
+    "VellumTests.cs"
+  ],
+  "printable": 680,
+  "han": 577,
+  "ascii_and_latin": 90,
+  "fonts": {
+    "EBGaramond-Regular": {
+      "weight": 400,
+      "cmap": 2091,
+      "missing": [],
+      "sha256": "dbbd088c7c973ff750805483f8e0a20f17b6137280a2eb7faf1b9b5fbd0fba22"
+    },
+    "EBGaramond-SemiBold": {
+      "weight": 600,
+      "cmap": 2091,
+      "missing": [],
+      "sha256": "f73559b28a1d6d30645c3182b802d76e48156a7302b8370bf0b6ee761b1414e6"
+    },
+    "Inter-Medium": {
+      "weight": 500,
+      "cmap": 2849,
+      "missing": [],
+      "sha256": "e523d24e180edf969218dd94e05b1a6f7c69119e91185308fcc7ae5ef05c63ce"
+    },
+    "Inter-Regular": {
+      "weight": 400,
+      "cmap": 2849,
+      "missing": [],
+      "sha256": "5edb9620fbbcdfd4cd3663125bcf73ec8f95940f06441a9513a0e2c3e06f2b3e"
+    },
+    "NotoSansSC-Medium": {
+      "weight": 500,
+      "cmap": 30890,
+      "missing": [],
+      "sha256": "a24a404140891756d646a02a3b829825c5558048328332acf0d8ed0225e49c15"
+    },
+    "NotoSansSC-Regular": {
+      "weight": 400,
+      "cmap": 30890,
+      "missing": [],
+      "sha256": "e94ba6cbcc939f741c7df4d0ce9abab327c5a47d9afabf63fbb5ac4528c856b6"
+    },
+    "NotoSerifSC-Regular": {
+      "weight": 400,
+      "cmap": 30928,
+      "missing": [],
+      "sha256": "4abca54d7c29ad32968f66719b5e7a8f5f46afa06bfa7ff35fbb6b64f3fbd2d9"
+    },
+    "NotoSerifSC-SemiBold": {
+      "weight": 600,
+      "cmap": 30928,
+      "missing": [],
+      "sha256": "e7fa40f749d7cdf978c43826804b00ad1c09069c44cb2500085774ac409a0d00"
+    }
+  }
+}

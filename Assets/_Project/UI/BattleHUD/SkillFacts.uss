@@ -13,3 +13,15 @@
 .fact-cost, .fact-range { background-color: #374749; color: #dfedec; }
 .fact-surface { background-color: #4b4138; color: #f0d9af; }
 .fact-neutral { color: #e0d7c6; }
+#tooltipFacts {
+    border-top-width: 1px; border-bottom-width: 1px; border-color: #b79458;
+    height: 40px; justify-content: space-evenly; color: #231c15;
+}
+#tooltipFacts .skill-fact {
+    color: #231c15; font-size: 15px; padding: 0; margin: 0;
+    background-color: transparent; -unity-font-definition: url("../Fonts/NotoSerifSC-SemiBold.asset");
+}
+#tooltipFacts .gem { width: 18px; height: 20px; margin-right: -10px; }
+#tooltipFacts .cost { color: #27538a; -unity-font-definition: url("../Fonts/EBGaramond-SemiBold.asset"); font-size: 17px; }
+#tooltipFacts .star, #tooltipTags .star { width: 13px; height: 13px; -unity-background-image-tint-color: #a07738; }
+#tooltipTags Label { color: #8c5321; font-size: 14px; margin: 0 6px 0 2px; max-width: 270px; }

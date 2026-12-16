@@ -39,7 +39,7 @@ namespace Sin.BattleHud.Tests
             try
             {
                 api.Execute(new ExecutionSettings(new Filter { testMode = TestMode.EditMode,
-                    testNames = new[] { "Sin.BattleHud.Tests.ClassSelectTests", "Sin.BattleUnity.Tests.BattleHudInputTests" }
+                    testNames = new[] { "Sin.BattleHud.Tests.ClassSelectTests", "Sin.BattleHud.Tests.VellumTests", "Sin.BattleUnity.Tests.BattleHudInputTests" }
                 }) { runSynchronously = true });
             }
             finally { api.UnregisterCallbacks(receiver); Object.DestroyImmediate(api); }
@@ -50,7 +50,7 @@ namespace Sin.BattleHud.Tests
         public void TestFinished(ITestResultAdaptor test) { }
         public void RunFinished(ITestResultAdaptor suite)
         {
-            const string folder = "VerificationRenders/UI_ClassSelect";
+            const string folder = "Assets/_Project/UI/VerificationRenders";
             Directory.CreateDirectory(folder);
             TestRunnerApi.SaveResultToFile(suite, Path.GetFullPath(Path.Combine(folder, "HudEditMode.xml")));
         }

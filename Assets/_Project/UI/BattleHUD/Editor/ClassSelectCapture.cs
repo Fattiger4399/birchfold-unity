@@ -13,7 +13,7 @@ namespace Sin.BattleHud
 {
     public static class ClassSelectCapture
     {
-        const string Output = "VerificationRenders/UI_ClassSelect";
+        const string Output = "Assets/_Project/UI/VerificationRenders/UI_ClassSelect";
         const string HudLayout = "Assets/_Project/UI/BattleHUD/BattleHud.uxml";
 
         [MenuItem("Sin/UI/Capture Class Select Verification")]
@@ -22,12 +22,8 @@ namespace Sin.BattleHud
             Directory.CreateDirectory(Output);
             var font = BattleHudPreviewWindow.FindPreviewFont();
             if (!font) throw new InvalidOperationException("需要可渲染简体中文的字体。");
-            try
-            {
-                foreach (int width in new[] { 1920, 2560 }) CaptureSize(width, width * 9 / 16, font);
-                Debug.Log("Class Select verification passed: " + Path.GetFullPath(Output));
-            }
-            finally { Object.DestroyImmediate(font); }
+            foreach (int width in new[] { 1920, 2560 }) CaptureSize(width, width * 9 / 16, font);
+            Debug.Log("Class Select verification passed: " + Path.GetFullPath(Output));
         }
 
         static void CaptureSize(int width, int height, FontAsset font)
@@ -66,7 +62,7 @@ namespace Sin.BattleHud
                         for (int slot = 1; slot <= origin.Skills.Count; slot++)
                         {
                             root.Q<Button>("skill" + slot).Focus();
-                            Paint(root, font);
+                            Paint(root);
                             RequireVisible(root.Q("confirmClass"), root.Q<ScrollView>("dossierScroll").contentViewport.worldBound);
                             RequireVisible(root.Q("skillDescription"), root.Q("skillTooltip").worldBound);
                             if (root.Q<Label>("skillName").text != origin.Skills[slot - 1].Name)
@@ -97,7 +93,7 @@ namespace Sin.BattleHud
                 hud.Render(new BattleHudSnapshot(3, HudPhase.Fast, new[] { hero }, hero.Id, hero, 14, 15, 28,
                     1, 1, 0, 6, 8, statuses, new[] { skill }, 1, new PreviewTooltipData(92, "冲刷稀释", "火水相消")));
                 root.Q<Button>(className: "skill-slot").Focus();
-                Paint(root, font);
+                Paint(root);
                 RequireVisible(root.Q("tooltipName"), root.Q("skillTooltip").worldBound);
                 foreach (var chip in root.Q("statuses").Children()) RequireVisible(chip, root.Q("tacticalDock").worldBound);
                 Save(rt, "BattleHUD_States");
@@ -127,13 +123,8 @@ namespace Sin.BattleHud
                 throw new InvalidOperationException($"{item.name} outside viewport: {bounds} / {viewport}");
         }
 
-        static void Paint(VisualElement root, FontAsset font)
+        internal static void Paint(VisualElement root)
         {
-            root.Query<TextElement>().ForEach(text => {
-                text.style.unityFontDefinition = new StyleFontDefinition(font);
-                if (!string.IsNullOrEmpty(text.text) && !font.TryAddCharacters(text.text))
-                    throw new InvalidOperationException("Missing glyph in " + text.text);
-            });
             var panel = root.panel;
             panel.Pick(Vector2.zero);
             // In Edit Mode there is no player render loop. Drive only this offscreen panel on 6000.0.

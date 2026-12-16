@@ -1,0 +1,177 @@
+{
+  "world_size_m": [
+    1000,
+    650
+  ],
+  "min_height_m": 10,
+  "max_height_m": 195,
+  "terrain_size": [
+    1000,
+    185,
+    650
+  ],
+  "terrain_origin": [
+    0,
+    10,
+    0
+  ],
+  "heightmap": "ch2_heightmap_1025.raw",
+  "resolution": 1025,
+  "encoding": "uint16 little-endian, no header",
+  "raw_layout": "h[z,x], row 0 south, column 0 west; world Y = 10 + 185 * value / 65535",
+  "mask_layout": "linear 1024x1024 PNG, north at top; UV=(x/1000,z/650)",
+  "blender_to_unity": "(x,y,z) -> (x,z,y); R_unity = H R_blender H where H swaps Y/Z",
+  "heightmap_preview": "ch2_heightmap_preview.png",
+  "preview_row_0": "north",
+  "masks": [
+    "cinder_mask.png",
+    "roads_mask.png",
+    "river_mask.png"
+  ],
+  "pois": [
+    {
+      "site_id": "01",
+      "position": [
+        92.5,
+        43.999237060546875,
+        80.0
+      ]
+    },
+    {
+      "site_id": "02",
+      "position": [
+        192.5,
+        57.679107666015625,
+        152.5
+      ]
+    },
+    {
+      "site_id": "03",
+      "position": [
+        267.5,
+        76.4444580078125,
+        242.5
+      ]
+    },
+    {
+      "site_id": "04",
+      "position": [
+        147.5,
+        97.56411743164062,
+        382.5
+      ]
+    },
+    {
+      "site_id": "05",
+      "position": [
+        297.5,
+        113.9991455078125,
+        485.0
+      ]
+    },
+    {
+      "site_id": "06",
+      "position": [
+        367.5,
+        63.99957275390625,
+        267.5
+      ]
+    },
+    {
+      "site_id": "07",
+      "position": [
+        482.5,
+        13.256256103515625,
+        107.5
+      ]
+    },
+    {
+      "site_id": "08",
+      "position": [
+        437.5,
+        27.998931884765625,
+        217.5
+      ]
+    },
+    {
+      "site_id": "09",
+      "position": [
+        507.5,
+        18.00018310546875,
+        305.0
+      ]
+    },
+    {
+      "site_id": "10",
+      "position": [
+        572.5,
+        34.000457763671875,
+        410.0
+      ]
+    },
+    {
+      "site_id": "11",
+      "position": [
+        617.5,
+        55.182220458984375,
+        237.5
+      ]
+    },
+    {
+      "site_id": "12",
+      "position": [
+        682.5,
+        84.0,
+        287.5
+      ]
+    },
+    {
+      "site_id": "13",
+      "position": [
+        752.5,
+        104.0003662109375,
+        167.5
+      ]
+    },
+    {
+      "site_id": "14",
+      "position": [
+        827.5,
+        116.0006103515625,
+        247.5
+      ]
+    },
+    {
+      "site_id": "15",
+      "position": [
+        772.5,
+        137.9996337890625,
+        370.0
+      ]
+    },
+    {
+      "site_id": "16",
+      "position": [
+        857.5,
+        166.062255859375,
+        440.0
+      ]
+    },
+    {
+      "site_id": "17",
+      "position": [
+        907.5,
+        191.99923706054688,
+        537.5
+      ]
+    },
+    {
+      "site_id": "18",
+      "position": [
+        535.0,
+        168.00160217285156,
+        567.5
+      ]
+    }
+  ]
+}

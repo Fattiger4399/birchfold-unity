@@ -38,6 +38,7 @@ namespace Sin.BattleUnity
         readonly List<SpellVisual> tails = new List<SpellVisual>();
         readonly Dictionary<string,(CoreSurface kind, GameObject root)> stamps = new Dictionary<string,(CoreSurface, GameObject)>();
         SkillPresentationSO strike;
+        Sin.BattleVfx.Chapter2.Chapter2Registry foundry;
         readonly Dictionary<string,PresentationRecipe> recipes=new();
         readonly Dictionary<EnvironmentZone,(GameObject rune,TextMesh count)> zoneViews=new();
         Transform recipeRoot;
@@ -72,6 +73,8 @@ namespace Sin.BattleUnity
         public void Bind(BattleDirector owner)
         {
             director = owner;
+            foundry = owner.Engine.State.EncounterId.StartsWith("encounter.ch2_",StringComparison.Ordinal)
+                ? Resources.Load<BlackanvilBattles>("Combat/BlackanvilBindings").presentation : null;
             recipeRoot=new GameObject("Skill presentations").transform;recipeRoot.SetParent(transform,false);
             foreach(var skill in ((Newtonsoft.Json.Linq.JObject)owner.Engine.State.Pack.ToJson()["skills"]).Properties())
                 if(skill.Value["recipe"] is Newtonsoft.Json.Linq.JObject r)recipes.Add(skill.Name,new PresentationRecipe(r));
@@ -161,6 +164,19 @@ namespace Sin.BattleUnity
                     var target = e.TargetId == null ? null : director.View(e.TargetId);
                     switch (e.Kind) {
                         case "SkillCast": {
+                            var foundrySpell=foundry ? foundry.Spell(e.PresentationId) : null;
+                            if(foundrySpell) {
+                                var point=World(e.Position.Value);
+                                var rot=Quaternion.identity;
+                                if(e.Detail==Blackanvil.Flood && e.Footprint.HasValue)rot=Quaternion.LookRotation(World(e.Footprint.Value.B)-point);
+                                var fx=Instantiate(foundrySpell,point,rot,recipeRoot);
+                                var playback=fx.GetComponent<Sin.BattleVfx.Chapter2.Chapter2Playback>();
+                                if(playback && playback.bottle) {
+                                    playback.launchOffset=fx.transform.InverseTransformPoint(Chest(e.SourceId,point));
+                                    yield return new WaitForSeconds(Sin.BattleVfx.Chapter2.Chapter2Playback.FlaskImpact);
+                                }
+                                break;
+                            }
                             if(recipes.TryGetValue(e.Detail,out var recipe)) {
                                 if(recipe.InheritElement){
                                     var sacrifice=events.Skip(i+1).FirstOrDefault(ev=>ev.Cause==i && ev.Kind=="Despawn" && ev.Detail=="sacrifice");
@@ -294,8 +310,9 @@ namespace Sin.BattleUnity
                 previous.root.SetActive(false); Destroy(previous.root); stamps.Remove(id);
             }
             if (!active) return;
-            var profile = Vfx.registry.Surface((VisualSurface)Enum.Parse(typeof(VisualSurface),node.Kind.ToString()));
-            if (!profile || !profile.decalMaterial) throw new InvalidOperationException("Missing surface decal: " + node.Kind);
+            var prefab = foundry ? foundry.Surface(node.Kind.ToString()) : null;
+            var profile = prefab ? null : Vfx.registry.Surface((VisualSurface)Enum.Parse(typeof(VisualSurface),node.Kind.ToString()));
+            if (!prefab && (!profile || !profile.decalMaterial)) throw new InvalidOperationException("Missing surface decal: " + node.Kind);
             var root = new GameObject(id + " / " + node.Kind);
             root.transform.SetParent(transform,false); stamps.Add(id,(node.Kind,root));
             var s = node.Shape; var a = World(s.A); var b = World(s.B);
@@ -304,7 +321,11 @@ namespace Sin.BattleUnity
                 var p = Vector3.Lerp(a,b,segments == 0 ? 0 : j/(float)segments);
                 var normal = Vector3.up;
                 if (Physics.Raycast(p + Vector3.up*3,Vector3.down,out var hit,8,Vfx.groundMask,QueryTriggerInteraction.Ignore)) { p = hit.point; normal = hit.normal; }
-                SurfaceStamp.Spawn(profile,root.transform,p,normal,2*(float)s.Radius,persistent:true);
+                if (prefab) {
+                    var stamp=Instantiate(prefab,p,Quaternion.FromToRotation(Vector3.up,normal),root.transform);
+                    var decal=stamp.GetComponentInChildren<UnityEngine.Rendering.Universal.DecalProjector>();
+                    var size=decal.size; size.x=size.y=2*(float)s.Radius; decal.size=size;
+                } else SurfaceStamp.Spawn(profile,root.transform,p,normal,2*(float)s.Radius,persistent:true);
             }
         }
         public void Clear()

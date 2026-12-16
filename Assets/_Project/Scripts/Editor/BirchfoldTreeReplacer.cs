@@ -10,23 +10,22 @@ namespace Birchfold
 {
     internal static class BirchfoldTreeReplacer
     {
-        internal const string Input = BirchfoldExternalTreePrefabs.Sources;
         internal const string Scatter = "04_Foliage/Trees_Rocks";
-        const string Original = "Assets/_Project/Prefabs/Environment/Asset_";
         static readonly string[] Kinds = {"Spruce","Birch","Blighted"};
-        static readonly Dictionary<string,string> OriginalKinds=(from family in new[]{("Spruce_Healthy_","Spruce"),("Birch_Autumn_","Birch"),("Spruce_Blighted_","Blighted")} from v in "ABC" select (path:Original+family.Item1+v+".prefab",kind:family.Item2)).ToDictionary(x=>x.path,x=>x.kind,StringComparer.Ordinal);
+        static readonly Dictionary<string,string> OriginalKinds=(from family in new[]{("Spruce_Healthy_","Spruce"),("Birch_Autumn_","Birch"),("Spruce_Blighted_","Blighted")} from v in "ABC" select (path:BirchfoldLibraryPaths.Prefab("Asset_"+family.Item1+v),kind:family.Item2)).ToDictionary(x=>x.path,x=>x.kind,StringComparer.Ordinal);
         static string Kind(Transform tree)
         {
             var source=PrefabUtility.GetCorrespondingObjectFromSource(tree.gameObject);
             return source && OriginalKinds.TryGetValue(AssetDatabase.GetAssetPath(source),out string kind) ? kind : null;
         }
         static bool External(Transform t) => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject) &&
-            PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject).StartsWith(BirchfoldExternalTreePrefabs.Output+"/",StringComparison.Ordinal);
+            BirchfoldExternalTreePrefabs.IsVisualPath(PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject), BirchfoldLibraryPaths.PrefabRoot);
         internal static Transform Visual(Transform anchor,HashSet<Transform> owned) => anchor.Cast<Transform>().SingleOrDefault(t=>owned.Contains(t) && External(t));
         internal static string[] Sources()
         {
-            if(!AssetDatabase.IsValidFolder(Input))return Array.Empty<string>();
-            return AssetDatabase.FindAssets("t:GameObject",new[]{Input}).Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(p=>
+            var folders = BirchfoldExternalTreePrefabs.Sources.Where(AssetDatabase.IsValidFolder).ToArray();
+            if(folders.Length==0)return Array.Empty<string>();
+            return AssetDatabase.FindAssets("t:GameObject",folders).Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(p=>
                 new[]{".fbx",".obj",".prefab"}.Contains(Path.GetExtension(p),StringComparer.OrdinalIgnoreCase) && Kinds.Any(k=>Path.GetFileNameWithoutExtension(p).StartsWith(k+"_",StringComparison.OrdinalIgnoreCase)) &&
                 !System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileNameWithoutExtension(p),@"(?:^|[_. -])LOD[ _-]*[1-9]\d*(?:$|[_. -])",System.Text.RegularExpressions.RegexOptions.IgnoreCase))
                 .OrderBy(p=>p,StringComparer.Ordinal).ToArray();
@@ -85,7 +84,7 @@ namespace Birchfold
                 string[] Match(string prefix)=>paths.Where(p=>Path.GetFileName(p).StartsWith(prefix+"_",StringComparison.OrdinalIgnoreCase)).ToArray();
                 var candidates=Match(kind);
                 if(kind=="Blighted" && candidates.Length==0){candidates=Match("Spruce");if(candidates.Length!=0)Debug.Log("未提供 Blighted_ 模型：使用云杉几何和单独的病染树冠材质。");}
-                if(candidates.Length==0){if(required.Contains(kind))throw new IOException("重建会丢失已安装的 "+kind+"，请恢复 ExternalTrees 来源后再试。");continue;}
+                if(candidates.Length==0){if(required.Contains(kind))throw new IOException("重建会丢失已安装的 "+kind+"，请恢复树木供体后再试。");continue;}
                 var ids=candidates.Select(AssetDatabase.AssetPathToGUID).ToArray();var prefabs=new GameObject[ids.Length];
                 for(int i=0;i<ids.Length;i++){
                     var prefab=BirchfoldExternalTreePrefabs.Build(candidates[i],kind,out int tris);var lod=prefab?prefab.GetComponent<LODGroup>():null;
@@ -94,7 +93,7 @@ namespace Birchfold
                 }
                 choices.Add(kind,(ids,prefabs));
             }
-            if(choices.Count==0){Debug.LogWarning("外部树替换 0 棵：将 Spruce_* / Birch_* / Blighted_* 模型放入 "+Input+"。保留现有树木；光照和雾效可独立使用。");return;}
+            if(choices.Count==0){Debug.LogWarning("外部树替换 0 棵：将 Spruce_* / Birch_* / Blighted_* 模型放入 "+string.Join(" / ", BirchfoldExternalTreePrefabs.Sources)+"。保留现有树木；光照和雾效可独立使用。");return;}
             var changes=new List<Change>();int current=0,missing=0,custom=0;
             foreach(Transform tree in folder){
                 if(!owned.Contains(tree))continue;string kind=Kind(tree);if(kind==null)continue;
@@ -105,7 +104,7 @@ namespace Birchfold
                     if(!owned.Contains(t) && PrefabUtility.GetCorrespondingObjectFromSourceAtPath(t,path))owned.Add(t);}
                 var model=tree.Find("Model");if(!model)throw new InvalidDataException("旧树缺少 Model："+tree.name);
                 var renderers=model.GetComponentsInChildren<MeshRenderer>(true).Where(r=>owned.Contains(r.transform) &&
-                    AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(r))==BirchfoldWorldImporter.Art+"/models/"+original.name+".fbx").ToArray();
+                    AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromOriginalSource(r))==BirchfoldLibraryPaths.Art("models/"+original.name+".fbx")).ToArray();
                 if(renderers.Length==0)throw new InvalidDataException("旧树不存在可识别的原模型渲染器："+tree.name);
                 var hide=renderers.Where(r=>r.enabled).ToArray();
                 if(old && PrefabUtility.GetCorrespondingObjectFromSource(old.gameObject)==wanted && hide.Length==0){current++;continue;}

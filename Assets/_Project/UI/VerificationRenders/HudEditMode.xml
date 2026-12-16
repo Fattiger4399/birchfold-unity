@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="13" result="Passed" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.7657413">
+  <test-suite type="TestSuite" id="1000" name="BirchfoldUnity" fullname="BirchfoldUnity" runstate="Runnable" testcasecount="762" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.765741" total="13" passed="13" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="EditMode" />
+    </properties>
+    <test-suite type="Assembly" id="1790" name="Sin.BattleHud.Tests.dll" fullname="D:/Pipeline/BirchfoldUnity/Library/ScriptAssemblies/Sin.BattleHud.Tests.dll" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.591636" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="43352" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1791" name="Sin" fullname="Sin" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.591407" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1792" name="BattleHud" fullname="Sin.BattleHud" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.591315" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1793" name="Tests" fullname="Sin.BattleHud.Tests" runstate="Runnable" testcasecount="11" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.591137" total="11" passed="11" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1775" name="ClassSelectTests" fullname="Sin.BattleHud.Tests.ClassSelectTests" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" testcasecount="6" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.260987" total="6" passed="6" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-suite type="ParameterizedMethod" id="1780" name="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips" fullname="Sin.BattleHud.Tests.ClassSelectTests.ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.253062" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1776" name="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(0,&quot;class.gatekeeper&quot;,&quot;主行动,主行动,主行动,副行动&quot;,&quot;0,4,5,5&quot;,&quot;2,12,14,12&quot;)" fullname="Sin.BattleHud.Tests.ClassSelectTests.ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(0,&quot;class.gatekeeper&quot;,&quot;主行动,主行动,主行动,副行动&quot;,&quot;0,4,5,5&quot;,&quot;2,12,14,12&quot;)" methodname="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" seed="79109620" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.239347" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1777" name="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(1,&quot;class.bailiff&quot;,&quot;主行动,主行动,副行动,主行动&quot;,&quot;0,3,3,4&quot;,&quot;2,2,8,10&quot;)" fullname="Sin.BattleHud.Tests.ClassSelectTests.ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(1,&quot;class.bailiff&quot;,&quot;主行动,主行动,副行动,主行动&quot;,&quot;0,3,3,4&quot;,&quot;2,2,8,10&quot;)" methodname="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" seed="878077966" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.002240" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1778" name="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(2,&quot;class.woodsman&quot;,&quot;主行动,主行动,副行动,主行动&quot;,&quot;0,3,3,4&quot;,&quot;14,14,6,10&quot;)" fullname="Sin.BattleHud.Tests.ClassSelectTests.ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(2,&quot;class.woodsman&quot;,&quot;主行动,主行动,副行动,主行动&quot;,&quot;0,3,3,4&quot;,&quot;14,14,6,10&quot;)" methodname="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" seed="29832979" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.005351" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1779" name="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(3,&quot;class.ash_penitent&quot;,&quot;主行动,主行动,副行动,主行动&quot;,&quot;0,4,3,5&quot;,&quot;2,10,10,11&quot;)" fullname="Sin.BattleHud.Tests.ClassSelectTests.ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips(3,&quot;class.ash_penitent&quot;,&quot;主行动,主行动,副行动,主行动&quot;,&quot;0,4,3,5&quot;,&quot;2,10,10,11&quot;)" methodname="ClassCardsConfirmOnlyTheSelectedIdAndShowAllFourTooltips" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" seed="1855409223" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.002333" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1781" name="LegacySkillPreservesProducerNumbersAndResolvesKnownDisplayMetadata" fullname="Sin.BattleHud.Tests.ClassSelectTests.LegacySkillPreservesProducerNumbersAndResolvesKnownDisplayMetadata" methodname="LegacySkillPreservesProducerNumbersAndResolvesKnownDisplayMetadata" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" seed="501810005" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.002331" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1782" name="SnapshotRetainsImmutableExplicitSkillMetadata" fullname="Sin.BattleHud.Tests.ClassSelectTests.SnapshotRetainsImmutableExplicitSkillMetadata" methodname="SnapshotRetainsImmutableExplicitSkillMetadata" classname="Sin.BattleHud.Tests.ClassSelectTests" runstate="Runnable" seed="1853053779" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.000879" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+            <test-suite type="TestFixture" id="1783" name="VellumTests" fullname="Sin.BattleHud.Tests.VellumTests" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.329535" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1784" name="AllPaintingsResolveToManifestSources" fullname="Sin.BattleHud.Tests.VellumTests.AllPaintingsResolveToManifestSources" methodname="AllPaintingsResolveToManifestSources" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" seed="1361123839" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.015032" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-suite type="ParameterizedMethod" id="1789" name="LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds" fullname="Sin.BattleHud.Tests.VellumTests.LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.118057" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+                <properties />
+                <test-case id="1787" name="LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds(1920,1080)" fullname="Sin.BattleHud.Tests.VellumTests.LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds(1920,1080)" methodname="LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" seed="467949632" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.110770" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+                <test-case id="1788" name="LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds(2560,1440)" fullname="Sin.BattleHud.Tests.VellumTests.LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds(2560,1440)" methodname="LivePanelKeepsSlicesSlotRoutingAndLongChineseInBounds" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" seed="1230967108" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.006637" asserts="0">
+                  <properties>
+                    <property name="retryIteration" value="0" />
+                    <property name="repeatIteration" value="0" />
+                  </properties>
+                </test-case>
+              </test-suite>
+              <test-case id="1786" name="RuntimeAssemblyIsIndependentAndClassSelectUsesPackagedFaces" fullname="Sin.BattleHud.Tests.VellumTests.RuntimeAssemblyIsIndependentAndClassSelectUsesPackagedFaces" methodname="RuntimeAssemblyIsIndependentAndClassSelectUsesPackagedFaces" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" seed="402648135" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.175312" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1785" name="TextCoreSourcesAndFallbacksArePackaged" fullname="Sin.BattleHud.Tests.VellumTests.TextCoreSourcesAndFallbacksArePackaged" methodname="TextCoreSourcesAndFallbacksArePackaged" classname="Sin.BattleHud.Tests.VellumTests" runstate="Runnable" seed="1620224847" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.019247" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+    <test-suite type="Assembly" id="1830" name="Sin.BattleUnity.Tests.dll" fullname="D:/Pipeline/BirchfoldUnity/Library/ScriptAssemblies/Sin.BattleUnity.Tests.dll" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.162207" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="43352" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="EditMode" />
+        <property name="EditorOnly" value="True" />
+      </properties>
+      <test-suite type="TestSuite" id="1831" name="Sin" fullname="Sin" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.146246" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-suite type="TestSuite" id="1832" name="BattleUnity" fullname="Sin.BattleUnity" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.145728" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+          <properties />
+          <test-suite type="TestSuite" id="1833" name="Tests" fullname="Sin.BattleUnity.Tests" runstate="Runnable" testcasecount="27" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.145070" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+            <properties />
+            <test-suite type="TestFixture" id="1817" name="BattleHudInputTests" fullname="Sin.BattleUnity.Tests.BattleHudInputTests" classname="Sin.BattleUnity.Tests.BattleHudInputTests" runstate="Runnable" testcasecount="2" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.143832" total="2" passed="2" failed="0" inconclusive="0" skipped="0" asserts="0">
+              <properties />
+              <test-case id="1818" name="PreviewShowsExactOverBudgetPolylineWithoutSpendingMeters" fullname="Sin.BattleUnity.Tests.BattleHudInputTests.PreviewShowsExactOverBudgetPolylineWithoutSpendingMeters" methodname="PreviewShowsExactOverBudgetPolylineWithoutSpendingMeters" classname="Sin.BattleUnity.Tests.BattleHudInputTests" runstate="Runnable" seed="1924365479" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.106305" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+              </test-case>
+              <test-case id="1819" name="ScaledRuntimePanelInterceptsEndButtonButNotBattlefield" fullname="Sin.BattleUnity.Tests.BattleHudInputTests.ScaledRuntimePanelInterceptsEndButtonButNotBattlefield" methodname="ScaledRuntimePanelInterceptsEndButtonButNotBattlefield" classname="Sin.BattleUnity.Tests.BattleHudInputTests" runstate="Runnable" seed="1475346951" result="Passed" start-time="2026-12-15 09:32:49Z" end-time="2026-12-15 09:32:49Z" duration="0.036708" asserts="0">
+                <properties>
+                  <property name="retryIteration" value="0" />
+                  <property name="repeatIteration" value="0" />
+                </properties>
+                <output><![CDATA[Saving results to: C:/Users/Administrator/AppData/LocalLow/DefaultCompany/BirchfoldUnity\TestResults.xml
+]]></output>
+              </test-case>
+            </test-suite>
+          </test-suite>
+        </test-suite>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

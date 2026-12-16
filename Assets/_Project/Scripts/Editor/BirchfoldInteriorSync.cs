@@ -13,8 +13,9 @@ namespace Birchfold
 {
     internal static class BirchfoldInteriorSync
     {
-        internal const string Root = BirchfoldWorldImporter.Art + "/EnterableVista";
-        internal const string Output = BirchfoldWorldImporter.Art + "/Generated/EnterableVista";
+        internal const string Root = BirchfoldLibraryPaths.ArtRoot + "/architecture/EnterableVista";
+        internal static string Input(string relative) => BirchfoldLibraryPaths.Art("EnterableVista/" + relative);
+        internal const string Output = BirchfoldLibraryPaths.ArtRoot + "/architecture/Generated/EnterableVista";
         internal const string Church = "Asset_Timber_Church_Enterable.fbx", Farm = "Asset_Farmhouse_A_Enterable.fbx", Vista = "Vista_Surround_Mountains.fbx";
         const string Manifest = "enterable_manifest.json", Receipt = "stage8_generated.json", Owner = "Birchfold8:";
         static readonly string[] Required = {Church, Farm, Vista, Manifest, "vista_surround_albedo.png", "qa_stage8.json", "README.md"};
@@ -46,6 +47,7 @@ namespace Birchfold
         {
             string upstream = Path.GetFullPath(Path.Combine(Application.dataPath,"../../05_unity_export/enterable_vista"));
             bool local = !Directory.Exists(upstream); string source = local ? Root : upstream;
+            string SourceFile(string relative) => local ? Input(relative) : Path.Combine(upstream, relative);
             var files = Inventory(source); string receipt = Root + "/" + Receipt;
             var old = File.Exists(receipt) ? Inventory(Root) : new Dictionary<string,string>();
             // Only the shipped receipt or one previously stamped by this sync can authorize replacement.
@@ -54,8 +56,8 @@ namespace Birchfold
             var writes = new List<string>();
             foreach (var p in files)
             {
-                Check(Hash(source + "/" + p.Key) == p.Value, "damaged handoff file: " + p.Key);
-                string path = Root + "/" + p.Key;
+                Check(Hash(SourceFile(p.Key)) == p.Value, "damaged handoff file: " + p.Key);
+                string path = Input(p.Key);
                 if (local) continue;
                 if (File.Exists(path)) { string h = Hash(path);
                     Check(owned && old.TryGetValue(p.Key, out var previous) && (previous == h || h == p.Value), "preserving modified/unowned file: " + path);
@@ -63,7 +65,7 @@ namespace Birchfold
                 else Check(!File.Exists(path + ".meta"), "orphaned GUID at " + path);
                 writes.Add(p.Key);
             }
-            var data = JObject.Parse(File.ReadAllText(source + "/" + Manifest));
+            var data = JObject.Parse(File.ReadAllText(SourceFile(Manifest)));
             Check((int)data["version"] == 1 && (string)data["units"] == "metres" && (string)data["buildings"]?["church"]?["fbx"] == Church &&
                 (string)data["buildings"]?["farmhouse"]?["fbx"] == Farm && (string)data["vista"]?["fbx"] == Vista && (string)data["vista"]?["albedo"] == "vista_surround_albedo.png", "unrecognized manifest");
             foreach (var slot in data["buildings"].Children<JProperty>().SelectMany(b => b.Value["materials"]))
@@ -74,10 +76,10 @@ namespace Birchfold
             }
             foreach (var key in writes.OrderBy(k => k == Receipt))
             {
-                string path = Root + "/" + key; Directory.CreateDirectory(Path.GetDirectoryName(path));
+                string path = Input(key); Directory.CreateDirectory(Path.GetDirectoryName(path));
                 // File.Replace leaves the GUID and previous complete file intact if writing the new bytes fails.
                 string tmp = "Library/" + Guid.NewGuid().ToString("N");
-                try { File.Copy(source + "/" + key,tmp); Check(Hash(tmp) == files[key], "upstream changed during sync: " + key);
+                try { File.Copy(SourceFile(key),tmp); Check(Hash(tmp) == files[key], "upstream changed during sync: " + key);
                     if (File.Exists(path)) File.Replace(tmp,path,null); else File.Move(tmp,path); }
                 finally { if (File.Exists(tmp)) File.Delete(tmp); }
             }
@@ -108,7 +110,18 @@ namespace Birchfold
             string protect = "preserving unowned/modified asset: " + path;
             var main = AssetDatabase.LoadMainAssetAtPath(path);
             Check(info != null && info.StartsWith(Owner,StringComparison.Ordinal) && main && !EditorUtility.IsDirty(main),protect);
-            if (path.StartsWith(Output+"/",StringComparison.Ordinal) && path.EndsWith(".mat",StringComparison.Ordinal)) {
+            // d4c326f serialized the new, empty door.thresholdLink on the released church.
+            // The two exact byte hashes allow its old receipt to advance without claiming artist edits.
+            const string oldChurch = ":62fdf9d22d54b8d99a0c1cdc0b9922049e5d97c967b3a79bee5f16296c6348bf";
+            const string newChurch = ":804d15d249c72335eef3ed4f990fef96fa1c7c8156e910df3a49579b6fd0d61a";
+            if (bytes == newChurch && info.EndsWith(oldChurch,StringComparison.Ordinal) &&
+                path == BirchfoldLibraryPaths.Prefab(Path.GetFileNameWithoutExtension(Church))) {
+                Check(!EditorUtility.IsDirty(imp),protect);
+                info = info.Substring(0,info.Length-oldChurch.Length) + bytes;
+                imp.userData = info; AssetDatabase.WriteImportSettingsIfDirty(path);
+            }
+            if (path.EndsWith(".mat",StringComparison.Ordinal) &&
+                (path.StartsWith(Output+"/",StringComparison.Ordinal) || path == BirchfoldLibraryPaths.Art("Generated/EnterableVista/MAT_Vista_Surround_Mountains.mat"))) {
                 Check(main is Material && !EditorUtility.IsDirty(imp) && AssetDatabase.LoadAllAssetsAtPath(path).All(o=>o && !EditorUtility.IsDirty(o)),protect);
                 if (!info.EndsWith(bytes,StringComparison.Ordinal)) {
                     Check(new FileInfo(path).Length <= 1024*1024,protect);

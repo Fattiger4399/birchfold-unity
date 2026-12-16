@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a2107a83d655c7843a69bedd36372fc8, type: 3}
+  m_Name: Chapter2Registry
+  m_EditorClassIdentifier: 
+  surfaces:
+  - {fileID: 3983878620370601419, guid: 60dff895c72e7674d966ced306a85c54, type: 3}
+  - {fileID: 806196214163097664, guid: 1bf744306a6bf9a4d8984beea5aba411, type: 3}
+  - {fileID: 6039871761095416163, guid: 351a668eda8529749835957fa47141ec, type: 3}
+  - {fileID: 2240627628661600591, guid: e44943911dfe00543b077073ca4af7c8, type: 3}
+  spells:
+  - {fileID: 6050099164811348889, guid: 1f96942001be9ed4f9413ebb6fab51ad, type: 3}
+  - {fileID: 89272746725186065, guid: 241e4a726c431f349a63fa6f0b76f5f5, type: 3}
+  - {fileID: 5706035448962357336, guid: 386f0366cda069a409b0239531dac344, type: 3}

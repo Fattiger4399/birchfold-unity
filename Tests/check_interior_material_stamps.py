@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 UNITY = Path('D:/Unity/Editors/6000.0.84f1/Editor/Data')
-GENERATED = ROOT/'Assets/_Project/Art/Birchfold/Generated/EnterableVista'
+ART = ROOT/'Assets/_Project/Art'
 DRIVER = '''using System;
 class MaterialCheck {
     static void Main() {
@@ -24,7 +24,9 @@ class MaterialCheck {
 def run():
     cases = []
     sha = lambda b: hashlib.sha256(b).hexdigest()
-    for p in sorted(GENERATED.glob('*.mat')):
+    materials = sorted((ART/'architecture/Generated/EnterableVista').glob('*.mat'))
+    materials.append(ART/'worlds/birchfold/Generated/EnterableVista/MAT_Vista_Surround_Mountains.mat')
+    for p in materials:
         data = p.read_bytes()
         stamp = re.search(r'(?m)^  userData: (Birchfold8:\w+:)([a-f0-9]{64})$', p.with_suffix('.mat.meta').read_text())
         header, *docs = re.split(br'(?m)(?=^--- !u!)', data)

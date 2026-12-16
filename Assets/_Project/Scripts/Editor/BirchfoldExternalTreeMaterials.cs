@@ -27,7 +27,7 @@ namespace Birchfold
             this.dir = dir; this.shared = shared; this.kind = kind;
             string folder = source.Substring(0, source.LastIndexOf('/'));
             Nearby = AssetDatabase.FindAssets("t:Texture2D", new[] { folder }).Select(AssetDatabase.GUIDToAssetPath)
-                .Where(p => AssetImporter.GetAtPath(p) is TextureImporter && (folder != Sources || p.IndexOf('/', folder.Length + 1) < 0 ||
+                .Where(p => AssetImporter.GetAtPath(p) is TextureImporter && (!Sources.Contains(folder) || p.IndexOf('/', folder.Length + 1) < 0 ||
                     p.StartsWith(folder + "/Textures/", StringComparison.OrdinalIgnoreCase) || p.StartsWith(folder + "/Maps/", StringComparison.OrdinalIgnoreCase)))
                 .Distinct().OrderBy(p => p, StringComparer.Ordinal).ToArray();
         }

@@ -14,9 +14,14 @@ namespace Birchfold
 {
     internal static class BirchfoldExternalTreePrefabs
     {
-        internal const string Output = "Assets/_Project/Prefabs/ExternalTreeVisuals";
-        internal const string Sources = "Assets/_Project/Art/ExternalTrees";
-        const string Art = BirchfoldWorldImporter.Art + "/Generated/ExternalTreeVisuals", Owner = "BirchfoldExternalTreeVisual";
+        internal static readonly string[] Sources = {
+            BirchfoldLibraryPaths.ArtRoot + "/" + BirchfoldLibraryPaths.Conifers,
+            BirchfoldLibraryPaths.ArtRoot + "/" + BirchfoldLibraryPaths.Broadleaves
+        };
+        const string Owner = "BirchfoldExternalTreeVisual";
+        internal static bool IsVisualPath(string path, string root) =>
+            path.StartsWith(root + "/" + BirchfoldLibraryPaths.Conifers + "/visuals/", StringComparison.Ordinal) ||
+            path.StartsWith(root + "/" + BirchfoldLibraryPaths.Broadleaves + "/visuals/", StringComparison.Ordinal);
         const string Version = "ExternalTreeVisual1:";
         static readonly Regex LodName = new Regex(@"lod[\s_.-]*(\d+)(?![a-z0-9])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         internal static void Require(bool ok, string message) { if (!ok) throw new InvalidDataException("External tree: " + message); }
@@ -176,12 +181,16 @@ namespace Birchfold
         {
             lod0Triangles = 0;
             Require(kind == "Birch" || kind == "Spruce" || kind == "Blighted", "unknown kind: " + kind);
-            Require(sourcePath != null && sourcePath.StartsWith(Sources + "/", StringComparison.Ordinal) && !sourcePath.Split('/').Any(p => p == ".." || p == "." || p == "") &&
-                new[] { ".fbx", ".obj", ".prefab" }.Contains(Path.GetExtension(sourcePath), StringComparer.OrdinalIgnoreCase), "expected a donor FBX/OBJ/prefab under " + Sources + ": " + sourcePath);
+            Require(sourcePath != null && Sources.Any(folder => sourcePath.StartsWith(folder + "/", StringComparison.Ordinal)) && !sourcePath.Split('/').Any(p => p == ".." || p == "." || p == "") &&
+                new[] { ".fbx", ".obj", ".prefab" }.Contains(Path.GetExtension(sourcePath), StringComparer.OrdinalIgnoreCase), "expected a donor FBX/OBJ/prefab under a conifer or broadleaf library: " + sourcePath);
             var src = AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath); string guid = AssetDatabase.AssetPathToGUID(sourcePath);
             Require(src && guid.Length == 32 && AssetDatabase.GetAssetPath(src) == sourcePath, "donor not imported: " + sourcePath);
-            var dir = Art + "/" + guid + "_" + kind; var prefabDir = Output + "/" + guid + "_" + kind; var path = prefabDir + "/Visual.prefab";
-            string shared = Art + "/" + guid + "_" + (kind == "Birch" ? "Birch" : "Spruce");
+            string category = kind == "Birch" ? BirchfoldLibraryPaths.Broadleaves : BirchfoldLibraryPaths.Conifers;
+            string visual = "/" + category + "/visuals/" + guid + "_";
+            var dir = BirchfoldLibraryPaths.ArtRoot + visual + kind;
+            var prefabDir = BirchfoldLibraryPaths.PrefabRoot + visual + kind;
+            var path = prefabDir + "/Visual.prefab";
+            string shared = BirchfoldLibraryPaths.ArtRoot + visual + (kind == "Birch" ? "Birch" : "Spruce");
             var old = Owned<GameObject>(path); var maps = new BirchfoldExternalTreeMaterials(sourcePath, dir, shared, kind);
             if (old && AssetImporter.GetAtPath(path).userData == StampFor(sourcePath, maps, path))
             {

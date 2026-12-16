@@ -1,47 +1,50 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="ClassSelect.uss" />
-    <Style src="../../../BattleHUD/SkillFacts.uss" />
     <ui:VisualElement name="classSelect" class="origins">
-        <ui:VisualElement class="folio">
-            <ui:VisualElement class="index">
-                <ui:Label class="eyebrow" text="第一章　/　桦坡村" />
-                <ui:Label class="index-title" text="选择出身" />
-                <ui:VisualElement name="classCards" class="index-list" />
-            </ui:VisualElement>
-            <ui:ScrollView name="dossierScroll" class="dossier-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto">
-                <ui:VisualElement class="page">
-                    <ui:VisualElement class="profile">
-                        <ui:Image name="portrait" class="portrait" scale-mode="ScaleAndCrop" />
-                        <ui:VisualElement class="biography">
-                            <ui:Label name="englishName" class="roman" />
-                            <ui:Label name="className" class="name" />
-                            <ui:Label name="summary" class="summary" />
-                            <ui:Label name="background" class="body" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement class="traits">
-                        <ui:VisualElement class="stats-block">
-                            <ui:Label text="基础属性" class="section" />
-                            <ui:VisualElement name="stats" class="stats" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="passive-block">
-                            <ui:Label text="职业被动" class="section" />
-                            <ui:Label name="passiveName" class="passive-name" />
-                            <ui:Label name="passive" class="body" />
-                        </ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:Label text="初始技能" class="skill-heading" />
-                    <ui:VisualElement name="skillCards" class="skill-cards" />
-                    <ui:VisualElement name="skillTooltip" class="inspector">
-                        <ui:Label name="skillName" class="tip-title" />
-                        <ui:VisualElement name="skillFacts" class="skill-facts" />
-                        <ui:Label name="skillDescription" class="tip-body" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="actions">
-                        <ui:Button name="confirmClass" text="以此职业开战" class="confirm" />
-                    </ui:VisualElement>
+        <ui:Image name="heroPortrait" class="hero-portrait" scale-mode="ScaleToFit" picking-mode="Ignore" />
+        <ui:VisualElement class="footlight" picking-mode="Ignore" />
+        <ui:Label class="heading serif" text="桦坡村 · 抉择启程" />
+        <ui:Label class="subtitle roman" text="BIRCHFOLD · CHOOSE YOUR ORIGIN" />
+        <ui:VisualElement name="classCards" class="index-list" />
+        <ui:Label name="summary" class="epigraph serif" />
+        <ui:VisualElement class="paper-shadow" picking-mode="Ignore" />
+        <ui:ScrollView name="dossierScroll" class="dossier-scroll" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden">
+            <ui:VisualElement class="page">
+                <ui:Label name="className" class="name serif inset" />
+                <ui:Label name="englishName" class="english roman inset" />
+                <ui:Label name="background" class="lore body inset" />
+                <ui:VisualElement class="divider inset"><ui:VisualElement class="ink-star" /></ui:VisualElement>
+                <ui:VisualElement name="stats" class="stats inset" />
+                <ui:VisualElement name="attributes" class="attributes row inset" />
+                <ui:VisualElement class="section passive-heading row inset">
+                    <ui:Label class="section-label serif" text="专属被动" />
+                    <ui:Label name="passiveName" class="passive-name serif" />
+                    <ui:VisualElement class="rule" />
                 </ui:VisualElement>
-            </ui:ScrollView>
-        </ui:VisualElement>
+                <ui:Label name="passive" class="passive-text body inset" />
+                <ui:VisualElement class="section skill-heading row inset">
+                    <ui:Label class="section-label serif" text="初始技能" />
+                    <ui:VisualElement class="rule" />
+                </ui:VisualElement>
+                <ui:VisualElement name="skillCards" class="skill-cards row inset" />
+                <ui:VisualElement name="skillTooltip" class="inspector inset">
+                    <ui:VisualElement name="skillFacts" class="facts">
+                        <ui:VisualElement class="fact-row row">
+                            <ui:Label name="skillName" class="tip-title serif" />
+                            <ui:VisualElement name="actionGem" class="action-gem" />
+                            <ui:Label name="actionKind" class="fact-action" />
+                            <ui:Label name="cost" class="fact-cost number" />
+                            <ui:Label name="range" class="fact-range" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="surfaces" class="surfaces row" />
+                    </ui:VisualElement>
+                    <ui:Label name="skillDescription" class="description body" />
+                </ui:VisualElement>
+                <ui:Button name="confirmClass" class="confirm row" text="以此职业开战">
+                    <ui:VisualElement class="ink-star left-star" picking-mode="Ignore" />
+                    <ui:VisualElement class="ink-star right-star" picking-mode="Ignore" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:ScrollView>
     </ui:VisualElement>
 </ui:UXML>

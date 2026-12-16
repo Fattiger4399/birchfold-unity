@@ -1,79 +1,88 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <Style src="BattleHud.uss" />
     <Style src="SkillFacts.uss" />
-    <ui:VisualElement name="battleHudRoot" picking-mode="Ignore">
-        <ui:VisualElement class="top-bank" picking-mode="Ignore">
-            <ui:VisualElement name="turnOrderBar" class="panel" picking-mode="Position">
-                <ui:VisualElement class="round-seal" picking-mode="Ignore">
-                    <ui:Label text="先攻序列" class="caption" picking-mode="Ignore" />
-                    <ui:Label name="roundNumber" text="第 1 回合" class="trim" picking-mode="Ignore" />
-                    <ui:Label name="phaseTag" text="快段" class="trim" picking-mode="Ignore" />
-                </ui:VisualElement>
-                <ui:ScrollView name="turnCards" picking-mode="Position" mode="Horizontal" horizontal-scroller-visibility="Auto" vertical-scroller-visibility="Hidden" />
+    <ui:VisualElement name="battleHudRoot" class="vellum" picking-mode="Ignore">
+        <ui:VisualElement name="turnOrderBar" class="row">
+            <ui:VisualElement class="wing day row">
+                <ui:VisualElement class="phase"><ui:Label text="快 段" class="title" /><ui:Label text="F A S T" class="roman" /></ui:VisualElement>
+                <ui:VisualElement name="fastUnits" class="turns row" />
             </ui:VisualElement>
-            <ui:VisualElement class="reaction-anchor" picking-mode="Ignore">
-                <ui:VisualElement name="reactionBanner" class="panel is-hidden" picking-mode="Ignore">
-                    <ui:Label name="hitChance" picking-mode="Ignore" />
-                    <ui:VisualElement name="reactionTags" picking-mode="Ignore" />
-                </ui:VisualElement>
+            <ui:VisualElement class="wing night row">
+                <ui:VisualElement name="slowUnits" class="turns row" />
+                <ui:VisualElement class="phase"><ui:Label text="慢 段" class="title" /><ui:Label text="S L O W" class="roman" /></ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="dial"><ui:Label name="roundNumber" class="roman" /><ui:Label class="title" text="回合" /></ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="forecast" picking-mode="Ignore">
+            <ui:VisualElement name="reactionBanner" class="ribbon row is-hidden">
+                <ui:VisualElement class="star" /><ui:Label name="targetName" class="title" />
+                <ui:Label class="title" text="命中" /><ui:Label name="hitChance" class="roman" />
+                <ui:VisualElement name="reactionTags" class="row" /><ui:VisualElement class="star" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement class="dock-anchor" picking-mode="Ignore">
-            <ui:VisualElement name="skillTooltip" class="panel is-hidden" picking-mode="Ignore">
-                <ui:Label name="tooltipName" picking-mode="Ignore" />
-                <ui:VisualElement name="tooltipFacts" class="skill-facts" picking-mode="Ignore" />
-                <ui:Label name="tooltipDescription" picking-mode="Ignore" />
-                <ui:Label name="tooltipStats" picking-mode="Ignore" />
-            </ui:VisualElement>
-            <ui:VisualElement name="tacticalDock" class="panel" picking-mode="Position">
-                <ui:VisualElement class="unit-panel" picking-mode="Ignore">
-                    <ui:VisualElement class="unit-profile" picking-mode="Ignore">
-                        <ui:VisualElement name="portraitFrame" class="portrait-frame" picking-mode="Ignore">
-                            <ui:Image name="unitPortrait" scale-mode="ScaleAndCrop" picking-mode="Ignore" />
-                            <ui:Label name="portraitFallback" text="—" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="unit-readout" picking-mode="Ignore">
-                            <ui:VisualElement class="unit-heading" picking-mode="Ignore">
-                                <ui:Label name="unitName" text="待命" class="trim" picking-mode="Ignore" />
-                                <ui:Label name="factionName" class="trim" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="vital-row" picking-mode="Ignore">
-                                <ui:Label text="生命" class="caption" picking-mode="Ignore" />
-                                <ui:VisualElement class="gauge" picking-mode="Ignore">
-                                    <ui:VisualElement name="hpFill" picking-mode="Ignore" />
-                                    <ui:VisualElement name="shieldFill" picking-mode="Ignore" />
-                                </ui:VisualElement>
-                                <ui:Label name="hpValue" text="—" class="vital-value" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                            <ui:VisualElement class="vital-row" picking-mode="Ignore">
-                                <ui:Label text="法力" class="caption" picking-mode="Ignore" />
-                                <ui:VisualElement class="gauge" picking-mode="Ignore">
-                                    <ui:VisualElement name="mpFill" picking-mode="Ignore" />
-                                </ui:VisualElement>
-                                <ui:Label name="mpValue" text="—" class="vital-value" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
+        <ui:VisualElement name="party" class="flank" picking-mode="Ignore" />
+        <ui:VisualElement name="enemies" class="flank" picking-mode="Ignore" />
+        <ui:VisualElement name="tacticalDock" picking-mode="Ignore">
+            <ui:VisualElement name="hero" class="smoked">
+                <ui:VisualElement name="character">
+                    <ui:Label name="unitName" class="title" />
+                    <ui:Label name="factionName" class="roman" />
+                    <ui:VisualElement name="attributes" class="row" />
+                    <ui:VisualElement class="row passive"><ui:VisualElement class="star" /><ui:Label name="passiveName" class="title" /><ui:VisualElement class="star" /></ui:VisualElement>
+                    <ui:VisualElement class="row jewels">
+                        <ui:VisualElement class="row"><ui:VisualElement class="gem gem0" /><ui:Label name="primaryValue" class="title" /></ui:VisualElement>
+                        <ui:VisualElement class="row"><ui:VisualElement class="gem gem1" /><ui:Label name="secondaryValue" class="title" /></ui:VisualElement>
+                        <ui:VisualElement class="row"><ui:VisualElement class="gem gem2" /><ui:Label name="reactionValue" class="title" /></ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="statuses" picking-mode="Ignore" />
+                    <ui:Label name="moveValue" class="title" />
+                    <ui:VisualElement class="stride"><ui:VisualElement name="moveFill" /></ui:VisualElement>
                 </ui:VisualElement>
-                <ui:VisualElement class="commands" picking-mode="Ignore">
-                    <ui:VisualElement class="command-line" picking-mode="Ignore">
-                        <ui:VisualElement class="action-pool" picking-mode="Ignore">
-                            <ui:Label name="primaryValue" text="主要 —" class="action-token" picking-mode="Ignore" />
-                            <ui:Label name="secondaryValue" text="次要 —" class="action-token secondary" picking-mode="Ignore" />
-                            <ui:Label name="reactionValue" text="反应 —" class="action-token reaction" picking-mode="Ignore" />
-                        </ui:VisualElement>
-                        <ui:VisualElement class="movement" picking-mode="Ignore">
-                            <ui:Label name="moveValue" text="移动 —" class="trim" picking-mode="Ignore" />
-                            <ui:VisualElement class="gauge" picking-mode="Ignore">
-                                <ui:VisualElement name="moveFill" picking-mode="Ignore" />
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                        <ui:Button name="endAction" text="结束行动" picking-mode="Position" />
-                    </ui:VisualElement>
-                    <ui:VisualElement name="skillSlots" picking-mode="Ignore" />
+                <ui:VisualElement class="orbit" />
+                <ui:VisualElement name="portraitFrame" class="medal"><ui:Image name="unitPortrait" class="face" /><ui:Label name="portraitFallback" class="initial title" /></ui:VisualElement>
+                <ui:VisualElement class="gear gear0 lantern" />
+                <ui:VisualElement class="gear gear1 strike" />
+                <ui:VisualElement class="gear gear2 armor" />
+                <ui:VisualElement class="gear gear3 ring" />
+                <ui:VisualElement class="gear gear4 pouch" />
+                <ui:VisualElement class="pools">
+                    <ui:VisualElement class="pool row"><ui:VisualElement name="hpFill" class="life" /><ui:VisualElement name="shieldFill" /><ui:Label name="hpValue" class="amount roman" /></ui:VisualElement>
+                    <ui:VisualElement class="pool row"><ui:VisualElement name="mpFill" class="mana" /><ui:Label name="mpValue" class="amount roman" /></ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="status-anchor" picking-mode="Ignore"><ui:VisualElement name="statuses" class="row ribbon" /></ui:VisualElement>
+            <ui:VisualElement name="actions" class="smoked">
+                <ui:VisualElement class="row navigation">
+                    <ui:Label text="ACTIONS" class="roman" />
+                    <ui:Button name="tab0" text="全部" class="tab title" />
+                    <ui:Button name="tab1" text="职业" class="tab title" />
+                    <ui:Button name="tab2" text="战术" class="tab title" />
+                    <ui:Button name="tab3" text="秘法" class="tab title" />
+                    <ui:VisualElement class="rule" />
+                    <ui:Label text="随身行囊" class="title" /><ui:Label text="SATCHEL" class="roman satchel" />
+                </ui:VisualElement>
+                <ui:VisualElement name="skillSlots" class="row" />
+            </ui:VisualElement>
+            <ui:Button name="endAction" class="row">
+                <ui:VisualElement class="star" /><ui:Label name="endText" class="title" />
+                <ui:Label text="Space" class="key roman" /><ui:VisualElement class="star" />
+            </ui:Button>
+            <ui:VisualElement name="map" class="ivory">
+                <ui:VisualElement class="cartography" />
+                <ui:VisualElement class="row map-title"><ui:Label text="桦坡村" class="title" /><ui:Label text="BIRCHFOLD" class="roman" /></ui:VisualElement>
+                <ui:Label text="麦 田" class="map-label farm" /><ui:Label text="裂 岩" class="map-label rift" /><ui:Label text="东 溪" class="map-label creek" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="skillTooltip" class="ivory is-hidden" picking-mode="Ignore">
+            <ui:VisualElement class="row tooltip-heading">
+                <ui:VisualElement name="tooltipIcon" />
+                <ui:VisualElement class="tooltip-titles">
+                    <ui:Label name="tooltipName" class="title" enable-rich-text="false" />
+                    <ui:Label name="tooltipEnglish" class="roman" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="tooltipFacts" class="row" />
+            <ui:Label name="tooltipDescription" enable-rich-text="false" />
+            <ui:VisualElement name="tooltipTags" class="row" />
         </ui:VisualElement>
         <ui:Label name="aimReadout" class="is-hidden" picking-mode="Ignore" />
     </ui:VisualElement>

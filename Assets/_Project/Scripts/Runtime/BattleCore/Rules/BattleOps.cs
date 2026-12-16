@@ -66,6 +66,9 @@ namespace Sin.BattleCore
             }
             var cast=(CastSkillCommand)command;
             if(cast.SkillId==null || !(pack.Skills[cast.SkillId] is JObject s) || !actor.Def.Skills.Values<string>().Contains(cast.SkillId)) return Invalid("skill.unknown");
+            var gate = cast.SkillId == Blackanvil.Flood ? pack.Encounters[State.EncounterId]["sluice"] : null;
+            if (cast.SkillId == Blackanvil.Flood && (gate == null || Vec3.DistanceXZ(actor.Position, GatePoint(gate["handle"])) > (double)gate["reach"])) return Invalid("sluice.outOfReach");
+            if (cast.SkillId == Blackanvil.Whistle && ById(cast.TargetId)?.HasStatus("WrathShield") != true) return Invalid("wrath.noShield");
             if(!actor.FormAllows(s))return Invalid("skill.prerequisite");
             string pool=(string)s["actionKind"];
             if(pool!="primary" && pool!="secondary" && !(pool=="reaction" && State.EncounterId=="encounter.battle_gym" && s["skill_code"]!=null) || !CanPay(actor,s,pool)) return Invalid("skill.resource");
@@ -73,6 +76,7 @@ namespace Sin.BattleCore
             bool Eligible(UnitState u)=>u!=null && u.Alive && ((bool?)s["dyingOnly"]==true ? u.Dying : !u.Dying);
             var aim=self || (bool?)s["casterCentered"]==true ? actor.Position : cast.Aim; var to=self ? actor : ById(cast.TargetId); if(cast.TargetId!=null && !Eligible(to)) return Invalid("target.invalid");
             double range=SkillRange(actor,s); string kind=(string)s["shape"]; var traj=(TrajectoryType)Enum.Parse(typeof(TrajectoryType),(string)s["trajectory"]);
+            if (gate != null) aim = GatePoint(gate["outlet"]);
             var plan=new CastPlan { Skill=s,Aim=aim,DirectionAim=cast.Aim,Level=actor.EffectiveLevel(s) }; var from=actor.Position;
             // Single resolves exactly one living unit using the same edge range as Melee.
             var item=CastItem(actor,s);
@@ -113,7 +117,8 @@ namespace Sin.BattleCore
                         plan.Targets.Add(eligible[index]);
                     } break;
                 default:
-                    if(kind=="Circle") plan.Shape=SpatialShape.Circle(aim,extraTargets>0?((double?)item?["castRadius"]??0)+extraTargets*RosterExpansion.MetresPerCell:(double)s["radius"]+(s["radiusBonus"]==null?0:Expr.Number(s["radiusBonus"],UnitState.RankEnv(plan.Level))));
+                    if(gate!=null) plan.Shape=SpatialShape.Capsule(aim, GatePoint(gate["end"]), (double)gate["radius"]);
+                    else if(kind=="Circle") plan.Shape=SpatialShape.Circle(aim,extraTargets>0?((double?)item?["castRadius"]??0)+extraTargets*RosterExpansion.MetresPerCell:(double)s["radius"]+(s["radiusBonus"]==null?0:Expr.Number(s["radiusBonus"],UnitState.RankEnv(plan.Level))));
                     else {
                         if(Vec3.DistanceXZ(from,aim)<=1e-8) return Invalid("target.direction");
                         if(kind=="Cone") plan.Shape=SpatialShape.Cone(from,aim,range,(double)s["angleDegrees"]);
@@ -454,7 +459,10 @@ namespace Sin.BattleCore
                 if(remain>0 && target.Stat("MP_PER_DAMAGE")>0){Resource(actor,target,"mp",Count(remain*target.Stat("MP_PER_DAMAGE")),false,null,events);remain=0;}
                 if(remain>=target.HP && target.PassiveRules.Any(rule=>rule["triggers"]?.Any(tr=>(string)tr["point"]=="pre:lethal")==true))
                     Process("lethal",Context(actor,target,currentCast),_=>{},events);
+                bool phaseChange=EnterWrath(target,remain);
+                if(phaseChange) remain=Math.Max(0,target.HP-Math.Max(1,target.MaxHP/2));
                 int lost=Math.Min(target.HP,remain); target.Damage+=lost;if(currentCast!=null)currentCast.LastDamage=lost;events.Add(new BattleEvent("Damage",actor.Id,target.Id,lost,type,cause:cause));
+                if(phaseChange) RaiseWrath(target,events);
                 if(final>0 && actor.FactionId!=target.FactionId && !State.Hostility.IsHostile(actor.FactionId,target.FactionId)) { State.Hostility.Set(actor.FactionId,target.FactionId,true);events.Add(new BattleEvent("Hostile",actor.Id,target.Id,cause:cause)); }
                 foreach(var z in State.Surfaces.zones.Where(z=>lost>0 && (string)z.Rule["destroyedBy"]==type && z.Covers(target.Position)).ToArray()) {
                     State.Surfaces.zones.Remove(z);events.Add(new BattleEvent("ZoneExpired",z.Owner,detail:z.Id,position:z.Center));
@@ -609,15 +617,23 @@ namespace Sin.BattleCore
                 if(result!=null)yield return result;
                 yield break;
             }
+            var kind=(string)ins["kind"];
+            if((bool?)ins["onHit"]==true && !hits.Any())yield break;
+            if(kind=="Impact" || kind=="Ember") {
+                foreach(var r in graph.FoundryReactions(kind,plan.Shape,actor.Id,all.ToArray(),(int)pack.Rules["fireTurns"],(int)pack.Rules["steamTurns"]))yield return r;
+                yield break;
+            }
             var element=(SurfaceKind)Enum.Parse(typeof(SurfaceKind),(string)ins["kind"]);
             int turns=(int)pack.Rules[element==SurfaceKind.Fire?"fireTurns":element==SurfaceKind.Water?"waterTurns":element==SurfaceKind.PurpleOoze?"oozeTurns":"electrifiedTurns"];
             var units=all.ToList(); IEnumerable<SpatialShape> footprints;
             if(plan.Shape.Kind==ShapeKind.Chain)footprints=hits.Select(t=>SpatialShape.Circle(t.Position,t.Radius));
             else footprints=new[]{plan.Shape};
+            if(element>=SurfaceKind.ThinIce) turns=4;
             foreach(var shape in footprints)foreach(var reaction in graph.Apply(element,shape,actor.Id,turns,units,pack.Rules)) yield return reaction;
         }
         void ApplyElement(JObject ins,UnitState actor,CastPlan plan,List<BattleEvent> events)
         {
+            if((bool?)ins["onHit"]==true && plan.HitCount==0)return;
             events.Add(new BattleEvent("Surface",actor.Id,detail:(string)ins["kind"],position:plan.Aim,presentationId:(string)plan.Skill["presentationId"],cause:plan.LastImpact ?? plan.Cause));int causal=events.Count-1;
             var existing=new HashSet<string>(State.Surfaces.Nodes.Select(n=>n.Id),StringComparer.Ordinal);
             var seen=new HashSet<(string,string)>();
@@ -627,7 +643,10 @@ namespace Sin.BattleCore
                 events.Add(new BattleEvent("Reaction",actor.Id,detail:r.Kind,position:r.Position,presentationId:"reaction."+r.Kind,cause:causal,surfaceIds:r.NodeIds));int cause=events.Count-1;
                 foreach(var id in r.UnitIds){if(!seen.Add((r.Kind,id)))continue;var u=State.Unit(id);
                     switch(r.Kind){case "ignite":Apply(actor,u,"Burning",(int)plan.Level,null,events);break;case "electrify":Shock(actor,u,events,cause);break;case "explode":Damage(actor,u,(double)pack.Rules["oozeExplosionDamage"],"fire",cause,events);break;
-                        case "extinguish":case "steam":foreach(var s in u.Statuses.Where(s=>s.Id=="Burning" || r.Kind=="steam" && s.Id=="Wet").ToArray())Remove(actor,u,s,events);break;}
+                        case "shatter_to_water": Apply(actor,u,"Wet",0,null,events); Apply(actor,u,"Prone",0,null,events); break;
+                        case "oil_ignite": Damage(actor,u,13,"fire",cause,events); break;
+                        case "ash_flash": Damage(actor,u,18,"lightning",cause,events,ignoreDefense:1); break;
+                        case "quench_steam":case "extinguish":case "steam":foreach(var s in u.Statuses.Where(s=>s.Id=="Burning" || r.Kind=="steam" && s.Id=="Wet").ToArray())Remove(actor,u,s,events);break;}
                 }
             }
             // Newly laid footprints belong to the primary beat; changed/removed nodes belong to their reaction beat.
@@ -645,6 +664,7 @@ namespace Sin.BattleCore
             foreach(var u in State.Units.Where(u=>u.Alive).OrderByDescending(u=>u.Initiative).ToArray()) {
                 Process(start?"roundStart":"roundEnd",Context(u,u),f=>{
                     FireOn(f,events);if(start){if(Living(u) && u.Stat("MP_TICK")>0)Resource(u,u,"mp",Count(u.Stat("MP_TICK")*Math.Max(0,1+u.Stat("MP_TICK_PCT")/100)),true,null,events);if(Living(u) && u.Stat("HP_REGEN")>0 && u.Stat("HP_TICK_BLOCK")==0)Resource(u,u,"hp",Count(u.Stat("HP_REGEN")),true,null,events);return;}
+                    if(Living(u))FoundryTick(u,events);
                     foreach(var s in u.Statuses.ToArray()){if(!u.Statuses.Contains(s))continue;
                         if(s.Id=="Burning" && Living(u))Damage(ById(s.SourceId)??u,u,(double)pack.Rules["burningDamage"],"fire",null,events);
                         if(s.Remaining.HasValue && --s.Remaining<=0)Remove(ById(s.SourceId)??u,u,s,events);

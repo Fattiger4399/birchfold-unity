@@ -24,9 +24,10 @@ public static class EastStreamClusterScatterTool
         var near=prefab.GetComponentsInChildren<LODGroup>().SelectMany(g=>g.GetLODs().Take(1)).SelectMany(l=>l.renderers).ToHashSet();
         filters=filters.Where(f=>!lower.Contains(f.GetComponent<Renderer>()) || near.Contains(f.GetComponent<Renderer>())).ToArray();
         if(filters.Length==0) throw new InvalidDataException("Expected static mesh renderer(s) in palette: "+prefab.name);
-        string asset=AssetDatabase.GetAssetPath(prefab); const string survey="Assets/_Project/Prefabs/Environment/Asset_";
-        bool dampStone=asset==survey+"Stream_Pebbles.prefab" || asset==survey+"Wet_Boulder_A.prefab" || asset==survey+"Wet_Boulder_B.prefab";
-        var proto=new Prototype{parts=new Batch.Part[filters.Length],fineReed=asset==EastStreamScatterAssets.Folder+"/"+EastStreamScatterReed.File,curledSedge=asset==survey+"Curled_Sedge.prefab"}; var box=new Bounds();
+        string asset=AssetDatabase.GetAssetPath(prefab);
+        bool SurveyAsset(string name) => asset==Birchfold.BirchfoldLibraryPaths.Prefab("Asset_"+name);
+        bool dampStone=SurveyAsset("Stream_Pebbles") || SurveyAsset("Wet_Boulder_A") || SurveyAsset("Wet_Boulder_B");
+        var proto=new Prototype{parts=new Batch.Part[filters.Length],fineReed=asset==EastStreamScatterAssets.Folder+"/"+EastStreamScatterReed.File,curledSedge=SurveyAsset("Curled_Sedge")}; var box=new Bounds();
         for(int j=0;j<filters.Length;j++) {
             var f=filters[j]; var mesh=f.sharedMesh; var mats=f.GetComponent<MeshRenderer>().sharedMaterials;
             if(!mesh || mesh.vertexCount==0 || mats.Length!=mesh.subMeshCount || mats.Any(m=>!m)) throw new InvalidDataException("Incomplete stream prefab: "+prefab.name);

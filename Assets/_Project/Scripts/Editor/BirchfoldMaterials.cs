@@ -16,8 +16,6 @@ namespace Birchfold
     internal static class BirchfoldMaterials
     {
         const string Art = BirchfoldWorldImporter.Art;
-        const string Generated = Art + "/Generated";
-        const string Prefabs = "Assets/_Project/Prefabs/Environment";
         const float LeafCutoff = .45f;
 
 #pragma warning disable 0649 // Populated from the stage-7 export by Newtonsoft.
@@ -45,7 +43,7 @@ namespace Birchfold
         {
             Check(relative != null && relative.StartsWith(folder + "/", StringComparison.Ordinal) && !relative.Contains('\\'), "invalid " + folder + " path: " + relative);
             foreach (var part in relative.Split('/')) Leaf(part);
-            var path = Art + "/" + relative;
+            var path = BirchfoldLibraryPaths.Art(relative);
             Check(File.Exists(path), "missing source " + path);
             return path;
         }
@@ -79,8 +77,6 @@ namespace Birchfold
             var slots = data.models.SelectMany(m => m.materials).ToArray();
             var water = new Model { name = "Stream_Water", fbx = data.water.file, materials = new[] { new Slot { name = data.water.material } } };
             var models = data.models.Append(water).ToArray();
-            Folder(Generated + "/Materials");
-            Folder(Prefabs);
             PrepareTextures(slots);
             var materials = new Dictionary<string, Material>(StringComparer.Ordinal);
             foreach (var s in slots) materials.Add(s.name, MakeMaterial(s, lit, false));
@@ -113,7 +109,7 @@ namespace Birchfold
         {
             var relative = s.roughness.Substring("textures/".Length);
             var metal = string.IsNullOrEmpty(s.metallic_map) ? MetalByte(s).ToString("D3") : Hash128.Compute(s.metallic_map).ToString();
-            return Generated + "/MetallicGloss/" + relative.Substring(0, relative.LastIndexOf('.')) + "_M" + metal + ".bfgloss";
+            return BirchfoldLibraryPaths.Art("Generated/MetallicGloss/" + relative.Substring(0, relative.LastIndexOf('.')) + "_M" + metal + ".bfgloss");
         }
         static void PrepareTextures(Slot[] slots)
         {
@@ -171,7 +167,8 @@ namespace Birchfold
 
         static Material MakeMaterial(Slot s, Shader shader, bool water)
         {
-            var path = Generated + "/Materials/" + Leaf(s.name.TrimEnd()) + ".mat";
+            var path = BirchfoldLibraryPaths.Art("Generated/Materials/" + Leaf(s.name.TrimEnd()) + ".mat");
+            Folder(path.Substring(0, path.LastIndexOf('/')));
             var mat = new Material(shader) { name = s.name.TrimEnd(), enableInstancing = true };
             try
             {
@@ -270,7 +267,8 @@ namespace Birchfold
 
         static GameObject MakePrefab(Model m, GameObject model)
         {
-            var path = Prefabs + "/" + Leaf(m.name) + ".prefab";
+            var path = BirchfoldLibraryPaths.Prefab(Leaf(m.name));
+            Folder(path.Substring(0, path.LastIndexOf('/')));
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
             var stamp = "BirchfoldPrefab1:" + Hash128.Compute(JsonConvert.SerializeObject(new { m.bounds_blender, m.lights, m.source }) + AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(model)));
             if (prefab)
@@ -354,15 +352,15 @@ namespace Birchfold
     {
         void OnPreprocessTexture()
         {
-            if (assetPath.StartsWith(BirchfoldWorldImporter.Art + "/textures/", StringComparison.Ordinal)) BirchfoldMaterials.ConfigureTexture((TextureImporter)assetImporter);
-            else if (assetPath == BirchfoldInteriorSync.Root + "/vista_surround_albedo.png" || assetPath.StartsWith(BirchfoldInteriorSync.Root + "/textures/", StringComparison.Ordinal) && assetPath.EndsWith(".png", StringComparison.Ordinal))
+            if (BirchfoldLibraryPaths.IsHandoffPath(assetPath, "textures")) BirchfoldMaterials.ConfigureTexture((TextureImporter)assetImporter);
+            else if (assetPath == BirchfoldInteriorSync.Input("vista_surround_albedo.png") || assetPath.StartsWith(BirchfoldInteriorSync.Root + "/textures/", StringComparison.Ordinal) && assetPath.EndsWith(".png", StringComparison.Ordinal))
                 BirchfoldInteriorMaterials.ConfigureTexture((TextureImporter)assetImporter);
         }
         void OnPreprocessModel()
         {
             const string room = BirchfoldInteriorSync.Root + "/";
-            if (assetPath.StartsWith(BirchfoldWorldImporter.Art + "/models/", StringComparison.Ordinal) ||
-                assetPath == room + BirchfoldInteriorSync.Church || assetPath == room + BirchfoldInteriorSync.Farm || assetPath == room + BirchfoldInteriorSync.Vista)
+            if (BirchfoldLibraryPaths.IsHandoffPath(assetPath, "models") ||
+                assetPath == room + BirchfoldInteriorSync.Church || assetPath == room + BirchfoldInteriorSync.Farm || assetPath == BirchfoldInteriorSync.Input(BirchfoldInteriorSync.Vista))
                 BirchfoldMaterials.ConfigureModel((ModelImporter)assetImporter);
         }
     }

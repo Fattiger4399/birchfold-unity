@@ -43,7 +43,7 @@ namespace Birchfold
                 throw new InvalidDataException("Expected LOD0 canopy triangles, UV0, a base atlas and a cutout threshold.");
             string path = AssetDatabase.GetAssetPath(atlas);
             var imp = AssetImporter.GetAtPath(path) as TextureImporter;
-            if (!path.StartsWith(BirchfoldWorldImporter.Art + "/textures/", StringComparison.Ordinal) ||
+            if (!BirchfoldLibraryPaths.IsHandoffPath(path, "textures") ||
                 !path.EndsWith("_base_color.png", StringComparison.OrdinalIgnoreCase) || !imp ||
                 imp.textureType != TextureImporterType.Default || imp.textureShape != TextureImporterShape.Texture2D || !imp.DoesSourceTextureHaveAlpha())
                 throw new InvalidDataException("Refusing to configure a non-canopy, special-purpose or alpha-less base atlas: " + path);

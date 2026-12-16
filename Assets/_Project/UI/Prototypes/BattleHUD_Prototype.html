@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <link rel="icon" href="data:,">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birchfold 桦坡村 · 战斗 UI 交互原型 v3 (BG3/LOL 单图标技能栏版)</title>
+  <link rel="stylesheet" href="shared/ui_tokens.css">
+  <link rel="stylesheet" href="battle/battle_hud.css">
+</head>
+<body data-screen="battle_hud">
+  <div class="director-bar">
+    <div class="director-title">桦坡村 · 战斗 HUD 原型 v3（BG3 / LOL 单图标版）</div>
+    <div class="d-group">
+      <span class="d-label">职业</span>
+      <button class="d-btn active" data-class="class.gatekeeper">守门人</button>
+      <button class="d-btn" data-class="class.bailiff">裁债审计</button>
+      <button class="d-btn" data-class="class.woodsman">巡林猎户</button>
+      <button class="d-btn" data-class="class.ash_penitent">解秽祝史</button>
+    </div>
+    <div class="d-group">
+      <span class="d-label">测试态</span>
+      <button class="d-btn active" data-preset="fast">快段常态</button>
+      <button class="d-btn" data-preset="slow">慢段低蓝</button>
+      <button class="d-btn warn" data-preset="stress">极限6状态+长中文</button>
+    </div>
+    <div class="d-group">
+      <span class="d-label">底图</span>
+      <button class="d-btn active" data-bg="bg-village">桦坡村 45°</button>
+      <button class="d-btn" data-bg="bg-rift">裂岩洼</button>
+      <button class="d-btn" data-bg="bg-grid">暗格</button>
+    </div>
+    <div class="d-group">
+      <span class="d-label">比例</span>
+      <button class="d-btn active" data-res="fit">自适应</button>
+      <button class="d-btn" data-res="1080p">1080p</button>
+      <button class="d-btn" data-res="1440p">2K</button>
+      <button class="d-btn" id="toggleWireframe">草图分区线</button>
+    </div>
+    <div class="viewport-meta" id="viewportMeta">16:9 · 100% · 单图标60px</div>
+  </div>
+
+  <div class="stage-wrapper" id="stageWrapper">
+    <div class="game-viewport" id="gameViewport">
+      <div class="battlefield-bg bg-village" id="battlefieldBg"></div>
+      <div class="battlefield-vignette"></div>
+
+      <div class="battlefield-layer">
+        <div class="surface-patch surface-wheat" id="surfWheat">干枯麦茬</div>
+        <div class="surface-patch surface-water" id="surfWater">东溪水洼</div>
+        <div class="surface-patch surface-ooze" id="surfOoze">暗紫污液</div>
+        <svg class="aim-svg" id="aimSvg" viewBox="0 0 1920 1080"></svg>
+        <div id="worldUnitsHost"></div>
+      </div>
+
+      <div class="hud-layer">
+        <!-- 1. 顶部行动顺序栏 -->
+        <div class="top-turn-dock">
+          <div class="turn-order-bar forged-frame hud-interactive">
+            <div class="turn-meta">
+              <div class="turn-title">行动顺序</div>
+              <div class="turn-round" id="roundLabel">第 01 回合</div>
+              <div class="turn-phase-seal" id="phasePill">快速阶段</div>
+            </div>
+            <div class="phase-bucket fast">
+              <div class="phase-bucket-cards" id="fastTurnCards"></div>
+              <div class="phase-bucket-foot"><span class="rule"></span><span>快</span><span class="rule"></span></div>
+            </div>
+            <div class="phase-divider"><div class="phase-crest"></div></div>
+            <div class="phase-bucket slow">
+              <div class="phase-bucket-cards" id="slowTurnCards"></div>
+              <div class="phase-bucket-foot"><span class="rule"></span><span>慢</span><span class="rule"></span></div>
+            </div>
+          </div>
+
+          <div class="reaction-banner forged-frame hidden" id="reactionBanner">
+            <span class="rb-hit" id="rbHit">命中 86%</span>
+            <span class="rb-sep">|</span>
+            <span class="rb-target" id="rbTarget">火球 → 失心农夫</span>
+            <div class="rb-tags" id="rbTags"></div>
+          </div>
+        </div>
+
+        <!-- 2. 左侧我方队列 -->
+        <div class="ally-rail forged-frame hud-interactive">
+          <div class="rail-header">
+            <span class="engraved-title"><span class="diamond"></span>我方</span>
+            <span class="rail-sub">点击切人</span>
+          </div>
+          <div id="allyList"></div>
+        </div>
+
+        <!-- 3. 右侧敌方目标 -->
+        <div class="enemy-rail forged-frame hud-interactive">
+          <div class="rail-header">
+            <span class="engraved-title" style="color:#d6887e"><span class="diamond" style="background:#c9675d"></span>敌方目标</span>
+            <span class="rail-sub">点击锁定</span>
+          </div>
+          <div id="enemyList"></div>
+        </div>
+
+        <div class="combat-toast" id="combatToast"></div>
+
+        <!-- 底部主控台 -->
+        <div class="bottom-dashboard">
+          <!-- 4. 左下人物核心区 -->
+          <div class="hero-corner forged-frame hud-interactive">
+            <div class="hero-left-stack">
+              <div class="stats-box recessed-well" id="statsBox">
+                <div class="engraved-title" style="justify-content:space-between">
+                  <span style="display:flex;align-items:center;gap:5px"><span class="diamond"></span>属性</span>
+                  <span style="font-family:var(--font-sans);font-size:10px;color:var(--ash-dim);font-weight:400">详览</span>
+                </div>
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="passive-hint" id="passiveHint">被动：风灯定界</div>
+              </div>
+              <div class="action-pool-box recessed-well">
+                <div class="engraved-title"><span class="diamond"></span>行动资源</div>
+                <div class="ap-tokens" id="apTokens"></div>
+                <div class="move-meter">
+                  <div class="move-meter-head">
+                    <span>移动力</span>
+                    <span id="moveValue" style="color:var(--gold);font-weight:700">6.0 / 8.0 m</span>
+                  </div>
+                  <div class="move-track"><div class="move-fill" id="moveFill" style="width:75%"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-portrait-zone">
+              <div class="portrait-orbit-stage">
+                <div class="hero-name-plate">
+                  <div class="hero-name" id="heroName">守门人</div>
+                  <div class="hero-subtitle" id="heroSub">Gatekeeper</div>
+                </div>
+                <div class="orbit-label">核心装备</div>
+                <svg class="gear-orbit-svg" viewBox="0 0 246 170">
+                  <path d="M 118 -8 A 90 90 0 0 1 130 130" fill="none" stroke="#665439" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.7" />
+                </svg>
+                <div class="hero-portrait-ring" id="heroPortraitRing">
+                  <img id="heroPortraitImg" src="" alt="人物" />
+                </div>
+                <div class="gear-orbit-arc" id="gearOrbitArc"></div>
+              </div>
+
+              <div class="hero-vitals">
+                <div class="vital-trough">
+                  <div class="vital-fill-wrap">
+                    <div class="vital-hp-bar" id="heroHpBar" style="width:82%"></div>
+                    <div class="vital-shield-bar" id="heroShieldBar" style="width:0%"></div>
+                  </div>
+                  <span class="vital-label">生命</span>
+                  <span class="vital-val" id="heroHpVal">83 / 100</span>
+                </div>
+                <div class="vital-trough">
+                  <div class="vital-fill-wrap"><div class="vital-mp-bar" id="heroMpBar" style="width:75%"></div></div>
+                  <span class="vital-label">法力</span>
+                  <span class="vital-val" id="heroMpVal">21 / 28</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. 底部中央：状态栏 + 纯单图标技能矩阵（BG3三分段） + 纯单图标道具矩阵 -->
+          <div class="center-console">
+            <div class="status-strip forged-frame hud-interactive">
+              <span class="engraved-title" style="flex-shrink:0"><span class="diamond"></span>状态栏</span>
+              <div class="status-list" id="statusList"></div>
+            </div>
+
+            <div class="action-deck forged-frame hud-interactive">
+              <div class="skills-pane">
+                <div class="pane-head">
+                  <span class="engraved-title"><span class="diamond"></span>技能表 <span style="font-family:var(--font-sans);font-size:10px;color:var(--ash-dim);font-weight:400;letter-spacing:0">悬停检视详情</span></span>
+                  <div class="filter-tabs" id="filterPills">
+                    <button class="filter-tab active" data-filter="all">全部</button>
+                    <button class="filter-tab" data-filter="primary">主行动</button>
+                    <button class="filter-tab" data-filter="secondary">副行动</button>
+                    <button class="filter-tab" data-filter="surface">地表</button>
+                    <button class="filter-tab" data-filter="tactical">通用</button>
+                  </div>
+                </div>
+                <div id="skillGridHost" style="flex:1;display:flex;flex-direction:column;min-height:0;"></div>
+              </div>
+
+              <div class="items-pane">
+                <div class="pane-head">
+                  <span class="engraved-title"><span class="diamond"></span>道具</span>
+                  <span style="font-size:10px;color:var(--ash-dim)">3×3 行囊</span>
+                </div>
+                <div class="item-grid" id="itemGrid"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. 右下角：结束顺位 + 舆图 -->
+          <div class="right-corner hud-interactive">
+            <button class="end-turn-btn" id="endTurnBtn">
+              <span id="endTurnText">结束本次顺位</span>
+              <span class="end-turn-key">Space</span>
+            </button>
+            <div class="minimap-box forged-frame">
+              <div class="minimap-head">
+                <span class="engraved-title"><span class="diamond"></span>舆图 · 桦坡东溪</span>
+                <span style="font-family:var(--font-serif);color:var(--bronze)">北</span>
+              </div>
+              <div class="minimap-canvas" id="minimapCanvas" title="点击舆图定位视野">
+                <svg viewBox="0 0 260 190" id="minimapSvg">
+                  <rect width="260" height="190" fill="#231e16" />
+                  <path d="M0,42 Q68,26 136,52 T260,34 L260,190 L0,190 Z" fill="#2a241a" stroke="#3d3425" stroke-width="0.8" />
+                  <path d="M0,104 Q92,84 164,116 T260,96 L260,190 L0,190 Z" fill="#322b1e" stroke="#473c2a" stroke-width="0.8" />
+                  <polygon points="32,126 105,118 112,164 26,170" fill="#463b25" stroke="#6e5c3a" stroke-width="1" />
+                  <polygon points="124,132 186,125 192,168 130,174" fill="#463b25" stroke="#6e5c3a" stroke-width="1" />
+                  <path d="M8,108 Q84,96 146,102 T252,82" fill="none" stroke="#614f3a" stroke-width="5" stroke-linecap="round" opacity="0.7" />
+                  <path d="M214,0 Q198,42 216,86 T204,190" fill="none" stroke="#2c536e" stroke-width="9" />
+                  <path d="M214,0 Q198,42 216,86 T204,190" fill="none" stroke="#487ea3" stroke-width="2" opacity="0.6" />
+                  <ellipse cx="222" cy="34" rx="34" ry="24" fill="#6f368a" opacity="0.42" />
+                  <ellipse cx="225" cy="30" rx="16" ry="10" fill="#9c55bd" opacity="0.48" />
+                  <rect x="44" y="84" width="16" height="10" fill="#52402e" stroke="#856b4c" stroke-width="1" />
+                  <rect x="78" y="76" width="18" height="11" fill="#52402e" stroke="#856b4c" stroke-width="1" />
+                  <rect x="138" y="80" width="20" height="12" fill="#5e4934" stroke="#9e8057" stroke-width="1" />
+                  <polygon points="62,56 206,56 194,148 74,148" fill="rgba(212,178,111,0.06)" stroke="#c7a363" stroke-width="1" stroke-dasharray="4 3" />
+                  <g transform="translate(24,24)" opacity="0.65">
+                    <circle r="12" fill="none" stroke="#8f754a" stroke-width="0.9" />
+                    <polygon points="0,-10 2.5,-2.5 10,0 2.5,2.5 0,10 -2.5,2.5 -10,0 -2.5,-2.5" fill="#c9a563" />
+                  </g>
+                  <g id="minimapUnits"></g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="floating-tooltip forged-frame" id="floatingTooltip"></div>
+      </div>
+
+      <div class="wireframe-overlay" id="wireframeOverlay">
+        <div class="wf-zone" style="top:8px;left:50%;transform:translateX(-50%);width:640px;height:112px;"><span class="wf-tag">1. 行动顺序栏（快 | 慢）</span></div>
+        <div class="wf-zone" style="top:138px;left:14px;width:206px;height:190px;"><span class="wf-tag">2. 我方队列</span></div>
+        <div class="wf-zone" style="top:138px;right:14px;width:218px;height:244px;"><span class="wf-tag">3. 敌方目标栏</span></div>
+        <div class="wf-zone" style="bottom:10px;left:14px;width:458px;height:304px;"><span class="wf-tag">4. 属性/行动资源/人物星盘+核心装备+血蓝</span></div>
+        <div class="wf-zone" style="bottom:10px;left:480px;right:302px;height:304px;"><span class="wf-tag">5. 状态栏 + BG3/LOL纯图标技能阵 + 3×3道具</span></div>
+        <div class="wf-zone" style="bottom:10px;right:14px;width:280px;height:304px;"><span class="wf-tag">6. 结束顺位 + 舆图 Map</span></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="shared/screen_registry.js"></script>
+  <script src="shared/ui_shell.js"></script>
+  <script src="battle/battle_hud_data.js"></script>
+  <script src="shared/kit.js"></script>
+  <script src="battle/battle_hud.js"></script>
+</body>
+</html>

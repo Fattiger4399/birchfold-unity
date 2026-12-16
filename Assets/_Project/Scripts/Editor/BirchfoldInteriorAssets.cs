@@ -17,11 +17,10 @@ namespace Birchfold
 {
     internal static class BirchfoldInteriorAssets
     {
-        const string Prefabs="Assets/_Project/Prefabs/Environment";
         internal static (GameObject church,GameObject farmhouse,GameObject vista) Prepare(int walkableLayer)
         {
             Check(walkableLayer>=0 && walkableLayer<32 && LayerMask.LayerToName(walkableLayer)=="WalkableFloor", "WalkableFloor layer is required");
-            var (manifest,files)=Sync(); var materials=BirchfoldInteriorMaterials.Build(manifest,files); BirchfoldMaterials.Folder(Prefabs);
+            var (manifest,files)=Sync(); var materials=BirchfoldInteriorMaterials.Build(manifest,files);
             GameObject Build(JToken row,bool vista) {
                 string file=(string)row["fbx"];
                 var names=vista ? new[]{(string)row["material"]} : row["materials"].Select(s=>(string)s["name"]).ToArray();
@@ -43,7 +42,8 @@ namespace Birchfold
         static void Layer(Transform t,int layer) { t.gameObject.layer=layer; PrefabUtility.RecordPrefabInstancePropertyModifications(t.gameObject); }
         static GameObject Prefab(GameObject model,JToken row,bool vista,int layer)
         {
-            string name=Path.GetFileNameWithoutExtension((string)row["fbx"]), path=Prefabs+"/"+name+".prefab";
+            string name=Path.GetFileNameWithoutExtension((string)row["fbx"]), path=BirchfoldLibraryPaths.Prefab(name);
+            BirchfoldMaterials.Folder(path.Substring(0,path.LastIndexOf('/')));
             string stamp=Hash128.Compute("Prefab1:"+row+":"+layer+":"+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GetAssetPath(model))).ToString();
             string prefabStamp=(string)row["fbx"]==Farm ? Hash128.Compute(stamp+":threshold-link").ToString() : stamp;
             if (Current(path,prefabStamp)) {

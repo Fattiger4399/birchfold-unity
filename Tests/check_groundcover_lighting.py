@@ -14,6 +14,9 @@ from check_tree_alpha import ART, ROOT, UNITY, FBX_READER, layer
 DATA = ROOT/'Assets/_Project/Data'
 EXPECTED = {'Asset_Forest_Grass': 169215, 'Asset_Fern_Cluster': 168716, 'Asset_Curled_Sedge': 147,
             'Eco_Dry_Stubble': 128, 'Asset_Stream_Pebbles': 4427}
+TYPES = {'Asset_Forest_Grass': 'grass_sedges', 'Asset_Fern_Cluster': 'ferns_groundcover',
+         'Asset_Curled_Sedge': 'grass_sedges', 'Eco_Dry_Stubble': 'grass_sedges',
+         'Asset_Stream_Pebbles': 'woodland_rocks'}
 DRIVER = '''using System; using System.IO; using UnityEngine; using Birchfold;
 class Check { static void Main(string[] args) { foreach (string path in args) {
     using var r = new BinaryReader(File.OpenRead(path)); int count = r.ReadInt32(); bool stone = r.ReadBoolean();
@@ -27,7 +30,7 @@ class Check { static void Main(string[] args) { foreach (string path in args) {
 
 def near_mesh(name):
     parse = runpy.run_path(FBX_READER)['parse']
-    g = layer(layer(parse(ART/'models'/(name+'.fbx'))[0], b'Objects'), b'Geometry')
+    g = layer(layer(parse(ART/'foliage'/TYPES[name]/'models'/(name+'.fbx'))[0], b'Objects'), b'Geometry')
     indices = np.asarray(layer(g,b'PolygonVertexIndex').props[0]); assert np.all(indices.reshape(-1,3)[:,2]<0)
     indices = np.where(indices<0,~indices,indices)
     p = np.asarray(layer(g,b'Vertices').props[0], dtype='<f4').reshape(-1,3)[indices] * .01
@@ -51,7 +54,7 @@ def actual_groups():
 
 
 def run():
-    groups = actual_groups(); manifest = json.loads((ART/'material_manifest.json').read_text(encoding='utf8'))
+    groups = actual_groups(); manifest = json.loads((ART/'worlds/birchfold/material_manifest.json').read_text(encoding='utf8'))
     scene = (ROOT/'Assets/_Project/Scenes/Birchfold_Main.unity').read_text(encoding='utf8')
     refs = scene.split('  sources:\n',1)[1].split('  castShadows:',1)[0].split('  distantMeshes:\n')
     prefab_refs = re.findall(r'guid: (\w+)',refs[0]); lod_refs = re.findall(r'^  - (.+)$',refs[1],re.M)[:len(groups)]
@@ -62,10 +65,10 @@ def run():
             path = tmp/key; path.write_bytes(struct.pack('<i?6f',len(p),stone,*center,*size)+np.column_stack((p,n)).astype('<f4').tobytes())
             cases[path] = p,n,center,size,stone
         for i,name in enumerate(groups):
-            meta = ROOT/'Assets/_Project/Prefabs/Environment'/(name+'.prefab.meta')
+            meta = ROOT/'Assets/_Project/Prefabs/foliage'/TYPES[name]/(name+'.prefab.meta')
             assert 'guid: '+prefab_refs[i] in meta.read_text(encoding='utf8'); model, = (m for m in manifest['models'] if m['name']==name)
             for slot in model['materials']:
-                mat = (ART/'Generated/Materials'/(slot['name'].rstrip()+'.mat')).read_text(encoding='utf8')
+                mat = (ART/'foliage'/TYPES[name]/'Generated/Materials'/(slot['name'].rstrip()+'.mat')).read_text(encoding='utf8')
                 assert '_Smoothness: 1' in mat and '  - _METALLICSPECGLOSSMAP' in mat
                 slots += 1
             p,n = near_mesh(name); size = np.ptp(p,axis=0); center = p.min(0)+size*.5

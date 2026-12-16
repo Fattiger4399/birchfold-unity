@@ -11,14 +11,14 @@ namespace Birchfold
 {
     internal static class BirchfoldTreeUpgrader
     {
-        const string Art = BirchfoldWorldImporter.Art, Output = Art+"/SmoothedMeshes", Owner = "BirchfoldTreeCanopy";
-        const string Prefabs = "Assets/_Project/Prefabs/Environment/", ShaderName = "Birchfold/Tree Foliage";
+        const string Art = BirchfoldWorldImporter.Art, Owner = "BirchfoldTreeCanopy";
+        const string ShaderName = "Birchfold/Tree Foliage";
         internal const float SpruceCutoff = .60f;
         static readonly string[] Names = (from kind in new[]{"Birch_Autumn", "Spruce_Healthy", "Spruce_Blighted"}
                                           from variant in "ABC" select "Asset_"+kind+"_"+variant).ToArray();
-        internal static bool IsSpruceAtlas(string path) => Names.Any(n=>n.StartsWith("Asset_Spruce_",StringComparison.Ordinal) && path==Art+"/textures/"+n+"/Leaf_base_color.png");
+        internal static bool IsSpruceAtlas(string path) => Names.Any(n=>n.StartsWith("Asset_Spruce_",StringComparison.Ordinal) && path==BirchfoldLibraryPaths.Art("textures/"+n+"/Leaf_base_color.png"));
         internal static bool Installed => Names.Any(n=>{var m=AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath(n));return m && AssetDatabase.GetLabels(m).Contains(Owner);});
-        static string MeshPath(string name) => Output+"/"+name+"_Smoothed.asset";
+        static string MeshPath(string name) => BirchfoldLibraryPaths.Art("SmoothedMeshes/"+name+"_Smoothed.asset");
         static void Require(bool ok,string reason) { if(!ok) throw new InvalidDataException("乔木升级："+reason); }
         static T Owned<T>(string path) where T:Object
         {
@@ -49,18 +49,18 @@ namespace Birchfold
         static Tree Inspect(string name,JToken model)
         {
             string sourcePath=BirchfoldMaterials.Source((string)model["fbx"],"models");
-            Require(sourcePath==Art+"/models/"+name+".fbx","非预期乔木 FBX："+sourcePath);
-            var src=AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);var prefabPath=Prefabs+name+".prefab";
+            Require(sourcePath==BirchfoldLibraryPaths.Art("models/"+name+".fbx"),"非预期乔木 FBX："+sourcePath);
+            var src=AssetDatabase.LoadAssetAtPath<GameObject>(sourcePath);var prefabPath=BirchfoldLibraryPaths.Prefab(name);
             var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
             Require(src && prefab && (AssetImporter.GetAtPath(prefabPath).userData??"").StartsWith("BirchfoldPrefab1:",StringComparison.Ordinal),"未找到生成的树 Prefab："+name);
             var srcFilter=SourceFilter(sourcePath);var dst=TreeFilter(prefab,srcFilter);
             var foliage=model["materials"].Single(s=>(bool)s["alpha_clip"] && (string)s["alpha_mode"]=="CLIP");
-            var original=AssetDatabase.LoadAssetAtPath<Material>(Art+"/Generated/Materials/"+((string)foliage["name"]).TrimEnd()+".mat");
+            var original=AssetDatabase.LoadAssetAtPath<Material>(BirchfoldLibraryPaths.Art("Generated/Materials/"+((string)foliage["name"]).TrimEnd()+".mat"));
             var atlasPath=BirchfoldMaterials.Source((string)foliage["base_color"],"textures");
-            Require(atlasPath==Art+"/textures/"+name+"/Leaf_base_color.png","不修改其它用途的图集："+atlasPath);
+            Require(atlasPath==BirchfoldLibraryPaths.Art("textures/"+name+"/Leaf_base_color.png"),"不修改其它用途的图集："+atlasPath);
             var materials=srcFilter.GetComponent<MeshRenderer>().sharedMaterials; var mesh=srcFilter.sharedMesh;
             Require(mesh && mesh.subMeshCount==materials.Length && original && materials.Count(m=>m==original)==1 && original.GetTexture("_BaseMap") && AssetDatabase.GetAssetPath(original.GetTexture("_BaseMap"))==atlasPath,"叶片槽与原始贴图不一致："+name);
-            var slot=Array.IndexOf(materials,original);var materialPath=Output+"/"+name+"_Canopy.mat";
+            var slot=Array.IndexOf(materials,original);var materialPath=BirchfoldLibraryPaths.Art("SmoothedMeshes/"+name+"_Canopy.mat");
             var previous=Owned<Mesh>(MeshPath(name));var canopy=Owned<Material>(materialPath);var bound=dst.GetComponent<MeshRenderer>().sharedMaterials;
             Require(dst.sharedMesh==mesh || (previous && dst.sharedMesh==previous),"不替换自定义网格："+name);
             Require(bound.Length==materials.Length && (bound[slot]==original || (canopy && bound[slot]==canopy)),"不替换自定义树冠材质："+name);
@@ -137,7 +137,8 @@ namespace Birchfold
             finally {Object.DestroyImmediate(probe);}
             var manifest=JObject.Parse(File.ReadAllText(Art+"/material_manifest.json"));Require((int)manifest["version"]==1,"未知移交格式");
             var trees=Names.Select(n=>Inspect(n,manifest["models"].Single(m=>(string)m["name"]==n))).ToArray();
-            BirchfoldMaterials.Folder(Output);var alpha=new BirchfoldTreeAlpha();
+            foreach (var path in trees.Select(t=>t.materialPath.Substring(0,t.materialPath.LastIndexOf('/'))).Distinct()) BirchfoldMaterials.Folder(path);
+            var alpha=new BirchfoldTreeAlpha();
             for(int i=0;i<trees.Length;i++){
                 EditorUtility.DisplayProgressBar("桦坡村 · 乔木树冠",trees[i].name,(float)i/trees.Length);
                 UpgradeTree(trees[i],shader,alpha);

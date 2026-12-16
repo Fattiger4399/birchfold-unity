@@ -12,7 +12,7 @@ import tempfile
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-MODELS = ROOT / 'Assets/_Project/Art/Birchfold/models'
+FOLIAGE = ROOT / 'Assets/_Project/Art/foliage'
 NAMES = {f'Asset_{kind}_{v}' for kind in ('Birch_Autumn', 'Spruce_Healthy', 'Spruce_Blighted') for v in 'ABC'}
 NAME = re.compile(rb'Asset_(?:Birch_Autumn|Spruce_(?:Healthy|Blighted))_[ABC]\b')
 
@@ -40,7 +40,8 @@ def byte_rows(text):
 
 def measure(name, text):
     # Resolve the render slot through its external material GUID, not the FBX or renderer slot number.
-    meta = (MODELS / (name + '.fbx.meta')).read_text(encoding='utf-8')
+    kind = 'conifer_trees' if name.startswith('Asset_Spruce_') else 'broadleaf_trees'
+    meta = (FOLIAGE / kind / 'models' / (name + '.fbx.meta')).read_text(encoding='utf-8')
     guid, = re.findall(r'name: "[^"\n]*foliage"\s+second: \{fileID: 2100000, guid: (\w+),', meta)
     ext = re.search(r'path\((\d+)\): "" GUID: ' + guid, text)[1]
     slots = re.findall(r'm_FileID (\d+)', text.split('m_Materials  (vector)')[1].split('m_StaticBatchInfo')[0])

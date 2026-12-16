@@ -9,7 +9,7 @@ namespace Birchfold
 {
     internal static class BirchfoldDensityFoliage
     {
-        const string Prefabs = "Assets/_Project/Prefabs/Environment/", Owner = "BirchfoldDensityFoliage";
+        const string Owner = "BirchfoldDensityFoliage";
         const string Grass = "Asset_Forest_Grass", Fern = "Asset_Fern_Cluster";
         const byte Edge = 1, Wall = 2, Blocked = 3;
         static Vector2 XZ(Vector3 p) => new(p.x,p.z);
@@ -23,7 +23,7 @@ namespace Birchfold
 
         static Material MaterialFor(string asset, Shader shader, out Material original)
         {
-            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + asset + ".prefab");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BirchfoldLibraryPaths.Prefab(asset));
             if (!prefab) throw new InvalidDataException("Missing foliage prefab: " + asset);
             var filter = prefab.GetComponentsInChildren<MeshFilter>().Single();
             original = filter.GetComponent<MeshRenderer>().sharedMaterials.Single();
@@ -58,7 +58,7 @@ namespace Birchfold
         static Material Matte(Material original)
         {
             if (!original || !original.shader || original.shader.name != "Universal Render Pipeline/Lit" ||
-                !AssetDatabase.GetAssetPath(original).StartsWith(BirchfoldWorldImporter.Art+"/Generated/Materials/",StringComparison.Ordinal))
+                !BirchfoldLibraryPaths.IsSurveyMaterial(AssetDatabase.GetAssetPath(original)))
                 throw new InvalidDataException("Unexpected GPU groundcover source material: " + original);
             var mat = new Material(original) {enableInstancing=true};
             // Lit normally multiplies its scalar by packed gloss or atlas alpha; neither may drive this GPU variant.
@@ -72,11 +72,11 @@ namespace Birchfold
             var baked = new BirchfoldFoliageRenderer.LightingPrototype[gpu.Sources.Count];
             for (int i=0; i<baked.Length; i++) {
                 var prefab = gpu.Sources[i]; string id = prefab.name;
-                if (AssetDatabase.GetAssetPath(prefab) != Prefabs+id+".prefab" ||
+                if (AssetDatabase.GetAssetPath(prefab) != BirchfoldLibraryPaths.Prefab(id) ||
                     !(BirchfoldFoliageRenderer.IsGrassFern(id) || id == "Asset_Curled_Sedge" || id == "Eco_Dry_Stubble" || id == Pebbles))
                     throw new InvalidDataException("Unexpected GPU groundcover prototype: " + id);
                 var filter = prefab.GetComponentsInChildren<MeshFilter>().Single(); var near = filter.sharedMesh; var far = gpu.DistantSources[i];
-                if (!near || AssetDatabase.GetAssetPath(near) != BirchfoldWorldImporter.Art+"/models/"+id+".fbx" ||
+                if (!near || AssetDatabase.GetAssetPath(near) != BirchfoldLibraryPaths.Art("models/"+id+".fbx") ||
                     (BirchfoldFoliageRenderer.IsGrassFern(id) && !far) || (far && !AssetDatabase.GetLabels(far).Contains("BirchfoldGeneratedGN")))
                     throw new InvalidDataException("Expected original GPU mesh and registered distant LOD: " + id);
                 var toRoot = prefab.transform.worldToLocalMatrix * filter.transform.localToWorldMatrix;
@@ -176,7 +176,7 @@ namespace Birchfold
             {
                 if (!PrefabUtility.IsOutermostPrefabInstanceRoot(t.gameObject)) continue;
                 var prefab = PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject);
-                if (!prefab || AssetDatabase.GetAssetPath(prefab) != Prefabs + prefab.name + ".prefab") continue;
+                if (!prefab || AssetDatabase.GetAssetPath(prefab) != BirchfoldLibraryPaths.Prefab(prefab.name)) continue;
                 string id = prefab.name; bool building = t.parent == architecture;
                 if (building || id == "Asset_Stone_Wall_Seg" || id.StartsWith("Asset_Wood_Fence_",StringComparison.Ordinal) || id.StartsWith("Asset_Wet_Boulder_",StringComparison.Ordinal))
                     Stamp(t,prefab,building,area,edge);

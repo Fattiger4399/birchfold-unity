@@ -17,7 +17,7 @@ namespace Birchfold
             EditorSceneManager.OpenScene(BirchfoldWorldImporter.ScenePath,OpenSceneMode.Single);
             var world=BirchfoldSceneTools.World();
             if(BirchfoldTreeUpgrader.Installed){
-                string TreeAssets(){var ids=AssetDatabase.FindAssets("l:BirchfoldTreeCanopy",new[]{BirchfoldWorldImporter.Art+"/SmoothedMeshes"});
+                string TreeAssets(){var ids=AssetDatabase.FindAssets("l:BirchfoldTreeCanopy",new[]{BirchfoldLibraryPaths.ArtRoot + "/foliage"});
                     if(ids.Length!=18)throw new InvalidOperationException("Expected nine canopy meshes and nine materials");
                     return string.Join(";",ids.OrderBy(id=>id,StringComparer.Ordinal).Select(id=>id+":"+AssetDatabase.GetAssetDependencyHash(AssetDatabase.GUIDToAssetPath(id))));}
                 var first=TreeAssets();BirchfoldTreeUpgrader.Upgrade();if(first!=TreeAssets())throw new InvalidOperationException("Repeated menu 6 changed canopy assets");
@@ -59,8 +59,22 @@ namespace Birchfold
         static string Snapshot()
         {
             var root=SceneManager.GetActiveScene().GetRootGameObjects().Single(o=>o.GetComponent<BirchfoldGeneratedWorld>());var terrain=root.GetComponentsInChildren<Terrain>(true).Single();
-            const string env="Assets/_Project/Prefabs/Environment";var prefabs=AssetDatabase.FindAssets("t:Prefab",new[]{env});Array.Sort(prefabs,StringComparer.Ordinal);
-            var extra=new[]{BirchfoldInteriorSync.Church,BirchfoldInteriorSync.Farm,BirchfoldInteriorSync.Vista}.Select(n=>env+"/"+System.IO.Path.ChangeExtension(n,"prefab")).ToHashSet();
+            var manifest = Newtonsoft.Json.Linq.JObject.Parse(System.IO.File.ReadAllText(BirchfoldLibraryPaths.World+"/material_manifest.json"));
+            var extra = new[]{BirchfoldInteriorSync.Church,BirchfoldInteriorSync.Farm,BirchfoldInteriorSync.Vista}
+                .Select(n=>BirchfoldLibraryPaths.Prefab(System.IO.Path.GetFileNameWithoutExtension(n))).ToHashSet();
+            var expected = manifest["models"].Select(m=>BirchfoldLibraryPaths.Prefab((string)m["name"]))
+                .Append(BirchfoldLibraryPaths.Prefab("Stream_Water")).Concat(extra).ToHashSet();
+            bool SurveyPrefab(string guid)
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                var owner = AssetImporter.GetAtPath(path)?.userData ?? "";
+                if (!owner.StartsWith("BirchfoldPrefab1:",StringComparison.Ordinal) &&
+                    !owner.StartsWith("Birchfold8:",StringComparison.Ordinal)) return false;
+                if (!expected.Contains(path)) throw new InvalidOperationException("Unexpected survey prefab: "+path);
+                return true;
+            }
+            var prefabs = AssetDatabase.FindAssets("t:Prefab",new[]{BirchfoldLibraryPaths.PrefabRoot})
+                .Where(SurveyPrefab).OrderBy(id=>id,StringComparer.Ordinal).ToArray();
             int seamless=prefabs.Count(id=>extra.Contains(AssetDatabase.GUIDToAssetPath(id)));
             if(prefabs.Length-seamless!=41 || (root.GetComponent<BirchfoldGeneratedWorld>().seamlessInteriorsInstalled && seamless!=3) || terrain.terrainData.terrainLayers.Length!=(root.GetComponent<BirchfoldGeneratedWorld>().densityDressing?7:6)||root.transform.Find("05_Lighting").GetComponentsInChildren<Camera>(true).Length!=4)throw new InvalidOperationException("Prefab / layer / camera count mismatch");
             var dressing=root.GetComponent<BirchfoldGeneratedWorld>().densityDressing;

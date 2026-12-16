@@ -11,7 +11,6 @@ namespace Birchfold
 {
     internal static class BirchfoldPolish
     {
-        const string Prefabs = "Assets/_Project/Prefabs/Environment/";
         // Surveyed rock and fern anchors from stage55_bank, locked to the 20 mm hero 05 camera.
         // Scale and spin here are in the original Blender basis, not Unity Euler angles.
         static readonly (float x, float z, float spin, Vector3 scale)[] Rocks = {
@@ -79,8 +78,8 @@ namespace Birchfold
         static void DressBank(BirchfoldGeneratedWorld world, Transform poi, Terrain terrain, Camera hero)
         {
             var ground = terrain.GetComponent<TerrainCollider>();
-            var rock = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Asset_Wet_Boulder_A.prefab");
-            var fern = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + "Asset_Fern_Cluster.prefab");
+            var rock = AssetDatabase.LoadAssetAtPath<GameObject>(BirchfoldLibraryPaths.Prefab("Asset_Wet_Boulder_A"));
+            var fern = AssetDatabase.LoadAssetAtPath<GameObject>(BirchfoldLibraryPaths.Prefab("Asset_Fern_Cluster"));
             if (!rock || !fern || !ground || !hero || (poi.lossyScale - Vector3.one).sqrMagnitude > .0001f)
                 throw new InvalidOperationException("Missing original 05 prefabs, collider, hero camera, or unscaled POI.");
             Physics.SyncTransforms();

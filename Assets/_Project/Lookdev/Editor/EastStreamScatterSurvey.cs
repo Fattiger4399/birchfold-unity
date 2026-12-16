@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 // World-space survey, read without changing any source importer or colliding with the roof/water above a root.
 internal sealed class EastStreamScatterSurvey
 {
-    const string TerrainFiles = "Assets/_Project/Art/Birchfold/terrain/", Extra = "Assets/_Project/Lookdev/ScatterSurvey/";
+    const string TerrainFiles = "Assets/_Project/Art/worlds/birchfold/terrain/", Extra = "Assets/_Project/Lookdev/ScatterSurvey/";
     readonly Terrain terrain;
     readonly TerrainCollider collider;
     readonly Vector3 origin,size;

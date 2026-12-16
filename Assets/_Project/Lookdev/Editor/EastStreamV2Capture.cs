@@ -101,7 +101,7 @@ public static class EastStreamV2Capture
                 .Append(root.parent.GetComponent<EastStreamLook>().cloudSky).Distinct().ToArray();
             if(mats.Any(m=>!m||!m.shader||m.shader.name=="Hidden/InternalErrorShader"||!m.shader.isSupported||ShaderUtil.ShaderHasError(m.shader)))throw new InvalidDataException("Slice contains invalid material.");
             var entries=NormalizedFoliageLibrary.Entries();
-            var conifers=entries.Where(e=>e.category.StartsWith("01")).Select(e=>e.asset_id).ToHashSet();
+            var conifers=entries.Where(e=>e.Type=="conifer_trees").Select(e=>e.asset_id).ToHashSet();
             var report=new{scene=EastStreamV2.ScenePath,unity=Application.unityVersion,device=SystemInfo.graphicsDeviceName,api=SystemInfo.graphicsDeviceType.ToString(),
                 capture="Unity Editor Play Mode; one active URP camera, 32 warmup + 60 sampled player frames per view; wall time between frames; whole-frame render counters",width=1920,height=1080,
                 library_prefabs=entries.Length,validated_lod_groups=entries.Length,derived_lod2=entries.Count(e=>e.lod_objects.Length==2),

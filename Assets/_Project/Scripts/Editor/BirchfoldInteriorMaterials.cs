@@ -31,7 +31,8 @@ namespace Birchfold
         }
         static Material Make(string name, Shader shader,string stamp,Action<Material> bind)
         {
-            string path=Output+"/"+Leaf(name)+".mat";
+            string path=BirchfoldLibraryPaths.Art("Generated/EnterableVista/"+Leaf(name)+".mat");
+            BirchfoldMaterials.Folder(path.Substring(0,path.LastIndexOf('/')));
             if (Current(path,stamp)) return Load<Material>(path);
             var existing=AssetDatabase.LoadAssetAtPath<Material>(path); var target=new Material(shader) {name=name,enableInstancing=true};
             try {
@@ -49,7 +50,7 @@ namespace Birchfold
             // A GUID-only .meta can load these square PNGs as Cubemaps; Lit requires Texture2D.
             bool changed = imp.textureShape != TextureImporterShape.Texture2D;
             if (changed) imp.textureShape = TextureImporterShape.Texture2D;
-            if (imp.assetPath != Root + "/vista_surround_albedo.png") return BirchfoldMaterials.ConfigureTexture(imp) || changed;
+            if (imp.assetPath != Input("vista_surround_albedo.png")) return BirchfoldMaterials.ConfigureTexture(imp) || changed;
             if (imp.textureType == TextureImporterType.Default && imp.sRGBTexture && imp.mipmapEnabled && imp.wrapMode == TextureWrapMode.Clamp) return changed;
             imp.textureType=TextureImporterType.Default; imp.sRGBTexture=true; imp.mipmapEnabled=true; imp.wrapMode=TextureWrapMode.Clamp;
             return true;
@@ -57,7 +58,7 @@ namespace Birchfold
         internal static Dictionary<string,Material> Build(JObject manifest, Dictionary<string,string> files)
         {
             BirchfoldMaterials.Folder(Output);
-            var maps=files.Keys.Where(k=>k.EndsWith(".png",StringComparison.Ordinal)).Select(k=>Root+"/"+k).ToArray();
+            var maps=files.Keys.Where(k=>k.EndsWith(".png",StringComparison.Ordinal)).Select(Input).ToArray();
             using (new AssetDatabase.AssetEditingScope())
                 foreach (var path in maps) {
                     var imp=AssetImporter.GetAtPath(path) as TextureImporter; Check(imp,"missing TextureImporter: "+path);
@@ -69,18 +70,18 @@ namespace Birchfold
             var result=new Dictionary<string,Material>(); var same=new Dictionary<string,bool>();
             bool Identical(string rel) {
                 if (rel==null) return true;
-                if (!same.TryGetValue(rel,out var value)) { var old=BirchfoldWorldImporter.Art+"/"+rel; same[rel]=value=File.Exists(old) && Hash(old)==files[rel]; }
+                if (!same.TryGetValue(rel,out var value)) { var old=BirchfoldLibraryPaths.Art(rel); same[rel]=value=File.Exists(old) && Hash(old)==files[rel]; }
                 return value;
             }
             Material Original(string name,JToken s) {
-                var m=AssetDatabase.LoadAssetAtPath<Material>(BirchfoldWorldImporter.Art+"/Generated/Materials/"+name+".mat");
+                var m=AssetDatabase.LoadAssetAtPath<Material>(BirchfoldLibraryPaths.Art("Generated/Materials/"+name+".mat"));
                 if (!m || m.shader!=lit || !m.enableInstancing || !m.IsKeywordEnabled("_NORMALMAP") || !m.IsKeywordEnabled("_METALLICSPECGLOSSMAP") ||
                     m.GetFloat("_Smoothness")!=1 || m.GetColor("_BaseColor")!=Color.white || m.GetFloat("_BumpScale")!=1 || m.GetFloat("_Surface")!=0 ||
                     m.GetFloat("_AlphaClip")!=0 || m.GetFloat("_Cull")!=(float)CullMode.Off || m.GetFloat("_SmoothnessTextureChannel")!=0 ||
                     m.GetTextureScale("_BaseMap")!=Vector2.one || m.GetTextureOffset("_BaseMap")!=Vector2.zero) return null;
                 foreach (var pair in new[]{("base_color","_BaseMap"),("normal","_BumpMap"),("emission","_EmissionMap")}) {
                     var rel=(string)s[pair.Item1]; var map=m.GetTexture(pair.Item2);
-                    if (rel==null ? map!=null : (!Identical(rel) || AssetDatabase.GetAssetPath(map)!=BirchfoldWorldImporter.Art+"/"+rel)) return null;
+                    if (rel==null ? map!=null : (!Identical(rel) || AssetDatabase.GetAssetPath(map)!=BirchfoldLibraryPaths.Art(rel))) return null;
                 }
                 if (!Identical((string)s["roughness"]) || !Identical((string)s["metallic_map"])) return null;
                 string gloss=AssetDatabase.GetAssetPath(m.GetTexture("_MetallicGlossMap"));
@@ -96,7 +97,7 @@ namespace Birchfold
                 var old=exterior ? Original(name,s) : null;
                 if (old) { result.Add(name,old); continue; }
                 var rough=(string)s["roughness"]; Texture2D packed=rough!=null ? Gloss(s) : null;
-                Texture2D Map(string key) => (string)s[key] is string rel ? Load<Texture2D>(Root+"/"+rel) : null;
+                Texture2D Map(string key) => (string)s[key] is string rel ? Load<Texture2D>(Input(rel)) : null;
                 var baseMap=Map("base_color"); var normal=Map("normal"); var emit=Map("emission");
                 string ids=string.Join(":",new[]{baseMap,normal,emit,packed}.Select(t=>t ? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(t)) : ""));
                 result.Add(name,Make(name,lit,Hash128.Compute("Lit1"+s+ids).ToString(),m=>{
@@ -109,13 +110,13 @@ namespace Birchfold
                     BaseShaderGUI.SetMaterialKeywords(m,LitGUI.SetMaterialKeywords);
                 }));
             }
-            var vista=manifest["vista"]; string vistaName=(string)vista["material"], albedo=Root+"/"+(string)vista["albedo"];
+            var vista=manifest["vista"]; string vistaName=(string)vista["material"], albedo=Input((string)vista["albedo"]);
             result.Add(vistaName,Make(vistaName,haze,"Vista1"+AssetDatabase.AssetPathToGUID(albedo),m=>m.SetTexture("_BaseMap",Load<Texture2D>(albedo))));
             return result;
         }
         internal static GameObject Model(string file,IEnumerable<string> names,Dictionary<string,Material> materials)
         {
-            string path=Root+"/"+file; var imp=(ModelImporter)AssetImporter.GetAtPath(path); bool changed=BirchfoldMaterials.ConfigureModel(imp);
+            string path=Input(file); var imp=(ModelImporter)AssetImporter.GetAtPath(path); bool changed=BirchfoldMaterials.ConfigureModel(imp);
             if (!imp.preserveHierarchy) { imp.preserveHierarchy=true; changed=true; }
             // Forced UInt16 splits authored roof/floor nodes into MeshPart children with different material slots.
             if (imp.indexFormat!=ModelImporterIndexFormat.Auto) { imp.indexFormat=ModelImporterIndexFormat.Auto; changed=true; }

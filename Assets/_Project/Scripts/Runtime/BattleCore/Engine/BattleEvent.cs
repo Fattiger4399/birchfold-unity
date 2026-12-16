@@ -13,6 +13,11 @@ namespace Sin.BattleCore
         public string Detail { get; }
         public Vec3? Position { get; }
         public string PresentationId { get; }
+        [Newtonsoft.Json.JsonProperty(NullValueHandling=Newtonsoft.Json.NullValueHandling.Ignore)]
+        public string ReactionResult => Kind != "Reaction" ? null : Detail switch {
+            "shatter_to_water" => "Water", "oil_ignite" => "Fire",
+            "quench_steam" => "SteamCloud", "ash_flash" => "ShockBurst", _ => null
+        };
         // Index of the causal event in this batch; never a presentation delay.
         public int? Cause { get; }
         public IReadOnlyList<Vec3> Path { get; }

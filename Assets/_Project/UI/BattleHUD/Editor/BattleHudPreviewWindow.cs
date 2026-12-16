@@ -1,3 +1,4 @@
+using System.IO;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -18,6 +19,7 @@ namespace Sin.BattleHud
         VisualElement host;
         Label note;
         FontAsset font;
+        Texture2D village;
         BattleHudSnapshot snapshot;
         int sceneIndex, aimingSlot;
 
@@ -40,7 +42,9 @@ namespace Sin.BattleHud
             }
             for (int i = 0; i < portraits.Length; i++)
             {
-                portraits[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "Editor/" + PortraitNames[i] + ".png");
+                portraits[i] = i == 0
+                    ? Resources.Load<Texture2D>("ClassSelect/Portraits/Gatekeeper")
+                    : AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "Editor/" + PortraitNames[i] + ".png");
                 Debug.Assert(portraits[i], "缺少预览头像：" + PortraitNames[i]);
             }
 
@@ -84,26 +88,35 @@ namespace Sin.BattleHud
             });
             font = FindPreviewFont();
             if (font) page.style.unityFontDefinition = new StyleFontDefinition(font);
+            const string vista = "VerificationRenders/02_bg3_tactical_village.png";
+            if (File.Exists(vista))
+            {
+                village = new Texture2D(2, 2);
+                village.LoadImage(File.ReadAllBytes(vista));
+            }
             SelectCase(0);
         }
 
         internal static FontAsset FindPreviewFont()
         {
-            foreach (string family in new[] { "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "SimHei", "SimSun" })
-            {
-                var candidate = FontAsset.CreateFontAsset(family, "Regular", 48);
-                if (!candidate) continue;
-                if (candidate.TryAddCharacters("灵魂瞄准麦茬灼烧")) return candidate;
-                DestroyImmediate(candidate);
-            }
-            Debug.LogWarning("预览未找到简中系统字体，将使用 Editor 面板字体。");
-            return null;
+            return AssetDatabase.LoadAssetAtPath<FontAsset>("Assets/_Project/UI/Fonts/NotoSansSC-Regular.asset");
         }
 
         void SelectCase(int index)
         {
             sceneIndex = index;
-            aimingSlot = index == 0 ? 2 : index == 1 ? 3 : 0;
+            if (index == 0)
+            {
+                snapshot = VellumCapture.Fireball();
+                aimingSlot = 3;
+                view.Render(snapshot);
+                if (village) host.style.backgroundImage = village;
+                host.Q<Button>("skill3").Focus();
+                note.text = Cases[index] + "　｜　1–4 选择技能，空格切换预设。";
+                for (int i = 0; i < buttons.Length; i++) buttons[i].EnableInClassList("bh-preview-current", i == index);
+                return;
+            }
+            aimingSlot = index == 1 ? 3 : 0;
             for (int i = 0; i < buttons.Length; i++)
                 buttons[i].EnableInClassList("bh-preview-current", i == index);
             note.text = Cases[index] + "　｜　1–6 选择技能，再选取消瞄准；空格结束并切到下一例。";
@@ -119,7 +132,15 @@ namespace Sin.BattleHud
             if (!skill.Available || skill.MpCost > snapshot.Mp) return;
             aimingSlot = slot == aimingSlot ? 0 : slot;
             note.text = aimingSlot == 0 ? "已取消瞄准。" : "预览技能：" + skill.Name;
-            RenderMock();
+            if (sceneIndex != 0) RenderMock();
+            else
+            {
+                var s = VellumCapture.Fireball();
+                snapshot = new BattleHudSnapshot(s.Round, s.Phase, s.TurnOrder, s.ActingUnitId, s.ControlledUnit, s.TempHp,
+                    s.Mp, s.MaxMp, s.Primary, s.Secondary, s.Reaction, s.MoveMeters, s.MaxMoveMeters, s.Statuses, s.Skills,
+                    aimingSlot, aimingSlot == 3 ? s.Preview : null);
+                view.Render(snapshot);
+            }
         }
 
         void OnEnd() => SelectCase((sceneIndex + 1) % Cases.Length);
@@ -150,7 +171,6 @@ namespace Sin.BattleHud
                 order, actor.Id, actor, shield ? 14 : 0, mp, soulTurn ? 24 : 28,
                 1, slow ? 0 : 1, shield ? 0 : 1, slow ? 1.5f : 6, 8, statuses, skills, aimingSlot, PreviewFor(aimingSlot));
             view.Render(snapshot);
-            if (font) rootVisualElement.Query<TextElement>().ForEach(t => t.style.unityFontDefinition = new StyleFontDefinition(font));
         }
 
         static PreviewTooltipData PreviewFor(int slot)
@@ -178,7 +198,8 @@ namespace Sin.BattleHud
                 view = null;
             }
             rootVisualElement.Clear();
-            if (font) DestroyImmediate(font);
+            if (village) DestroyImmediate(village);
+            village = null;
             font = null;
         }
     }

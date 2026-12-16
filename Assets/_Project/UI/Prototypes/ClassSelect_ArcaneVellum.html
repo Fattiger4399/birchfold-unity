@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桦坡村 · 抉择启程</title>
+<style>
+@font-face{font-family:Song;src:url(../Fonts/NotoSerifSC-SemiBold.ttf)}
+@font-face{font-family:Sans;src:url(../Fonts/NotoSansSC-Regular.ttf)}
+@font-face{font-family:Garamond;src:url(../Fonts/EBGaramond-SemiBold.ttf)}
+@font-face{font-family:Inter;src:url(../Fonts/Inter-Medium.ttf)}
+*{box-sizing:border-box;margin:0;padding:0;font-weight:400}
+body{background:#0d0b09;overflow:hidden;font:17px Sans;color:#231c15}
+main{position:absolute;width:1920px;height:1080px;overflow:hidden;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--zoom));background:url(../ClassSelect/Resources/ClassSelect/BirchfoldDusk.png) center/100%}
+button{background:none;border:none;cursor:pointer;font:inherit;color:inherit}
+button:focus-visible{outline:2px solid #fff1bd;outline-offset:4px}
+#hero{position:absolute;top:137px;left:484px;width:728px;height:971px}
+#foot{position:absolute;inset:0;background:url(../ClassSelect/Resources/ClassSelect/Footlight.png) center/100%}
+header,blockquote{position:absolute;text-align:center;color:#ffeac1;text-shadow:0 2px 6px #160b03;font:40px/58px Song;letter-spacing:6px;top:34px;width:100%}
+header small{display:block;font:16px/25px Garamond;letter-spacing:3px;color:#edc788}
+blockquote{top:962px;left:488px;width:720px;font:25px/48px Song;letter-spacing:4px}
+nav{position:absolute;left:77px;top:286px;width:340px}
+.origin+.origin:before{content:"";position:absolute;top:-29px;height:29px;left:60px;width:1px;background:#dfb472}
+.origin{position:relative;width:340px;height:120px;margin-bottom:29px;display:block;text-align:left;color:#ffefd4}
+.plate{position:absolute;left:58px;right:0;top:5px;height:110px;border:50px solid transparent;border-image:url(../Textures/Frames/Frame_A1_SmokedAstrolabe_9Slice.png) 92 fill stretch;opacity:.65}
+.medal{position:absolute;left:0;top:0;width:120px;height:120px;background:#17120e url(../Textures/Vellum/Orbit.png) center/100%;border-radius:100%}
+.medal img{width:102px;height:102px;margin:9px;border-radius:50%}
+.origin b,.origin small{position:absolute;left:145px;top:22px;font:28px/40px Song;letter-spacing:3px}
+.origin small{top:68px;font:16px/26px Sans;color:#e2bc82;letter-spacing:5px}
+.origin:not(.on){opacity:.79}
+.origin:hover,.origin:focus-visible,.on .plate{opacity:1}
+.on .medal,.on .plate{filter:drop-shadow(0 0 9px #f8b65399) brightness(1.23)}
+.on b{color:#ffe09e}
+.on:after{content:"";position:absolute;right:-19px;top:42px;width:38px;height:38px;background:url(../Textures/Vellum/Star.png) center/contain;filter:drop-shadow(0 0 6px #fbb746)}
+article{position:absolute;left:1270px;top:137px;width:556px;height:884px;filter:drop-shadow(0 8px 26px #080403bb)}
+article:before{content:"";position:absolute;inset:0;border:58px solid transparent;border-image:url(../Textures/Frames/Frame_A2_IvoryVellum_9Slice.png) 82 fill stretch}
+article>*,.detail>*{position:absolute;left:49px;right:49px}
+h1,#en{text-align:center}
+h1{top:27px;font:43px/64px Song;letter-spacing:6px}
+#en{top:90px;font:18px/25px Garamond;letter-spacing:1.9px;color:#8c6932}
+p{font:17px/26px Sans}
+#lore{top:129px}
+.rule{height:1px;background:#af8a4c99;top:197px}
+.rule:after{content:"";position:absolute;width:15px;height:15px;left:calc(50% - 7px);top:-7px;background:url(../Textures/Vellum/Star.png) center/100%;filter:brightness(.62)}
+#stats{top:211px;display:grid;grid-template-columns:1fr 1fr;gap:11px 36px}
+.stat{height:43px;display:flex;align-items:center;position:relative;padding-bottom:9px;font:18px Song}
+.stat span{font:15px Garamond;color:#8c6932;letter-spacing:1px;margin-left:9px}
+em{font:20px Inter;font-variant-numeric:tabular-nums;margin-left:auto}
+.track{position:absolute;bottom:0;height:5px;background:#cdb790;width:100%}
+.track i{display:block;height:100%}
+#minor{top:323px;display:flex;justify-content:space-between;height:34px;align-items:center}
+#minor span{display:flex;align-items:center;justify-content:center;width:33%;height:20px;font:17px Song}
+#minor span+span{border-left:1px solid #b89960}
+#minor em{margin-left:16px;font-size:18px}
+h2{font:17px/34px Song;color:#8c6932;letter-spacing:3px;display:flex;align-items:center;top:370px}
+h2:after{content:"";height:1px;background:#b89a63;flex:1;margin-left:16px}
+h2 strong{font:23px Song;color:#231c15;margin-left:17px;letter-spacing:2px}
+#passive{top:415px}
+#skillsTitle{top:510px}
+#skills{top:557px;display:flex;justify-content:space-evenly}
+.skill{width:56px;height:56px;border-radius:5px;position:relative;box-shadow:0 0 0 2px #674727,0 2px 5px #6a4624aa;background:center/cover}
+.skill.on{box-shadow:0 0 0 2px #ffdc8b,0 0 0 4px #946720,0 0 12px 5px #c2883a88}
+.skill.on:after{content:"";position:absolute;bottom:-6px;left:23px;width:10px;height:10px;background:#ffe497;border:1px solid #936327;transform:rotate(45deg)}
+.detail{top:632px;bottom:102px}
+.detail>*{left:0;right:0}
+#facts{display:flex;align-items:center;gap:14px;height:35px;font-size:16px}
+#facts strong{font:23px Song;letter-spacing:2px;margin-right:auto}
+#facts img{width:20px;height:22px;margin-right:-10px}
+#facts em{font-size:17px;color:#274d76;margin:0 0 0 6px}
+#desc{top:42px}
+#tags{top:123px;color:#855321;font-size:15px;display:flex;gap:18px}
+#tags span{display:flex;align-items:center;gap:5px}
+.star{display:inline-block;width:15px;height:15px;background:url(../Textures/Vellum/Star.png) center/100%;filter:brightness(.6)}
+#confirm{top:788px;left:70px;width:416px;height:63px;background:url(../Textures/Vellum/Gold.png) center/100% 100%;font:23px Song;letter-spacing:5px;display:flex;align-items:center;justify-content:space-evenly;color:#291b0b}
+#confirm:hover{filter:brightness(1.09)}
+#confirm:active{transform:translateY(2px)}
+output{position:absolute;bottom:120px;left:560px;width:576px;text-align:center;font:20px/48px Song;background:#17100cee;color:#ffe6ae}
+</style>
+<main>
+<img id="hero" alt=""><div id="foot"></div>
+<header>桦坡村 · 抉择启程<small>BIRCHFOLD · CHOOSE YOUR ORIGIN</small></header>
+<nav aria-label="选择职业"></nav><blockquote></blockquote>
+<article>
+<h1></h1><div id="en"></div><p id="lore"></p><div class="rule"></div>
+<div id="stats"></div><div id="minor"></div>
+<h2>专属被动<strong></strong></h2><p id="passive"></p>
+<h2 id="skillsTitle">初始技能</h2><div id="skills"></div>
+<div class="detail" aria-live="polite"><div id="facts"></div><p id="desc"></p><div id="tags"></div></div>
+<button id="confirm"><i class="star"></i>以此职业开战<i class="star"></i></button>
+</article><output></output>
+</main>
+<script>
+const origins=[
+{"id": "class.gatekeeper", "name": "守门人", "en": "GATEKEEPER", "key": "Gatekeeper", "role": "风灯控场", "quote": "风灯未熄，旧誓犹在。", "lore": "背负北境旧誓的巡境人。封雪前，他要提灯走遍边村，查明异象，封住渗漏的水脉。", "slot": 2, "stats": [100, 28, 19, 8, 10, 10, 15], "passive": "风灯定界", "text": "每回合首次主动触发元素地表反应（水面传电、火水相消、暗紫爆燃或冲刷稀释）时，回复 2 点 MP；且自身站在水洼或蒸汽云中时，暗紫污痕持续回合 -1。", "skills": [["skill.strike", "挥击", 0, 0, 2, "不耗魔力的近身铁杖/短刃挥击，同时作为借机挥砍的反应招式。", []], ["skill.water_dragon", "水龙", 0, 4, 12, "水流沿直线冲击，推开目标 2 米，使其湿透并在沿途铺设水道，可冲刷稀释暗紫污液。", ["铺设水道", "冲刷稀释"]], ["skill.fireball", "火球", 0, 5, 14, "火球越过矮障，在落点引燃干枯麦茬并挂灼烧；碰到暗紫污液会直接引爆整片紫水。", ["火焰地表", "引燃麦茬", "暗紫爆燃"]], ["skill.chain_lightning", "连锁闪电", 1, 5, 12, "消耗副行动施放，击中后向 5 米内另一目标弹射 1 次，并令相连水域瞬间传电。", ["雷击", "感电水泊", "水面传电"]]]},
+{"id": "class.bailiff", "name": "裁债审计", "en": "SIN-AUDITOR / BAILIFF", "key": "Class_Bailiff", "role": "铁印判罪", "quote": "纸上有名，铁上有债。", "lore": "从领主账房走出的行脚审计。他背着铁皮账匣，沿村收取冬税，查扣违禁品。", "slot": 1, "stats": [122, 20, 15, 7, 15, 8, 8], "passive": "不赊旧账", "text": "每当成功触发「借机挥砍」或击倒带有「定罪」标记的目标时，回复 8 点生命，并使下一次移动距离 +2 米。", "skills": [["skill.ledger_cleave", "重杖劈击", 0, 0, 2, "沉重的近战物理劈击；若目标处于「麻痹」或「灼烧」状态，无视一半斩击防御并追加额外伤害。", []], ["skill.chalk_line", "画地为牢", 0, 3, 2, "以铁杖横扫重击并将目标强制撞退 2 米（可精准推入火海、感电水泊或阻断包抄），同时使自身本回合反应行动次数 +1。", ["火焰地表", "感电水泊"]], ["skill.iron_seal", "铁印定罪", 1, 3, 8, "消耗副行动，为一名敌人盖上 2 回合「定罪」印记：降低其造成伤害，并令所有友军攻击该目标时暴击率提升。", []], ["skill.pitch_flask", "封蜡油瓶", 0, 4, 10, "抛掷封蜡松脂油火瓶，在小范围点燃地面并挂「灼烧」，无需高魔力即可引燃干枯麦茬或引爆暗紫污液。", ["火焰地表", "引燃麦茬", "暗紫爆燃"]]]},
+{"id": "class.woodsman", "name": "巡林猎户", "en": "APOTHECARY-HUNTER / WOODSMAN", "key": "Class_Woodsman", "role": "林间狙杀", "quote": "叶落有声，林中无影。", "lore": "她常年在东北云杉林采药、设伏。蹄印的深浅、草叶的卷边，都能告诉她祸从何来。", "slot": 1, "stats": [88, 24, 25, 10, 12, 15, 9], "passive": "头霜先觉", "text": "首回合额外获得先攻优势（稳入快速阶段），且每场战斗首次脱离敌人近战范围时不触发借机挥砍。", "skills": [["skill.hunting_shot", "猎弓点射", 0, 0, 14, "零消耗中远程精准射击，高暴击率；若目标位于蒸汽云外缘或处于异常状态，追加精准穿刺伤害。", ["蒸汽云边缘"]], ["skill.pitch_arrow", "松明火箭", 0, 3, 14, "射出裹着引火松明的箭矢，在小半径（1.8m）内精准引燃干枯麦茬或点爆暗紫污液，低蓝耗且不易误伤友军。", ["火焰地表", "引燃麦茬", "暗紫爆燃"]], ["skill.quicklime_pouch", "生石灰粉", 1, 3, 6, "消耗副行动泼撒干燥生石灰，立即清除范围内友军的「污痕」与「湿透」，并使落点小片暗紫污液固化中和（专克污液喷吐者）。", ["暗紫污液", "冲刷稀释"]], ["skill.snare_bolas", "断筋猎索", 0, 4, 10, "抛掷沉重猎索缠住敌方双腿，造成物理伤害并大幅削减其移动力 2 回合，完美风筝高先攻失心农夫。", []]]},
+{"id": "class.ash_penitent", "name": "解秽祝史", "en": "ASH-PENITENT / EXORCIST-CLERK", "key": "Class_AshPenitent", "role": "净秽转嫁", "quote": "丧钟为谁而鸣，我便替谁受苦。", "lore": "不受教区待见的乡间记丧祝史。她以灶灰、冷水和一口灰铜丧钟，为生者偿还阴债。", "slot": 1, "stats": [96, 32, 17, 8, 8, 9, 16], "passive": "承负之器", "text": "自身每背负 1 种负面状态（污痕/灼烧/麻痹），法术强度（MAG）临时提升 15%，且免疫暗紫污液引发的失心狂乱。", "skills": [["skill.ashen_staff", "盐杖敲击", 0, 0, 2, "以裹着粗盐布条的木杖近身敲击；若命中带「污痕」的目标，抽取一缕污气为自身回复 3 点 MP。", []], ["skill.lustral_wash", "净水洒扫", 0, 4, 10, "洒出祝祷寒水，回复小范围友军生命并洗去「灼烧」与「污痕」，同时铺设洁净水洼冲淡地表暗紫污液。", ["铺设水道", "冲刷稀释", "火水相消"]], ["skill.sin_transference", "代受其咎", 1, 3, 10, "招牌副行动技能：将一名友军身上的「污痕/灼烧/麻痹」全部转移至自身，每承接 1 种状态便使自己下一次法术附加高额暗影原始伤害。", []], ["skill.tolling_bell", "灰铜丧钟", 0, 5, 11, "摇响灰铜丧钟造成中远程暗影震击；若目标处于「湿透」或带「污痕」，追加额外暗影痛击并有几率令其陷入「麻痹」。", []]]}
+];
+const $=s=>document.querySelector(s), portraits='../ClassSelect/Resources/ClassSelect/Portraits/';
+const fit=()=>document.documentElement.style.setProperty('--zoom',Math.min(innerWidth/1920,innerHeight/1080));
+addEventListener('resize',fit);fit();
+let job,pinned,timer;
+const cards=origins.map(o=>{
+ const b=document.createElement('button');b.className='origin';
+ b.innerHTML='<div class="plate"></div><div class="medal"><img alt="" src="'+portraits+o.key+'.png"></div><b>'+o.name+'</b><small>'+o.role+'</small>';
+ b.onclick=()=>select(o);$('nav').append(b);return b;
+});
+const slots=Array.from({length:4},(_,i)=>{
+ const b=document.createElement('button');b.className='skill';
+ b.onfocus=b.onpointerenter=()=>show(i);
+ b.onpointerleave=b.onblur=()=>show(pinned);
+ b.onclick=()=>show(pinned=i);$('#skills').append(b);return b;
+});
+function select(o){
+ job=o;$('output').textContent='';
+ cards.forEach((b,i)=>b.setAttribute('aria-pressed',b.classList.toggle('on',origins[i]===o)));
+ $('#hero').src=portraits+'Hero_'+o.key.replace('Class_','')+'.png';
+ for(const [sel,v] of Object.entries({'h1':o.name,'#en':o.en,'#lore':o.lore,'h2 strong':o.passive,'#passive':o.text,blockquote:o.quote}))$(sel).textContent=v;
+ $('#stats').innerHTML=['生命','法力','先攻','移动'].map((n,i)=>'<div class="stat">'+n+'<span>'+['HP','MP','INIT','MOVE'][i]+'</span><em>'+o.stats[i]+'</em><div class="track"><i style="background:'+['#983d32','#365c82','#ad772c','#48705e'][i]+';width:'+100*o.stats[i]/[125,32,25,10][i]+'%"></i></div></div>').join('');
+ $('#minor').innerHTML=['力量','敏捷','法强'].map((n,i)=>'<span>'+n+'<em>'+o.stats[i+4]+'</em></span>').join('');
+ slots.forEach((b,i)=>{b.style.backgroundImage='url(../Textures/Icons/Skills/'+o.skills[i][0]+'.png)';b.setAttribute('aria-label',o.skills[i][1])});
+ show(pinned=o.slot);
+}
+function show(i){
+ const [,name,side,cost,range,desc,tags]=job.skills[i];
+ slots.forEach((b,j)=>b.setAttribute('aria-pressed',b.classList.toggle('on',i===j)));
+ $('#facts').innerHTML='<strong>'+name+'</strong><img alt="" src="../Textures/Vellum/Gem'+side+'.png">'+(side?'副':'主')+'行动<em>'+cost+' MP</em>射程 '+range+' m';
+ $('#desc').textContent=desc;
+ $('#tags').innerHTML=(tags.length?tags:['无地表反应']).map(t=>'<span><i class="star"></i>'+t+'</span>').join('');
+}
+$('#confirm').onclick=()=>{
+ dispatchEvent(new CustomEvent('BattleRequested',{detail:job.id}));
+ $('output').textContent='已请求开战 · '+job.name;
+ clearTimeout(timer);timer=setTimeout(()=>$('output').textContent='',1800);
+};
+select(origins[0]);
+</script>
+</html>
+

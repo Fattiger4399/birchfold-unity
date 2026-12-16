@@ -272,6 +272,7 @@ namespace Sin.BattleCore
             if (State.Winner!=null) {
                 ActiveUnitId=null; AwaitingCommand=false;
                 events.Add(new BattleEvent("Victory",detail:State.Winner));
+                if(State.Winner=="Player" && State.EncounterId==Blackanvil.Mine) events.Add(new BattleEvent("StoryFlagGranted",detail:Blackanvil.WhistleFlag));
             }
         }
         StepResult Atomic(Action<List<BattleEvent>> action)

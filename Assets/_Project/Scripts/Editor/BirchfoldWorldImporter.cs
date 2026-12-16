@@ -15,7 +15,7 @@ namespace Birchfold
 {
     public static class BirchfoldWorldImporter
     {
-        public const string Art="Assets/_Project/Art/Birchfold";
+        public const string Art=BirchfoldLibraryPaths.World;
         public const string ScenePath="Assets/_Project/Scenes/Birchfold_Main.unity";
         const string RootName="Birchfold_Generated";
 
@@ -73,10 +73,43 @@ namespace Birchfold
                     if(old){KeepUserChildren(old.GetComponent<BirchfoldGeneratedWorld>(),fresh.transform,moved);
                         if(moved.Keys.Any(t=>t.GetComponentsInChildren<Collider>().Length!=0))BirchfoldExplorationSetup.RebakeIfInstalled(state);
                     }
-                    AssetDatabase.SaveAssets();replacing=true;if(old)Object.DestroyImmediate(old);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Could not save "+ScenePath);
+                    AssetDatabase.SaveAssets();
+                    if(old) RebindLookdev(scene,old.transform,fresh.transform);
+                    replacing=true;if(old)Object.DestroyImmediate(old);EditorSceneManager.MarkSceneDirty(scene);if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException("Could not save "+ScenePath);
                 } catch {if(!replacing){foreach(var entry in moved)if(entry.Key)entry.Key.SetParent(entry.Value,true);Object.DestroyImmediate(fresh);if(old)old.SetActive(wasActive);}throw;}
                 if(!Application.isBatchMode)Selection.activeObject=fresh;Debug.Log($"桦坡村重建完成：{state.buildings} 栋建筑，{state.stationObjects} 站点物件，{state.staticPlacements} 项静态布点。场景：{ScenePath}");
             } finally {EditorUtility.ClearProgressBar();}
+        }
+        // The Lookdev slice is a separate scene root. Its survey references must follow the replacement world.
+        static void RebindLookdev(Scene scene, Transform old, Transform fresh)
+        {
+            T Replacement<T>(T source) where T : Component
+            {
+                if (!source || !source.transform.IsChildOf(old)) return source;
+                var path = AnimationUtility.CalculateTransformPath(source.transform,old);
+                var node = path.Length == 0 ? fresh : fresh.Find(path);
+                var target = node ? node.GetComponent(source.GetType()) as T : null;
+                if (!target) throw new InvalidOperationException("Missing rebuilt Lookdev binding: "+path+" ("+source.GetType().Name+")");
+                return target;
+            }
+            var edits = new List<Action>();
+            foreach (var root in scene.GetRootGameObjects().Where(go=>go.transform!=old && go.transform!=fresh))
+            {
+                foreach (var scope in root.GetComponentsInChildren<EastStreamWaterVisibility>(true)) {
+                    var source = Replacement(scope.source);
+                    edits.Add(()=>{scope.source=source; EditorUtility.SetDirty(scope);});
+                }
+                foreach (var look in root.GetComponentsInChildren<EastStreamLook>(true)) {
+                    var sun = Replacement(look.sun);
+                    var cameras = look.cameras?.Select(c=>Replacement(c)).ToArray();
+                    edits.Add(()=>{look.sun=sun; look.cameras=cameras; EditorUtility.SetDirty(look);});
+                }
+                foreach (var cover in root.GetComponentsInChildren<EastStreamCoverSwitch>(true)) {
+                    var original = Replacement(cover.original);
+                    edits.Add(()=>{cover.original=original; if(original && cover.isActiveAndEnabled) original.enabled=false; EditorUtility.SetDirty(cover);});
+                }
+            }
+            foreach (var edit in edits) edit();
         }
         static void KeepUserChildren(BirchfoldGeneratedWorld old, Transform replacement, Dictionary<Transform,Transform> moved)
         {

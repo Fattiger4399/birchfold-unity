@@ -1,0 +1,5 @@
+{
+  "name": "Birchfold.Chapter2",
+  "references": ["Sin.BattleCore", "Sin.BattleUnity"],
+  "rootNamespace": "Birchfold.Chapter2"
+}

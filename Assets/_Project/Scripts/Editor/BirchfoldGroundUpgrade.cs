@@ -10,7 +10,7 @@ namespace Birchfold
 {
     internal static class BirchfoldGroundUpgrade
     {
-        const string Sources = "Assets/_Project/Art/TerrainPBR";
+        const string Sources = BirchfoldLibraryPaths.ArtRoot + "/materials_pbr";
         static readonly string[] Soil = { "grass", "dirt", "farmland" };
         static readonly string[] Channels = { "Color", "NormalGL", "Roughness" };
         static readonly string[] Outputs = { "_Albedo", "_Normal", "_Mask" };
@@ -35,7 +35,7 @@ namespace Birchfold
             foreach (var b in buildings)
             {
                 var prefab = PrefabUtility.GetCorrespondingObjectFromSource(b.gameObject);
-                if (!prefab || AssetDatabase.GetAssetPath(prefab) != "Assets/_Project/Prefabs/Environment/" + prefab.name + ".prefab")
+                if (!prefab || AssetDatabase.GetAssetPath(prefab) != BirchfoldLibraryPaths.Prefab(prefab.name))
                     throw new InvalidDataException("Expected surveyed environment prefab: " + b.name);
                 var form = Footprint(prefab.name);
                 var centre = XZ(b.position); var ax = XZ(b.TransformVector(Vector3.right)); var az = XZ(b.TransformVector(Vector3.forward));

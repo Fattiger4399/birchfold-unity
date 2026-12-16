@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>桦坡村 · 双语字体对比实验室</title>
+<style>
+@font-face{font-family:"Noto Serif SC";font-weight:400;src:url("../Fonts/NotoSerifSC-Regular.ttf") format("truetype")}
+@font-face{font-family:"Noto Serif SC";font-weight:600;src:url("../Fonts/NotoSerifSC-SemiBold.ttf") format("truetype")}
+@font-face{font-family:"Noto Sans SC";font-weight:400;src:url("../Fonts/NotoSansSC-Regular.ttf") format("truetype")}
+@font-face{font-family:"Noto Sans SC";font-weight:500;src:url("../Fonts/NotoSansSC-Medium.ttf") format("truetype")}
+@font-face{font-family:"EB Garamond";font-weight:400;src:url("../Fonts/EBGaramond-Regular.ttf") format("truetype")}
+@font-face{font-family:"EB Garamond";font-weight:600;src:url("../Fonts/EBGaramond-SemiBold.ttf") format("truetype")}
+@font-face{font-family:"Inter";font-weight:400;src:url("../Fonts/Inter-Regular.ttf") format("truetype")}
+@font-face{font-family:"Inter";font-weight:500;src:url("../Fonts/Inter-Medium.ttf") format("truetype")}
+@font-face{font-family:"Cormorant Garamond";font-weight:400;src:url("./vellum/fonts/cormorantgaramond.ttf") format("truetype")}
+*{box-sizing:border-box}
+:root{--gold:#e9c88c;--muted:#aaa4b2;--line:#ffffff1c;--serif:"EB Garamond","Noto Serif SC";--ui:Inter,"Noto Sans SC";--top:92px;color-scheme:dark;scroll-padding-top:var(--top)}
+body{margin:0;background:radial-gradient(ellipse at 27% 4%,#26212d80,transparent 54%) fixed,#111016;color:#f3eee6;font:14px/1.55 var(--ui);font-synthesis:none}
+.wrap{width:min(92%,1760px);margin:auto}
+header{position:relative;background:linear-gradient(90deg,#121117 5%,#16131b 30%,#16131bca 39%,#17141b38 68%,#1512199c),linear-gradient(0deg,#131219a6,transparent 75%),url('../../../../VerificationRenders/01_plate02_church_ridge_vista.png') right 45%/70% auto no-repeat;overflow:hidden}
+header .wrap,.row,.tools,.heading,.pair,.line,.group,.brand{display:flex;align-items:center}
+header .wrap{height:166px;gap:28px}
+.brand{font:500 11px var(--ui);letter-spacing:3.4px;color:var(--gold);gap:15px}
+.brand:after{content:"";width:66px;height:1px;background:linear-gradient(90deg,#d1ac70,transparent)}
+h1{font:600 38px/1.35 var(--serif);letter-spacing:3px;margin:9px 0 0}
+h1 span{color:#e3c690}
+svg{vertical-align:middle;flex:none}
+.seal{color:var(--gold);width:86px;filter:drop-shadow(0 2px 10px #dcab5733)}
+.tools{gap:24px;min-height:76px;padding:12px 0;flex-wrap:wrap}
+#console{background:#19181ef7;position:sticky;top:0;border-block:1px solid #ffffff19;z-index:5;box-shadow:0 8px 25px #0002;backdrop-filter:blur(18px)}
+.group{gap:3px;background:#100f14;border:1px solid var(--line);border-radius:9px;padding:4px}
+button,select{font:500 13px var(--ui);color:#bdb8c5;border:1px solid transparent;border-radius:6px;background:none;padding:9px 16px;cursor:pointer;transition:.18s}
+button svg{margin-right:8px;width:16px;height:16px;vertical-align:-3px}
+button:hover,select:hover,a:hover{background:#ffffff0c;color:white}
+button[aria-pressed=true]{background:#403745;color:#ffe0ac;border-color:#816953}
+#mode button[aria-pressed=true]{background:#463b59;color:#eadcff;border-color:#78658f}
+.line{gap:12px;color:var(--muted);font-size:13px}
+.jump{margin-left:auto;color:#221a10;background:linear-gradient(120deg,#f7dfaf,#d9b477);padding:12px 21px}
+.jump:hover,.jump.running{background:#fff0c9;color:#352516;box-shadow:0 0 16px #edcd8230}
+#mix{display:flex;align-items:center;gap:18px;padding-bottom:14px;flex-wrap:wrap}
+#mix[hidden]{display:none}select{background:#302c37;color:#f3e5ce;padding:6px}
+input{accent-color:var(--gold)}
+.layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:46px;padding-block:34px 30vh}
+aside{position:sticky;top:var(--top);align-self:start;max-height:calc(100vh - var(--top));overflow:auto;padding-right:19px;border-right:1px solid var(--line)}
+nav{display:grid;gap:5px}
+aside p{color:#9892a4;letter-spacing:2px;font-size:11px;margin:10px 12px 20px}
+a{display:flex;align-items:center;gap:15px;color:#bbb5c3;text-decoration:none;border-radius:6px;padding:11px 12px}
+a small{color:#857f92;font:12px Inter}
+a.current{color:#f2d398;background:linear-gradient(90deg,#e0b57421,#e0b57408);box-shadow:inset 2px 0 #d7b174}
+a.current small{color:inherit}
+.heading{gap:15px;margin-bottom:22px;flex-wrap:wrap}
+.heading:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#b998644d,#b998641c)}
+.index{font:22px var(--serif);color:var(--gold);border:1px solid #97795080;border-radius:50%;width:40px;line-height:38px;text-align:center}
+h2{font:600 24px var(--serif);margin:0;letter-spacing:1px}
+.en{font:18px var(--serif);color:#aba1b3;letter-spacing:.35px}
+section{margin-bottom:46px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:20px}
+.pair{gap:10px;margin:0 0 13px;min-height:24px;font-size:14px;font-weight:500;flex-wrap:wrap}
+.pair i{font:500 11px Inter;border:1px solid #776389;background:#362e44;color:#d9c1fa;padding:4px 7px;border-radius:5px}
+.rec{font-size:11px;color:#f0cd89;background:#e7b96214;border:1px solid #c19b524d;padding:2px 7px;border-radius:5px}
+article{min-width:0;display:flex;flex-direction:column}
+.paper{--ink:#f9e9c8;--accent:#e5bf7b;--rule:#ebc68648;--red:#ffa27c;--green:#a2dbb0;position:relative;color:var(--ink);font:16px/1.8 var(--copy);border:19px solid transparent;border-image:url('../Textures/Frames/Frame_A1_SmokedAstrolabe_9Slice.png') 61 fill stretch;padding:12px;box-shadow:0 6px 15px #0003;zoom:var(--scale,1);overflow-wrap:anywhere;flex:1}
+.light{--ink:#392718;--accent:#865321;--rule:#79481f48;--red:#a53521;--green:#276645;border-image-source:url('../Textures/Frames/Frame_A2_IvoryVellum_9Slice.png')}
+.paper+.paper{margin-top:13px}
+.tag{position:absolute;left:12px;top:2px;font:500 10px Inter;letter-spacing:1.5px;color:var(--accent)}
+.lock{text-align:center;padding:2px 0 3px}
+.chapter{font:500 12px var(--title);letter-spacing:3px;color:var(--accent)}
+h3{font:600 40px/1.4 var(--title);letter-spacing:.14em;text-indent:.14em;margin:5px 0 0}
+.latin{display:flex;align-items:center;justify-content:center;gap:14px;font:500 17px/1.5 var(--title);letter-spacing:4px;color:var(--accent);margin-bottom:16px}
+.latin:before,.latin:after{content:"";width:42px;height:1px;background:currentColor;opacity:.6}
+.sub{border-top:1px solid var(--rule);padding-top:10px;margin:0 5%;font:500 17px/1.75 var(--title);letter-spacing:1.3px}
+.sub span{font-size:14px;letter-spacing:2px}
+.row{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.skill{display:flex;gap:16px;align-items:center}
+img{width:66px;height:66px;object-fit:cover;border:1px solid #b49255;border-radius:9px;display:block}
+h4{font:600 22px/1.5 var(--title);margin:0}
+b{font-weight:600;color:var(--red)}
+.num{font-family:var(--num),"Noto Sans SC";font-variant-numeric:var(--align) lining-nums}
+.chip,kbd{display:inline-block;font:500 .82em var(--copy);padding:4px 8px;border-radius:4px;border:1px solid var(--rule);color:var(--accent);background:#a5702714}
+.paper p{margin:12px 0}
+.note{color:var(--muted);margin:12px 0;font-size:13px}
+table{width:100%;border-collapse:collapse;text-align:right}
+td{border-bottom:1px solid var(--rule);padding:5px 0}
+td:first-child{text-align:left}
+.bar{margin:8px 0;color:white;text-shadow:0 1px 3px black;background:linear-gradient(to right,var(--tone) var(--fill),#211d20 var(--fill));text-align:center;border:1px solid #9a7645;border-radius:4px}
+.field{background:linear-gradient(#18101a22,#18101a55),url('../../../../VerificationRenders/02_bg3_tactical_village.png') center 36%/cover;display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:235px;text-align:center;font:600 24px var(--title);color:white;text-shadow:0 2px 3px black,0 0 6px black;paint-order:stroke fill;-webkit-text-stroke:3px #251627}
+.field strong{font-size:1.55em;color:#ffd179}
+.micro kbd{font-size:inherit}.micro{margin:15px 0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;place-items:stretch}
+.actions button,.choice{font:500 16px var(--copy);color:#f8dca5;background:#281e17;border:1px solid #b89257}
+.actions button:first-child{background:#efd199;color:#362316}
+.actions button:disabled,.read{opacity:.46;cursor:default}
+.cool{position:relative;justify-self:center}
+.cool span{position:absolute;inset:0;background:#130b11ae;color:white;text-align:center;font-size:32px;border-radius:9px}
+.choice{display:block;text-align:left;width:100%;margin:6px 0;background:none;color:inherit;border-color:transparent;padding:8px}
+.choice:hover,.choice.selected,.actions button:active{background:#ca9a4140;border-color:var(--accent)}
+.good{color:var(--green)}.bad{color:var(--red)}
+.weight{font-size:21px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.weight small{display:block;font:12px var(--ui);color:var(--accent)}
+.symbols{font:23px/2 var(--copy);word-spacing:4px}
+.symbols svg{width:1em;height:1em;vertical-align:-.12em}
+#main.solo .grid{grid-template-columns:1fr}
+.solo article{display:grid;grid-template-columns:repeat(var(--tracks),minmax(0,1fr));gap:16px}
+.solo .pair{grid-column:1/-1;margin:0}
+.solo .paper{margin:0}
+@media(max-width:1550px){.wrap{width:95%}.layout{grid-template-columns:180px minmax(0,1fr);gap:20px}.tools{gap:12px}button{padding:8px 10px}.grid{gap:12px}.pair{font-size:12px;gap:6px}.paper{padding-inline:6px}}
+@media(max-width:1270px){.layout{display:block}aside{position:static;border:none;margin-bottom:20px}nav{display:flex;overflow:auto;white-space:nowrap}aside p{display:none}.tools{gap:6px}.tools button{font-size:12px;padding:8px}.line{gap:5px}}
+@media(max-width:990px){.grid{display:flex;overflow-x:auto;scroll-snap-type:x proximity}.grid article{min-width:min(90%,390px);scroll-snap-align:start}.solo .grid{display:block}.solo article{grid-template-columns:1fr}.tools,.line,#mix{flex-wrap:nowrap;overflow:auto;white-space:nowrap}.tools>*{flex:none}h1{font-size:25px}.seal{width:55px}header .wrap{gap:12px}.brand{letter-spacing:1px}.en{font-size:15px}}
+</style>
+<header><div class="wrap">
+<svg class="seal" viewBox="0 0 100 100" fill="none" stroke="currentColor">
+<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="42" stroke-dasharray="1 4.5"/>
+<path d="M50 1 58 39 84 16 61 42 99 50 61 58 84 84 58 61 50 99 42 61 16 84 39 58 1 50 39 42 16 16 42 39Z"/>
+<path fill="currentColor" d="M50 3V50L42 39ZM97 50H50L61 42ZM50 97V50L58 61ZM3 50H50L39 58Z"/>
+<circle cx="50" cy="50" r="10" fill="#18141b"/><path fill="currentColor" d="m50 43 4 7-4 7-4-7Z"/></svg>
+<div><div class="brand">BIRCHFOLD　 /　 TYPOGRAPHY LAB</div><h1><span>桦坡村</span> · 双语字体对比实验室</h1></div>
+</div></header>
+<div id="console"><div class="wrap">
+<div class="tools">
+<div class="group" id="mode"><button aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M6 2v12m4-12v12"/></svg>并排横评模式</button><button aria-pressed="false"><svg viewBox="0 0 16 16" stroke="currentColor" fill="none"><path d="M1 5h4m4 0h6M1 11h8m4 0h2"/><circle cx="7" cy="5" r="2"/><circle cx="11" cy="11" r="2"/></svg>自由混搭模式</button></div>
+<div class="line">底材<div class="group" id="base"><button aria-pressed="true">双底并排</button><button aria-pressed="false" title="仅 A1 深焙暗羊皮">A1 深焙暗羊皮</button><button aria-pressed="false" title="仅 A2 温润象牙羊皮">A2 温润象牙</button></div></div>
+<div class="line">屏幕压力<div class="group" id="scale"><button aria-pressed="true">1080p · 100%</button><button aria-pressed="false">2K · 115%</button><button aria-pressed="false">掌机 · 82%</button></div></div>
+<button class="jump"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M0 9h4l3-7 4 14 3-7h4"/></svg>测试跳数字　3s</button>
+</div><div id="mix" hidden></div></div></div>
+<div class="wrap layout"><aside><p>场景索引　/　11</p><nav></nav></aside><main id="main"></main></div>
+<script>
+const $=q=>document.querySelector(q)
+const scenes=[
+ ['标题与中英混排','Titles & Bilingual Lockups','标题与中英混排'],
+ ['技能描述与富文本词条','Tooltips & Rich Keywords','技能与富文本'],
+ ['长正文与世界观书卷','Body Copy & Journal Lore','调查手记'],
+ ['数字与等宽对齐','Numerals & Tabular Alignment','数字与等宽'],
+ ['战场飘字与暴击伤害','Floating Combat Text','战场飘字'],
+ ['极小微字与热键角标','Micro-Labels & Hotkeys','微字与热键'],
+ ['按钮与禁用 / 冷却态','Buttons, Disabled & Cooldown','按钮与冷却'],
+ ['对话选项与属性检定','Dialogue & Skill Checks','对话与检定'],
+ ['装备属性与正负差值','Stat Delta & Inventory Table','装备与差值'],
+ ['深底与浅底的字重补偿','Optical Weight · A1 Dark vs A2 Light','字重补偿'],
+ ['生僻字与特殊符号','Birchfold Glyphs & Symbols','字形压力测试']
+]
+const fonts=['Noto Serif SC','Noto Sans SC','EB Garamond','Cormorant Garamond','Inter']
+const presets=[[0,2,1,4,4,true],[0,3,0,3,3,false],[1,4,1,2,4,false]]
+const controls=[['中文标题',0,1],['英文标题',2,3,4],['中文正文',0,1],['英文正文',2,3,4],['数字',2,3,4]]
+$('#mix').innerHTML=controls.map(([name,...ids],i)=>`<label>${name}　<select>${ids.map(id=>`<option value="${id}" ${presets[0][i]===id?'selected':''}>${fonts[id]}</option>`).join('')}</select></label>`).join('')+'<label><input type="checkbox" checked> 等宽数字 · tabular-nums</label>'
+const pad=n=>String(n).padStart(2,'0')
+$('nav').innerHTML=scenes.map(([,,name],i)=>`<a href="#s${i}"><small>${pad(i+1)}</small>${name}</a>`).join('')
+const fire='<img src="../Textures/Icons/Skills/skill.fireball.png" alt="火球">'
+const num=(n,key='')=>`<span class="num" ${key?'data-roll="'+key+'"':''}>${n}</span>`
+const chips=s=>s.split('·').map(x=>`<span class="chip">${x}</span>`).join(' · ')
+const table=rows=>'<table>'+rows.map(row=>'<tr>'+row.map((v,i)=>`<td class="${i?'num':''}">${v}</td>`).join('')+'</tr>').join('')+'</table>'
+const star='M12 1Q13 11 23 12Q13 13 12 23Q11 13 1 12Q11 11 12 1Z'
+const symbol=(label,d,solid=true)=>`<svg role="img" aria-label="${label}" viewBox="0 0 24 24" stroke="currentColor" fill="${solid?'currentColor':'none'}"><path d="${d}"/></svg>`
+const specimens=[
+ ()=>`<div class="lock"><div class="chapter">第一章　·　灰铜丧钟</div><h3>守门人</h3><div class="latin">GATEKEEPER</div><div class="sub">解秽祝史 · <span>ASH PENITENT</span><br>桦坡村 · <span>BIRCHFOLD</span></div></div>`,
+ ()=>`<div class="skill">${fire}<div><h4>火球术 · Fireball</h4>${num('5 MP　·　14 m')}</div></div><p>掷出火球，对半径 ${num('3 m')} 内的敌人造成 <b>${num(24,'hit')} 点火焰伤害</b>。命中麦茬时<b>引燃地表</b>，使目标灼烧 ${num(2)} 回合。</p>${chips('引燃麦茬·暗紫爆燃·灼烧')}`,
+ ()=>`<h4>桦坡村调查手记</h4><small>Birchfold　/　${num('09.14')}</small><p>第 ${num(7)} 天，薄雾散去时，我从裂岩洼（Rift Hollow）沿溪向北走了 ${num('2.5')} 里。村口的白桦被人剥去一圈树皮，露出湿润的木心。每棵树上都刻着同一个字：“归”。</p><p>入夜，教堂的灰铜丧钟响了 ${num(12)} 下。守门人说，最后一下来自河对岸。可我翻遍了旧地图，在东溪（East Stream）以东，只找到一片标着“麦田”的空白。</p>`,
+ ()=>`<div class="bar" style="--tone:#9a4034;--fill:83%">${num(83,'hp')} / ${num('100 (+12)')}</div><div class="bar" style="--tone:#385d85;--fill:58%">${num(58,'mp')} / ${num(100)}</div><div class="row">命中 ${num('86%','acc')} 先攻 ${num('03')} 背包 ${num('×12')}</div>${table([['属性','基础','加成','总值'],['体魄','11','+2','13'],['敏捷','18','+1','19'],['法强','16','+3','19'],['意志','12','+5','17']])}`,
+ ()=>`<div class="field">${num('-24','hitNeg')}<strong>${num('-68','crit')} 暴击!</strong><span style="color:#ace6ff">${num('+12','shield')} 护盾</span><span style="color:#e1adff">暗紫爆燃</span></div>`,
+ ()=>[10,11,12].map(n=>`<div class="micro" style="font-size:${n}px"><b>${n}px</b><kbd>[Space]</kbd><kbd>[Q]</kbd>${num('5 MP')} ${num('14 m')} ${num('LV.03')} <span>快段 FAST</span></div>`).join(''),
+ ()=>`<div class="actions"><button>确认施法</button><button>返回</button><button disabled>法力不足</button><div class="cool">${fire}${num(3,'cd')}</div></div>`,
+ ()=>`<h4>“你也听见钟声了？”</h4>${['我来调查失踪的村民。',chips('法强检定 '+num(14))+' 辨认封印。','我该走了。'].map((v,i)=>`<button class="choice ${i===2?'read':''}">${num(i+1+'.')}　${v}</button>`).join('')}`,
+ ()=>`<h4>灰铜护符 · Ashen Sigil</h4>${table([['属性','当前','装备后','差值'],['法强','11','14','<span class="good">+3</span>'],['先攻','05','03','<span class="bad">−2</span>'],['命中','80%','86%','<span class="good">+6%</span>']])}<p class="row">${num('×1')} ${num('1,250')} 铜币 ${num('0.85 kg')}</p>`,
+ ()=>[400,600].map(w=>`<div class="weight" style="font-weight:${w}"><small>${w===400?'Regular':'Medium / SemiBold'}</small>余烬未熄 · Birchfold ${num('03')}</div>`).join(''),
+ ()=>`<p>解秽祝史·代受其咎·灰铜丧钟·封蜡油瓶·断筋猎索·铁蒺藜·麦茬·裂岩洼</p><div class="symbols">${symbol('✦',star)} ${symbol('✧',star,false)} ☀ ${symbol('☾','M15 2A10 10 0 1 0 22 16A10 10 0 0 1 15 2Z',false)} → · — × ± 「」『』</div>`
+]
+let mode=0,base=0,scale=0
+function render(){
+ const main=$('main'),tracks=base?[base]:[1,2]
+ const sets=mode?[[...Array.from(document.querySelectorAll('select'),el=>+el.value),$('input').checked]]:presets
+ main.classList.toggle('solo',!!mode)
+ main.style.setProperty('--tracks',tracks.length)
+ main.innerHTML=scenes.map(([cn,en],i)=>{
+ const cards=sets.map(([zh,latin,body,english,digit,tab],j)=>{
+ const label=[3,4,8].includes(i)?fonts[digit]+' · '+(tab?'Tabular':'Proportional'):i===0?fonts[zh]+' + '+fonts[latin]:fonts[body]+' + '+fonts[english]
+ return `<article style="--title:'${fonts[latin]}','${fonts[zh]}';--copy:'${fonts[english]}','${fonts[body]}';--num:'${fonts[digit]}';--align:${tab?'tabular-nums':'proportional-nums'}">
+ <div class="pair"><i>${mode?'MIX':'ABC'[j]}</i>${label}${!mode&&!j?'<span class="rec">★ 推荐</span>':''}</div>
+ ${tracks.map(t=>`<div class="paper ${t===2?'light':''}">${i?'':'<span class="tag">A'+t+'</span>'}${specimens[i]()}</div>`).join('')}</article>`
+ }).join('')
+ return `<section id="s${i}"><div class="heading"><span class="index">${pad(i+1)}</span><h2>${cn}</h2><span class="en">${en}</span>${i===3?'<button class="jump">测试跳数字</button>':''}</div><div class="grid">${cards}</div>${i===9?'<p class="note">深底上的亮字会因光晕显得更粗，浅底的深色笔画相对显细。可在浅底提高一级字重，平衡视觉重量。</p>':i===10?'<p class="note">字库覆盖说明　实心四芒星、空心四芒星与月牙 由内嵌矢量补形，其余字符取自本地字体。</p>':''}</section>`
+ }).join('')
+ mark()
+}
+function mark(){
+ const top=$('#console').offsetHeight+36
+ const i=scrollY+innerHeight>=document.documentElement.scrollHeight-1?scenes.length-1:Math.max(0,[...document.querySelectorAll('section')].findLastIndex(s=>s.getBoundingClientRect().top<=top))
+ document.querySelectorAll('nav a').forEach((a,j)=>a.classList.toggle('current',i===j))
+}
+function change(fn){
+ const id=$('nav .current').hash
+ const at=scrollY>=$('header').offsetHeight
+ fn();render()
+ if(at)$(id).scrollIntoView()
+}
+for(const key of ['mode','base','scale']){
+ const buttons=[...$('#'+key).children]
+ buttons.forEach((b,i)=>b.onclick=()=>change(()=>{
+ buttons.forEach(el=>el.setAttribute('aria-pressed',el===b))
+ if(key==='mode'){mode=i;$('#mix').hidden=!mode}
+ if(key==='base')base=i
+ if(key==='scale'){scale=i;$('#main').style.setProperty('--scale',[1,1.15,.82][scale])}
+ }))
+}
+$('#mix').onchange=()=>change(()=>{})
+let timer,finish
+function jump(){
+ clearInterval(timer);clearTimeout(finish)
+ let step=0
+ function tick(reset=false){
+ const x=reset?83:[11,88,17,66,41,98,13,77][step++%8]
+ const values={hp:x,mp:reset?58:99-x,acc:(reset?86:x)+'%',hit:reset?24:x,hitNeg:reset?'-24':'-'+x,crit:reset?'-68':'-'+x,shield:reset?'+12':'+'+x,cd:reset?3:9-step%9}
+ document.querySelectorAll('[data-roll]').forEach(el=>{
+ const k=el.dataset.roll;el.textContent=values[k]
+ if(el.parentElement.classList.contains('bar'))el.parentElement.style.setProperty('--fill',values[k]+'%')
+ })
+ document.querySelectorAll('.jump').forEach(b=>b.classList.toggle('running',!reset))
+ }
+ tick();timer=setInterval(tick,125);finish=setTimeout(()=>{clearInterval(timer);tick(true);document.querySelectorAll('.actions button:first-child').forEach(b=>{b.disabled=false;b.textContent='确认施法'})},3000)
+}
+document.addEventListener('click',e=>{
+ if(e.target.closest('.jump'))jump()
+ const action=e.target.closest('.actions button')
+ if(action){
+ const panel=action.parentElement
+ const confirm=panel.firstElementChild
+ const cast=action===confirm
+ confirm.disabled=cast
+ confirm.textContent=cast?'冷却中':'确认施法'
+ panel.querySelector('.cool span').textContent=cast?'3':'0'
+ if(cast)jump()
+ }
+ const option=e.target.closest('.choice')
+ if(option){option.parentElement.querySelectorAll('.choice').forEach(b=>b.classList.toggle('selected',b===option));option.classList.remove('read')}
+})
+new ResizeObserver(()=>document.documentElement.style.setProperty('--top',$('#console').offsetHeight+18+'px')).observe($('#console'))
+addEventListener('scroll',mark,{passive:true})
+render()
+Promise.all([...document.fonts].map(face=>face.load())).then(()=>document.fonts.ready).then(mark)
+</script></html>

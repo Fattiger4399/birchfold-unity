@@ -1,0 +1,82 @@
+{
+  "sizeUnit": "px",
+  "sliceOrder": [
+    "top",
+    "right",
+    "bottom",
+    "left"
+  ],
+  "unity": "Set -unity-slice-top/right/bottom/left in source pixels. Sprite.border order: left,bottom,right,top. Use Clamp for frames and Repeat for tiles.",
+  "textures": [
+    {
+      "file": "Frame_A1_SmokedAstrolabe_9Slice.png",
+      "width": 512,
+      "height": 512,
+      "slice": {
+        "top": 92,
+        "right": 92,
+        "bottom": 92,
+        "left": 92
+      },
+      "cssBorderImageSlice": "92 fill",
+      "wrap": "Clamp",
+      "usage": "常驻角色与动作盘，深焙暗羊皮"
+    },
+    {
+      "file": "Tex_Parchment_Smoked_Tile.png",
+      "width": 512,
+      "height": 512,
+      "slice": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cssBorderImageSlice": null,
+      "wrap": "Repeat",
+      "usage": "无缝平铺纸纹，直接重复，无需九切"
+    },
+    {
+      "file": "Frame_A2_IvoryVellum_9Slice.png",
+      "width": 512,
+      "height": 512,
+      "slice": {
+        "top": 82,
+        "right": 82,
+        "bottom": 82,
+        "left": 82
+      },
+      "cssBorderImageSlice": "82 fill",
+      "wrap": "Clamp",
+      "usage": "技能提示与舆图，象牙浅羊皮"
+    },
+    {
+      "file": "Tex_Parchment_Ivory_Tile.png",
+      "width": 512,
+      "height": 512,
+      "slice": {
+        "top": 0,
+        "right": 0,
+        "bottom": 0,
+        "left": 0
+      },
+      "cssBorderImageSlice": null,
+      "wrap": "Repeat",
+      "usage": "无缝平铺纸纹，直接重复，无需九切"
+    },
+    {
+      "file": "Frame_A3_WalnutArcane_9Slice.png",
+      "width": 512,
+      "height": 512,
+      "slice": {
+        "top": 96,
+        "right": 96,
+        "bottom": 96,
+        "left": 96
+      },
+      "cssBorderImageSlice": "96 fill",
+      "wrap": "Clamp",
+      "usage": "华丽档常驻面板，核桃色与蓝宝石"
+    }
+  ]
+}

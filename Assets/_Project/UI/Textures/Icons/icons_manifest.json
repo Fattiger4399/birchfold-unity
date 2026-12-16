@@ -1,0 +1,220 @@
+{
+  "icons": [
+    {
+      "id": "skill.strike",
+      "category": "skill",
+      "class_id": "class.gatekeeper",
+      "name_zh": "挥击",
+      "name_en": "Strike",
+      "path": "Textures/Icons/Skills/skill.strike.png"
+    },
+    {
+      "id": "skill.water_dragon",
+      "category": "skill",
+      "class_id": "class.gatekeeper",
+      "name_zh": "水龙",
+      "name_en": "Water Dragon",
+      "path": "Textures/Icons/Skills/skill.water_dragon.png"
+    },
+    {
+      "id": "skill.fireball",
+      "category": "skill",
+      "class_id": "class.gatekeeper",
+      "name_zh": "火球",
+      "name_en": "Fireball",
+      "path": "Textures/Icons/Skills/skill.fireball.png"
+    },
+    {
+      "id": "skill.chain_lightning",
+      "category": "skill",
+      "class_id": "class.gatekeeper",
+      "name_zh": "连锁闪电",
+      "name_en": "Chain Lightning",
+      "path": "Textures/Icons/Skills/skill.chain_lightning.png"
+    },
+    {
+      "id": "skill.ledger_cleave",
+      "category": "skill",
+      "class_id": "class.bailiff",
+      "name_zh": "重杖劈击",
+      "name_en": "Ledger Cleave",
+      "path": "Textures/Icons/Skills/skill.ledger_cleave.png"
+    },
+    {
+      "id": "skill.chalk_line",
+      "category": "skill",
+      "class_id": "class.bailiff",
+      "name_zh": "画地为牢",
+      "name_en": "Chalk Line",
+      "path": "Textures/Icons/Skills/skill.chalk_line.png"
+    },
+    {
+      "id": "skill.iron_seal",
+      "category": "skill",
+      "class_id": "class.bailiff",
+      "name_zh": "铁印定罪",
+      "name_en": "Iron Seal",
+      "path": "Textures/Icons/Skills/skill.iron_seal.png"
+    },
+    {
+      "id": "skill.pitch_flask",
+      "category": "skill",
+      "class_id": "class.bailiff",
+      "name_zh": "封蜡油瓶",
+      "name_en": "Pitch Flask",
+      "path": "Textures/Icons/Skills/skill.pitch_flask.png"
+    },
+    {
+      "id": "skill.hunting_shot",
+      "category": "skill",
+      "class_id": "class.woodsman",
+      "name_zh": "猎弓点射",
+      "name_en": "Hunting Shot",
+      "path": "Textures/Icons/Skills/skill.hunting_shot.png"
+    },
+    {
+      "id": "skill.pitch_arrow",
+      "category": "skill",
+      "class_id": "class.woodsman",
+      "name_zh": "松明火箭",
+      "name_en": "Pitch Arrow",
+      "path": "Textures/Icons/Skills/skill.pitch_arrow.png"
+    },
+    {
+      "id": "skill.quicklime_pouch",
+      "category": "skill",
+      "class_id": "class.woodsman",
+      "name_zh": "生石灰粉",
+      "name_en": "Quicklime Pouch",
+      "path": "Textures/Icons/Skills/skill.quicklime_pouch.png"
+    },
+    {
+      "id": "skill.snare_bolas",
+      "category": "skill",
+      "class_id": "class.woodsman",
+      "name_zh": "断筋猎索",
+      "name_en": "Snare Bolas",
+      "path": "Textures/Icons/Skills/skill.snare_bolas.png"
+    },
+    {
+      "id": "skill.ashen_staff",
+      "category": "skill",
+      "class_id": "class.ash_penitent",
+      "name_zh": "盐杖敲击",
+      "name_en": "Ashen Staff",
+      "path": "Textures/Icons/Skills/skill.ashen_staff.png"
+    },
+    {
+      "id": "skill.lustral_wash",
+      "category": "skill",
+      "class_id": "class.ash_penitent",
+      "name_zh": "净水洒扫",
+      "name_en": "Lustral Wash",
+      "path": "Textures/Icons/Skills/skill.lustral_wash.png"
+    },
+    {
+      "id": "skill.sin_transference",
+      "category": "skill",
+      "class_id": "class.ash_penitent",
+      "name_zh": "代受其咎",
+      "name_en": "Sin Transference",
+      "path": "Textures/Icons/Skills/skill.sin_transference.png"
+    },
+    {
+      "id": "skill.tolling_bell",
+      "category": "skill",
+      "class_id": "class.ash_penitent",
+      "name_zh": "灰铜丧钟",
+      "name_en": "Tolling Bell",
+      "path": "Textures/Icons/Skills/skill.tolling_bell.png"
+    },
+    {
+      "id": "Act_Guard",
+      "category": "tactical",
+      "class_id": "",
+      "name_zh": "举盾戒备",
+      "name_en": "Guard",
+      "path": "Textures/Icons/Skills/Act_Guard.png"
+    },
+    {
+      "id": "Act_Dash",
+      "category": "tactical",
+      "class_id": "",
+      "name_zh": "疾步突进",
+      "name_en": "Dash",
+      "path": "Textures/Icons/Skills/Act_Dash.png"
+    },
+    {
+      "id": "Act_Interact",
+      "category": "tactical",
+      "class_id": "",
+      "name_zh": "调查拨灯",
+      "name_en": "Interact",
+      "path": "Textures/Icons/Skills/Act_Interact.png"
+    },
+    {
+      "id": "Act_Hide",
+      "category": "tactical",
+      "class_id": "",
+      "name_zh": "匿影潜行",
+      "name_en": "Hide",
+      "path": "Textures/Icons/Skills/Act_Hide.png"
+    },
+    {
+      "id": "Item_HerbPoultice",
+      "category": "item",
+      "class_id": "",
+      "name_zh": "止血草药敷包",
+      "name_en": "Herb Poultice",
+      "path": "Textures/Icons/Items/Item_HerbPoultice.png"
+    },
+    {
+      "id": "Item_ManaPhial",
+      "category": "item",
+      "class_id": "",
+      "name_zh": "星蓝法力药瓶",
+      "name_en": "Mana Phial",
+      "path": "Textures/Icons/Items/Item_ManaPhial.png"
+    },
+    {
+      "id": "Item_LanternOil",
+      "category": "item",
+      "class_id": "",
+      "name_zh": "琥珀火油瓶",
+      "name_en": "Lantern Oil",
+      "path": "Textures/Icons/Items/Item_LanternOil.png"
+    },
+    {
+      "id": "Item_PurifyingSalt",
+      "category": "item",
+      "class_id": "",
+      "name_zh": "解秽圣盐袋",
+      "name_en": "Purifying Salt",
+      "path": "Textures/Icons/Items/Item_PurifyingSalt.png"
+    },
+    {
+      "id": "Item_IronCaltrops",
+      "category": "item",
+      "class_id": "",
+      "name_zh": "铁蒺藜",
+      "name_en": "Iron Caltrops",
+      "path": "Textures/Icons/Items/Item_IronCaltrops.png"
+    },
+    {
+      "id": "Item_AntidoteTonic",
+      "category": "item",
+      "class_id": "",
+      "name_zh": "清毒草剂瓶",
+      "name_en": "Antidote Tonic",
+      "path": "Textures/Icons/Items/Item_AntidoteTonic.png"
+    },
+    {
+      "id": "Skill_Fireball",
+      "category": "skill",
+      "class_id": "class.gatekeeper",
+      "name_zh": "火球",
+      "name_en": "Fireball",
+      "path": "Textures/Icons/Skills/Skill_Fireball.png"
+    }
+  ]
+}

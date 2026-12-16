@@ -51,7 +51,10 @@ namespace Sin.BattleCore.Tests
             var skills=((JObject)roster["skills"]).Properties().ToArray();
             CollectionAssert.AreEqual(new[]{12,35,30,27,22},new[]{"common","warrior","mage","cleric","marksman"}.Select(cls=>skills.Count(p=>p.Name.Split('.')[1]==cls)));
             Assert.AreEqual(126,skills.Where(s=>new[]{"common","warrior","mage","cleric","marksman"}.Contains(s.Name.Split('.')[1])).Select(s=>(string)s.Value["skill_code"]).Distinct().Count());
-            Assert.AreEqual(7,Enum.GetValues(typeof(SurfaceKind)).Length);
+            var originalSurfaces=new[]{"Fire","Water","Lightning","PurpleOoze","ElectrifiedWater","DryWheat","SteamCloud"};
+            CollectionAssert.AreEqual(originalSurfaces,Enumerable.Range(0,originalSurfaces.Length).Select(i=>Enum.GetName(typeof(SurfaceKind),i)));
+            CollectionAssert.AreEquivalent(originalSurfaces,((JObject)chapter.ToJson()["texts"]).Properties()
+                .Where(p=>p.Name.StartsWith("surface.",StringComparison.Ordinal)).Select(p=>p.Name.Substring(8)));
             Assert.IsFalse(chapter.Units.Keys.Any(k=>k.StartsWith("v04.")));
             foreach(var pack in packs.Values)PackValidator.Validate(pack.ToJson());
         }

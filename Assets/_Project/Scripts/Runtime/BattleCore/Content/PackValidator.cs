@@ -116,10 +116,11 @@ namespace Sin.BattleCore
             if (Ids(token).Count == 0) throw Bad(token, "Empty status list");
             foreach (var id in token) Ref(id, "statuses");
         }
-        const string Surfaces="Fire Water ElectrifiedWater PurpleOoze DryWheat SteamCloud";
+        const string Surfaces="Fire Water ElectrifiedWater PurpleOoze DryWheat SteamCloud ThinIce LampOil MoltenSlag CinderAsh";
         void Encounter(JObject o)
         {
-            Shape(o,"id coreUnitIds hostilities units surfaces"); var ids=new HashSet<string>();var owners=new Dictionary<string,string>();var eligible=new HashSet<string>();
+            Shape(o,"id coreUnitIds hostilities units surfaces","sluice");
+            if(o["sluice"] is JToken gate){var g=Shape(gate,"handle outlet end radius reach");Vector(g["handle"]);Vector(g["outlet"]);Vector(g["end"]);Positive(g["radius"]);Positive(g["reach"]);} var ids=new HashSet<string>();var owners=new Dictionary<string,string>();var eligible=new HashSet<string>();
             foreach(var placement in Arr(o["units"])) {var u=Shape(placement,"id unitId factionId controlMode position","ownerUnitId despawnOnOwnerDeath nonCombatant startingStatuses initialDamage");
                 if(u["initialDamage"]!=null)Int(u["initialDamage"],0); if(u["startingStatuses"]!=null)StatusList(u["startingStatuses"]);var id=Text(u["id"]);if(!ids.Add(id))throw Bad(u,"Duplicate instance id");
                 Ref(u["unitId"],"units");string f=Text(u["factionId"]);One(u["controlMode"],"Manual AIPreset");Vector(u["position"]);
@@ -130,7 +131,8 @@ namespace Sin.BattleCore
             foreach(var id in owners.Keys){var seen=new HashSet<string>();string p=id;while(owners.TryGetValue(p,out var parent)){if(!seen.Add(p)||!ids.Contains(parent))throw Bad(o["units"],"Missing or cyclic owner: "+parent);p=parent;}}
             var core=Ids(o["coreUnitIds"]); if(core.Count==0 || !core.IsSubsetOf(eligible))throw Bad(o["coreUnitIds"],"Core unit must be a participating Player instance");
             foreach(var pair in Arr(o["hostilities"])) {var a=Arr(pair);if(a.Count!=2 || Text(a[0])==Text(a[1]))throw Bad(a,"Expected two distinct factions");}
-            var nodes=new HashSet<string>();foreach(var node in Arr(o["surfaces"])) {var s=Shape(node,"id kind a radius","b remaining isStatic");if(!nodes.Add(Text(s["id"])))throw Bad(s,"Duplicate surface id");
+            var nodes=new HashSet<string>();foreach(var node in Arr(o["surfaces"])) {var s=Shape(node,"id kind a radius","b remaining isStatic barrel");
+                if(s["barrel"]!=null && Bool(s["barrel"]) && (string)s["kind"]!="LampOil")throw Bad(s,"Expected an oil barrel");if(!nodes.Add(Text(s["id"])))throw Bad(s,"Duplicate surface id");
                 One(s["kind"],Surfaces);Vector(s["a"]);if(s["b"]!=null)Vector(s["b"]);Positive(s["radius"]);bool st=s["isStatic"]!=null && Bool(s["isStatic"]);
                 if(st && (string)s["kind"]!="DryWheat" && (string)s["kind"]!="Water")throw Bad(s,"Only DryWheat and Water may be permanent");
                 if(!st || s["remaining"]!=null){if(s["remaining"]?.Type!=JTokenType.Integer)throw Bad(s,"Expected integer remaining turns");Int(s["remaining"],1);}
@@ -305,7 +307,7 @@ namespace Sin.BattleCore
                         Steps(ins["onFail"],point,true);if(ins["disadvantage"]!=null)Check(ins["disadvantage"],"boolean",scope);if(ins["onPass"]!=null)Steps(ins["onPass"],point,true);break;
                     case "sin_transference":Fields("target statuses bonusStatus perKind"); One(ins["target"],"target"); StatusList(ins["statuses"]); var bonus=Ref(ins["bonusStatus"],"statuses");
                         if(pack["statuses"][bonus]["values"]?["shadow"]==null)throw Bad(ins,"Missing shadow charge"); Int(ins["perKind"],1);break;
-                    case "surface":Fields("kind");One(ins["kind"],"Fire Water Lightning PurpleOoze Quicklime");if(point!=null && proc!="skill" && proc!="action")throw Bad(ins,"Surface needs an aimed skill");break;
+                    case "surface":Fields("kind","onHit");One(ins["kind"],"Fire Water Lightning PurpleOoze Quicklime Impact Ember ThinIce LampOil MoltenSlag CinderAsh");if(ins["onHit"]!=null)Bool(ins["onHit"]);if(point!=null && proc!="skill" && proc!="action")throw Bad(ins,"Surface needs an aimed skill");break;
                     default:RosterStep(ins,op,point,scope);break;
                 }
                 if(ins["target"]!=null)One(ins["target"],"self source target targets owner unit summoned");

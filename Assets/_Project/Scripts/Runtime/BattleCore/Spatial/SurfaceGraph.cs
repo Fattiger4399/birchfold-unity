@@ -6,13 +6,17 @@ using Newtonsoft.Json.Linq;
 
 namespace Sin.BattleCore
 {
-    public enum SurfaceKind { Fire, Water, Lightning, PurpleOoze, ElectrifiedWater, DryWheat, SteamCloud }
+    public enum SurfaceKind { Fire, Water, Lightning, PurpleOoze, ElectrifiedWater, DryWheat, SteamCloud, ThinIce, LampOil, MoltenSlag, CinderAsh }
 
     public sealed class SurfaceNode
     {
         public string Id { get; }
         public SurfaceKind Kind { get; internal set; }
-        public SpatialShape Shape { get; }
+        public SpatialShape Shape { get; internal set; }
+        [Newtonsoft.Json.JsonProperty(DefaultValueHandling=Newtonsoft.Json.DefaultValueHandling.Ignore)]
+        public bool Barrel { get; internal set; }
+        [Newtonsoft.Json.JsonProperty(DefaultValueHandling=Newtonsoft.Json.DefaultValueHandling.Ignore)]
+        public bool OilFed { get; internal set; }
         public string Owner { get; internal set; }
         public int Remaining { get; internal set; }
         public bool IsStatic { get; internal set; }
@@ -60,7 +64,7 @@ namespace Sin.BattleCore
             return ()=> {
                 zones=savedZones; sequence=cursor; nodes.Clear();
                 foreach(var (n,s) in before) {
-                    n.Kind=s.Kind; n.Owner=s.Owner; n.Remaining=s.Remaining; n.IsStatic=s.IsStatic;
+                    n.Shape=s.Shape; n.Barrel=s.Barrel; n.OilFed=s.OilFed; n.Kind=s.Kind; n.Owner=s.Owner; n.Remaining=s.Remaining; n.IsStatic=s.IsStatic;
                     n.SuppressedTurns=s.SuppressedTurns; n.WaterRemaining=s.WaterRemaining; n.WaterOwner=s.WaterOwner; n.RecoverySteam=s.RecoverySteam;
                     nodes.Add(n.Id,n);
                 }
@@ -75,7 +79,7 @@ namespace Sin.BattleCore
                 if (j["id"]?.Type!=JTokenType.String || j["isStatic"]!=null && j["isStatic"].Type!=JTokenType.Boolean || j["remaining"]!=null && j["remaining"].Type!=JTokenType.Integer) throw new ArgumentException("Invalid encounter surface fields.");
                 var a=Point(j["a"]); double r=Number(j["radius"]);
                 var shape=j["b"]==null ? SpatialShape.Circle(a,r) : SpatialShape.Capsule(a,Point(j["b"]),r);
-                g.Add(new SurfaceNode((string)j["id"],kind,shape,null,(int?)j["remaining"]??0,(bool?)j["isStatic"]??false));
+                g.Add(new SurfaceNode((string)j["id"],kind,shape,null,(int?)j["remaining"]??0,(bool?)j["isStatic"]??false) { Barrel=(bool?)j["barrel"]??false });
             }
             return g;
         }
@@ -113,14 +117,22 @@ namespace Sin.BattleCore
         public IReadOnlyList<SurfaceReaction> Apply(SurfaceKind element,SpatialShape footprint,string owner,int turns,IEnumerable<SpatialUnit> units,JObject rules)
         {
             if (!footprint.IsSurface || element!=SurfaceKind.Lightning && (turns<=0 || footprint.Radius<=0)) throw new ArgumentException("Invalid elemental footprint or lifetime.");
-            if (element!=SurfaceKind.Water && element!=SurfaceKind.Fire && element!=SurfaceKind.Lightning && element!=SurfaceKind.PurpleOoze) throw new ArgumentException("Not an applied element.");
+            bool foundrySurface = element >= SurfaceKind.ThinIce && element <= SurfaceKind.CinderAsh;
+            if (!foundrySurface && element!=SurfaceKind.Water && element!=SurfaceKind.Fire && element!=SurfaceKind.Lightning && element!=SurfaceKind.PurpleOoze) throw new ArgumentException("Not an applied element.");
             int Lifetime(string key) { double n=Number(rules?[key]); return n==Math.Truncate(n) && n>0 && n<=int.MaxValue ? (int)n : throw new ArgumentException("Invalid surface rule: "+key); }
             int steamTurns=Lifetime("steamTurns"), fireTurns=Lifetime("fireTurns"), electricTurns=Lifetime("electrifiedTurns");
             double steamRadius=Number(rules["steamRadius"]); if (steamRadius<=0) throw new ArgumentException("Invalid steamRadius.");
-            var active=nodes.Values.Where(n=>n.SuppressedTurns==0).ToArray();
             var targets=units.OrderBy(u=>u.Id,StringComparer.Ordinal).ToArray();
+            if (foundrySurface) {
+                Spawn(element,footprint,owner,turns);
+                if(element==SurfaceKind.LampOil && nodes.Values.Any(n=>n.Kind==SurfaceKind.Fire && footprint.Intersects(n.Shape)))
+                    return FoundryReactions("Ember",footprint,owner,targets,fireTurns,steamTurns);
+                return Array.Empty<SurfaceReaction>();
+            }
+            var active=nodes.Values.Where(n=>n.SuppressedTurns==0 && n.Kind<SurfaceKind.ThinIce).ToArray();
             var struck=targets.Where(u=>footprint.Covers(u.Position,u.Radius)).ToArray();
-            var result=new List<SurfaceReaction>(); bool quenched=false;
+            var result=FoundryReactions(element.ToString(),footprint,owner,targets,fireTurns,steamTurns);
+            bool quenched=result.Count>0;
             bool Hit(SurfaceNode n) => n.Shape.Intersects(footprint);
             bool Water(SurfaceNode n) => n.Kind==SurfaceKind.Water || n.Kind==SurfaceKind.ElectrifiedWater;
             IEnumerable<string> Covered(List<SurfaceNode> area) => targets.Where(u=>area.Any(n=>n.Shape.Covers(u.Position,u.Radius))).Select(u=>u.Id);
@@ -168,7 +180,7 @@ namespace Sin.BattleCore
                     }
                     return reacts;
                 }
-                quenched=Quench(footprint);
+                quenched=Quench(footprint) || quenched;
                 if(wheat.Count>0) {
                     int igniteIndex=result.Count;
                     foreach(var n in wheat) {
@@ -189,6 +201,12 @@ namespace Sin.BattleCore
                     foreach(var n in ooze) { n.Kind=SurfaceKind.Water; n.Remaining=turns; n.Owner=owner; }
                     result.Add(new SurfaceReaction("dilute",footprint.A,ooze.Select(n=>n.Id),Array.Empty<string>()));
                 }
+            }
+            // Existing wet occupants can also steam. Resolve the broken ice last so its survivors finish wet.
+            if (element==SurfaceKind.Fire && result.Any(r=>r.Kind=="shatter_to_water")) {
+                var shattered=result.Where(r=>r.Kind=="shatter_to_water").ToArray();
+                result.RemoveAll(r=>r.Kind=="shatter_to_water");
+                result.AddRange(shattered);
             }
             if(!quenched) Spawn(element,footprint,owner,turns);
             return result;

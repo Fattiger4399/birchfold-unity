@@ -13,7 +13,6 @@ namespace Birchfold
     internal static class BirchfoldVillageDressing
     {
         internal enum Kind { Crate, Lamp, Wood, Sacks, Barrel, Hay, Cart, Fence, BirchA, BirchB, BirchC, Rock, Pebbles, Fern }
-        const string Prefabs = "Assets/_Project/Prefabs/Environment/";
         static readonly string[] Names = { "Pine crate", "Tin lantern", "Split firewood", "Grain sacks", "Asset_Rain_Barrel", "Bound sheaves", "Handcart", "Asset_Wood_Fence_Intact", "Asset_Birch_Autumn_A", "Asset_Birch_Autumn_B", "Asset_Birch_Autumn_C", "Asset_Wet_Boulder_B", "Asset_Stream_Pebbles", "Asset_Fern_Cluster" };
         readonly struct Seat
         {
@@ -69,7 +68,7 @@ namespace Birchfold
         static Rect Floor(Bounds b) => Rect.MinMaxRect(b.min.x,b.min.z,b.max.x,b.max.z);
         static Rect Pad(Rect r, float v) => Rect.MinMaxRect(r.xMin-v,r.yMin-v,r.xMax+v,r.yMax+v);
         static bool Tree(Kind kind) => kind==BirchA || kind==BirchB || kind==BirchC;
-        static GameObject Prefab(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs+name+".prefab") ?? throw new InvalidDataException("Missing environment prefab: "+name);
+        static GameObject Prefab(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(BirchfoldLibraryPaths.Prefab(name)) ?? throw new InvalidDataException("Missing environment prefab: "+name);
         static void Check(bool ok, string message) { if (!ok) throw new InvalidDataException("Birchfold set dressing: "+message); }
 
         // The handover merged the three bound sheaves into the shed. Cut the complete straw/twine islands,
@@ -131,11 +130,18 @@ namespace Birchfold
             Check(masks.All(m=>m && m.isReadable && m.width==1024 && m.height==1024),"expected readable source masks");
             float Mask(int k,Vector3 p) => masks[k].GetPixelBilinear(((p.x-origin.x)/size.x*1023+.5f)/1024,((p.z-origin.z)/size.z*1023+.5f)/1024).r;
             var occupied=new List<(Rect area,string name)>(); var stream=world.transform.Find("01_Terrain/Stream_Water"); var backdrop=world.transform.Find("01_Terrain/Backdrop");var skirt=world.seamlessInteriorsInstalled?world.transform.Find("01_Terrain/Vista_Surround"):null;
+            // These renderers split the surveyed ribbon for display. Its bank is tested at each support point below.
+            var waterOverlays = world.gameObject.scene.GetRootGameObjects()
+                .SelectMany(root=>root.GetComponentsInChildren<EastStreamWaterVisibility>(true))
+                .Where(scope=>scope.source && scope.replacements!=null)
+                .SelectMany(scope=>scope.replacements).ToHashSet();
             Physics.SyncTransforms();
             foreach(var root in world.gameObject.scene.GetRootGameObjects())
             {
-                foreach(var r in root.GetComponentsInChildren<MeshRenderer>()) if(r.enabled && !(stream && r.transform.IsChildOf(stream)) && !(backdrop && r.transform.IsChildOf(backdrop)) && !(skirt && r.transform.IsChildOf(skirt))) occupied.Add((Floor(r.bounds),r.transform.parent?r.transform.parent.name:r.name));
-                foreach(var c in root.GetComponentsInChildren<Collider>()) if(c.enabled && !(c is TerrainCollider) && !(c is CharacterController)) occupied.Add((Floor(c.bounds),c.name));
+                // During a rebuild the previous world remains in this scene, inactive, until the new one passes QA.
+                if (!root.activeInHierarchy) continue;
+                foreach(var r in root.GetComponentsInChildren<MeshRenderer>()) if(r.enabled && !waterOverlays.Contains(r) && !(stream && r.transform.IsChildOf(stream)) && !(backdrop && r.transform.IsChildOf(backdrop)) && !(skirt && r.transform.IsChildOf(skirt))) occupied.Add((Floor(r.bounds),AnimationUtility.CalculateTransformPath(r.transform,null)));
+                foreach(var c in root.GetComponentsInChildren<Collider>()) if(c.enabled && !(c is TerrainCollider) && !(c is CharacterController)) occupied.Add((Floor(c.bounds),AnimationUtility.CalculateTransformPath(c.transform,null)));
             }
             // The investigation rig (including its triggers) is optional. Protect the five approaches even before a first navmesh bake.
             foreach(string target in new[]{"01/POI01_R1_Supply_Basket","02/POI02_Eave_Rain_Barrel","02/POI02_Feed_Blighted_Trough","03/POI03_Fork_Pasture_Gate","05/05 | Embedded shard 01"})

@@ -12,7 +12,7 @@ namespace Birchfold
 {
     internal static class BirchfoldSeamlessSetup
     {
-        const string OriginalDir="Assets/_Project/Prefabs/Environment/", LockNode="Locked doorway";
+        const string LockNode="Locked doorway";
         static readonly string[] Lines={"门闩从里面落下了。门边还留着一双沾泥的木鞋。","门上系着一束干桦枝：主人还在冬牧林里。","轻叩两声。隔着厚木板，只听见炉灰里一声轻响。"};
 
         [MenuItem("Birchfold/8. Setup Seamless Interiors & Vista",false,8)]
@@ -115,7 +115,7 @@ namespace Birchfold
             for(int i=0;i<homes.Length;i++) {
                 string name=i==0?"church_01":$"house_{i:00}"; var t=homes[i]=arch.Cast<Transform>().Single(c=>c.name==name);
                 var src=PrefabUtility.GetCorrespondingObjectFromSource(t.gameObject);string id=ids[i]=src?src.name:null;
-                if(!owned.Contains(t) || !src || AssetDatabase.GetAssetPath(src)!=OriginalDir+id+".prefab" ||
+                if(!owned.Contains(t) || !src || AssetDatabase.GetAssetPath(src)!=BirchfoldLibraryPaths.Prefab(id) ||
                     !(i==0?id=="Asset_Wooden_Church":i==1?id=="Asset_Farmhouse_A":i==15?id=="Asset_Hay_Shed":id.StartsWith("Asset_Farmhouse_",StringComparison.Ordinal)))throw new InvalidDataException("不替换未知建筑："+name);
             }
             var terrain=world.transform.Find("01_Terrain/Terrain_Surface").GetComponent<Terrain>();BirchfoldTerrain.CheckSource(terrain);
